@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sq">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Porositë e mia - Ora Swiss</title>
+    <title>My Orders - Ora Swiss</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; padding: 20px; background: #0a0a0a; color: #fff; margin: 0; }
@@ -37,19 +37,19 @@
     </style>
 </head>
 <body>
-    <h1>Porositë e mia</h1>
+    <h1>My Orders</h1>
     <div class="table-wrap">
         <table id="orders-table">
             <thead>
                 <tr>
-                    <th>Ora / Produkti</th>
-                    <th>Statusi</th>
-                    <th>Nr. Dërgimi</th>
-                    <th>Veprime</th>
+                    <th>Watch / Product</th>
+                    <th>Status</th>
+                    <th>Tracking No.</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody id="orders-body">
-                <tr><td colspan="4" style="text-align:center;">Duke u ngarkuar...</td></tr>
+                <tr><td colspan="4" style="text-align:center;">Loading...</td></tr>
             </tbody>
         </table>
     </div>
@@ -58,55 +58,55 @@
         ✉️ Messages <span id="messageCount">0</span>
     </div>
 
-    <!-- Modal për Kërkesën e Kthimit -->
+    <!-- Return Request Modal -->
     <div id="return-modal" class="modal-backdrop">
         <div class="modal-box">
-            <h3>Kërko Kthim / Rimbursim</h3>
+            <h3>Request Return / Refund</h3>
             <input type="hidden" id="ret-order-id">
 
-            <label for="ret-reason">Arsyeja e kthimit:</label>
+            <label for="ret-reason">Reason for return:</label>
             <select id="ret-reason">
-                <option value="defective">Me defekt</option>
-                <option value="changed_mind">Nuk e do / Ktheu mendje</option>
-                <option value="not_as_described">Nuk përputhet me përshkrimin</option>
-                <option value="wrong_item">Artikull i gabuar</option>
-                <option value="other">Arsye tjetër</option>
+                <option value="defective">Defective / Not working</option>
+                <option value="changed_mind">Don't want it / Changed mind</option>
+                <option value="not_as_described">Not as described</option>
+                <option value="wrong_item">Wrong item received</option>
+                <option value="other">Other reason</option>
             </select>
 
-            <label for="ret-desc">Përshkrimi i arsyes së kthimit:</label>
-            <textarea id="ret-desc" rows="3" placeholder="Përshkruaj shkurtimisht defektin ose arsyen e kthimit..."></textarea>
+            <label for="ret-desc">Return reason description:</label>
+            <textarea id="ret-desc" rows="3" placeholder="Briefly describe the issue or reason for returning..."></textarea>
 
-            <label for="ret-tracking">Nr. i dërgimit të kthimit (Tracking):</label>
-            <input type="text" id="ret-tracking" placeholder="Vendos nr. e gjurmimit të pakos së kthyer...">
+            <label for="ret-tracking">Return Tracking Number:</label>
+            <input type="text" id="ret-tracking" placeholder="Enter the tracking number of the returned parcel...">
 
             <div class="modal-actions">
-                <button type="button" onclick="closeReturnModal()" style="background:#333; color:#fff;">Anulo</button>
-                <button type="button" onclick="submitReturnRequest()" class="btn-return">Dërgo Kërkesën</button>
+                <button type="button" onclick="closeReturnModal()" style="background:#333; color:#fff;">Cancel</button>
+                <button type="button" onclick="submitReturnRequest()" class="btn-return">Submit Request</button>
             </div>
             <p id="retMsg" style="font-size:0.85rem; margin-top:10px; text-align:center;"></p>
         </div>
     </div>
 
-    <!-- Modal për dërgimin e Feedback-ut -->
+    <!-- Feedback Modal -->
     <div id="feedback-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center; padding:15px;">
         <div style="background:#111; border:1px solid #333; padding:30px; border-radius:16px; width:100%; max-width:400px; color:#fff; position:relative;">
-            <h3 style="margin-top:0; color:#d4af37;">Lër një vlerësim</h3>
+            <h3 style="margin-top:0; color:#d4af37;">Leave Feedback</h3>
 
             <input type="hidden" id="fb-seller-id">
             <input type="hidden" id="fb-order-id">
 
-            <label style="font-size:0.85rem; color:#a3a3a3;">Tipi i vlerësimit:</label>
+            <label style="font-size:0.85rem; color:#a3a3a3;">Feedback type:</label>
             <select id="fb-type" style="width:100%; padding:10px; margin:5px 0 15px 0; background:#222; color:#fff; border:1px solid #444; border-radius:8px;">
-                <option value="positive">Pozitiv 🟢</option>
+                <option value="positive">Positive 🟢</option>
                 <option value="neutral">Neutral 🟡</option>
-                <option value="negative">Negativ 🔴</option>
+                <option value="negative">Negative 🔴</option>
             </select>
 
-            <label style="font-size:0.85rem; color:#a3a3a3;">Komenti yt:</label>
-            <textarea id="fb-comment" placeholder="Shkruaj komentin tënd për këtë blerje..." style="width:100%; height:80px; padding:10px; margin-bottom:15px; background:#222; color:#fff; border:1px solid #444; border-radius:8px; resize:none;"></textarea>
+            <label style="font-size:0.85rem; color:#a3a3a3;">Your comment:</label>
+            <textarea id="fb-comment" placeholder="Write your comment about this purchase..." style="width:100%; height:80px; padding:10px; margin-bottom:15px; background:#222; color:#fff; border:1px solid #444; border-radius:8px; resize:none;"></textarea>
 
-            <button type="button" onclick="submitOrderFeedback()" style="width:100%; padding:12px; background:#25D366; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-right:0;">Dërgo Vlerësimin</button>
-            <button type="button" onclick="document.getElementById('feedback-modal').style.display='none'" style="width:100%; padding:8px; background:transparent; color:#aaa; border:none; margin-top:8px; cursor:pointer; margin-right:0;">Anulo</button>
+            <button type="button" onclick="submitOrderFeedback()" style="width:100%; padding:12px; background:#25D366; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-right:0;">Submit Feedback</button>
+            <button type="button" onclick="document.getElementById('feedback-modal').style.display='none'" style="width:100%; padding:8px; background:transparent; color:#aaa; border:none; margin-top:8px; cursor:pointer; margin-right:0;">Cancel</button>
             <p id="fbMsg" style="text-align:center; font-size:0.85rem; margin-top:10px;"></p>
         </div>
     </div>
@@ -148,15 +148,15 @@
             .eq("buyer_id", user.id);
 
         if (error) {
-            console.error("Gabim gjatë marrjes së porosive:", error);
-            ordersBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ef4444;">Gabim në ngarkimin e porosive.</td></tr>`;
+            console.error("Error fetching orders:", error);
+            ordersBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ef4444;">Error loading orders.</td></tr>`;
             return;
         }
 
         ordersCache = data || [];
 
         if (ordersCache.length === 0) {
-            ordersBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Nuk keni asnjë porosi aktive.</td></tr>`;
+            ordersBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">You have no active orders.</td></tr>`;
             return;
         }
 
@@ -175,9 +175,9 @@
                     <td>${escapeHtml(order.status || "pending")}</td>
                     <td>${escapeHtml(tracking)}</td>
                     <td>
-                        <button type="button" onclick="showOrderDetails(${idx})">Detaje</button>
-                        ${canReturn ? `<button type="button" class="btn-return" onclick="openReturnByIndex(${idx})">Kërko Kthim</button>` : ""}
-                        ${isCompleted ? `<button type="button" class="btn-feedback" onclick="openFeedbackByIndex(${idx})">Lër Vlerësim</button>` : ""}
+                        <button type="button" onclick="showOrderDetails(${idx})">Details</button>
+                        ${canReturn ? `<button type="button" class="btn-return" onclick="openReturnByIndex(${idx})">Request Return</button>` : ""}
+                        ${isCompleted ? `<button type="button" class="btn-feedback" onclick="openFeedbackByIndex(${idx})">Leave Feedback</button>` : ""}
                     </td>
                 </tr>
             `;
@@ -188,14 +188,14 @@
         const order = ordersCache[idx];
         if (!order) return;
         const lines = [
-            `Porosia: ${order.order_code || "#" + order.id}`,
-            `Produkti ID: ${order.product_id || "-"}`,
-            `Statusi: ${order.status || "-"}`,
-            `Nr. Dërgimi: ${order.tracking_number || order.tracing_number || "N/A"}`,
-            order.address ? `Adresa: ${order.address}` : "",
-            order.return_reason ? `Arsyeja e kthimit: ${order.return_reason}` : "",
-            order.return_tracking_number ? `Nr. kthimit: ${order.return_tracking_number}` : "",
-            order.refund_type ? `Rimbursimi: ${order.refund_type}${order.refund_amount ? " (" + order.refund_amount + ")" : ""}` : ""
+            `Order: ${order.order_code || "#" + order.id}`,
+            `Product ID: ${order.product_id || "-"}`,
+            `Status: ${order.status || "-"}`,
+            `Tracking No.: ${order.tracking_number || order.tracing_number || "N/A"}`,
+            order.address ? `Address: ${order.address}` : "",
+            order.return_reason ? `Return reason: ${order.return_reason}` : "",
+            order.return_tracking_number ? `Return tracking: ${order.return_tracking_number}` : "",
+            order.refund_type ? `Refund: ${order.refund_type}${order.refund_amount ? " (" + order.refund_amount + ")" : ""}` : ""
         ].filter(Boolean);
         alert(lines.join("\n"));
     };
@@ -224,12 +224,12 @@
 
         if (!desc) {
             msg.style.color = "#ef4444";
-            msg.textContent = "Shkruaj një përshkrim të shkurtër për kthimin.";
+            msg.textContent = "Please write a brief description for the return.";
             return;
         }
 
         msg.style.color = "#fff";
-        msg.textContent = "Duke dërguar kërkesën...";
+        msg.textContent = "Submitting request...";
 
         const { error } = await supabase
             .from("orders")
@@ -243,12 +243,12 @@
 
         if (error) {
             msg.style.color = "#ef4444";
-            msg.textContent = "Gabim: " + error.message;
+            msg.textContent = "Error: " + error.message;
             return;
         }
 
         msg.style.color = "#22c55e";
-        msg.textContent = "Kërkesa për kthim u regjistrua!";
+        msg.textContent = "Return request submitted!";
         setTimeout(() => {
             closeReturnModal();
             loadOrders();
@@ -277,12 +277,12 @@
 
         if (!comment) {
             msg.style.color = "#ef4444";
-            msg.textContent = "Ju lutem shkruani një koment.";
+            msg.textContent = "Please write a comment.";
             return;
         }
 
         msg.style.color = "#fff";
-        msg.textContent = "Duke dërguar...";
+        msg.textContent = "Submitting...";
 
         const { error } = await supabase
             .from("feedback")
@@ -297,12 +297,12 @@
 
         if (error) {
             msg.style.color = "#ef4444";
-            msg.textContent = "Gabim: " + error.message;
+            msg.textContent = "Error: " + error.message;
             return;
         }
 
         msg.style.color = "#22c55e";
-        msg.textContent = "Vlerësimi u dërgua me sukses!";
+        msg.textContent = "Feedback submitted successfully!";
         setTimeout(() => {
             document.getElementById("feedback-modal").style.display = "none";
             window.location.reload();

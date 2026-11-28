@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sq">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -148,71 +148,71 @@
 
 <body>
 
-<h1>Menaxhimi i Porosive (My Sold)</h1>
+<h1>Order Management (My Sold)</h1>
 
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
-                <th>Foto</th>
-                <th>Ora / Artikulli</th>
-                <th>ID Porosisë</th>
-                <th>Statusi</th>
-                <th>Nr. Dërgimi</th>
-                <th>Veprime</th>
+                <th>Photo</th>
+                <th>Watch / Item</th>
+                <th>Order ID</th>
+                <th>Status</th>
+                <th>Tracking No.</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
         <tbody id="sales-body">
             <tr>
-                <td colspan="6" style="text-align:center;">Duke ngarkuar...</td>
+                <td colspan="6" style="text-align:center;">Loading...</td>
             </tr>
         </tbody>
     </table>
 </div>
 
-<!-- Modal për Nr. Dërgimi -->
+<!-- Tracking Number Modal -->
 <div id="trackingModal" class="modal-backdrop">
     <div class="modal-box">
-        <h3>Nr. i Dërgimit (Tracking)</h3>
-        <input type="text" id="trackingInput" placeholder="Vendos numrin e gjurmimit...">
+        <h3>Tracking Number</h3>
+        <input type="text" id="trackingInput" placeholder="Enter tracking number...">
         <div class="modal-actions">
-            <button type="button" class="btn-close" onclick="closeTrackingModal()">Anulo</button>
-            <button type="button" class="btn-save" onclick="saveTrackingNumber()">Ruaj</button>
+            <button type="button" class="btn-close" onclick="closeTrackingModal()">Cancel</button>
+            <button type="button" class="btn-save" onclick="saveTrackingNumber()">Save</button>
         </div>
     </div>
 </div>
 
-<!-- Modal për Konfirmimin e Kthimit dhe Rimbursimin -->
+<!-- Return Confirmation & Refund Modal -->
 <div id="returnReviewModal" class="modal-backdrop">
     <div class="modal-box">
-        <h3>Konfirmo Kthimin &amp; Rimbursimin</h3>
+        <h3>Confirm Return &amp; Refund</h3>
         <input type="hidden" id="rev-order-id">
         <div class="return-info" id="rev-buyer-info"></div>
 
-        <label for="rev-condition">Gjendja e kthimit:</label>
+        <label for="rev-condition">Return condition:</label>
         <select id="rev-condition">
-            <option value="ok_as_sent">Konfirmimi OK (Kthyer siç u dërgua)</option>
-            <option value="not_returned">Nuk është kthyer ende / Pakon nuk e ka kthyer</option>
-            <option value="different_from_sent">Nuk është kthyer siç e dërguam (i dëmtuar / ndryshe)</option>
-            <option value="missing_parts">Mungojnë pjesë ose aksesorë</option>
+            <option value="ok_as_sent">Confirm OK (Returned in original condition)</option>
+            <option value="not_returned">Not returned yet / Parcel not sent back</option>
+            <option value="different_from_sent">Not returned as sent (Damaged / Altered)</option>
+            <option value="missing_parts">Missing parts or accessories</option>
         </select>
 
-        <label for="rev-refund-type">Lloji i rimbursimit:</label>
+        <label for="rev-refund-type">Refund type:</label>
         <select id="rev-refund-type" onchange="togglePartialAmount()">
-            <option value="full">Rimbursim i plotë (100%)</option>
-            <option value="partial">Rimbursim i pjesshëm</option>
-            <option value="none">Pa rimbursim</option>
+            <option value="full">Full refund (100%)</option>
+            <option value="partial">Partial refund</option>
+            <option value="none">No refund</option>
         </select>
 
         <div id="partial-wrap" style="display:none;">
-            <label for="rev-refund-amount">Shuma e rimbursimit të pjesshëm (EUR):</label>
-            <input type="number" step="0.01" id="rev-refund-amount" placeholder="p.sh. 150.00">
+            <label for="rev-refund-amount">Partial refund amount (EUR):</label>
+            <input type="number" step="0.01" id="rev-refund-amount" placeholder="e.g. 150.00">
         </div>
 
         <div class="modal-actions">
-            <button type="button" class="btn-close" onclick="closeReturnReviewModal()">Anulo</button>
-            <button type="button" class="btn-save" onclick="saveReturnReview()">Ruaj &amp; Konfirmo</button>
+            <button type="button" class="btn-close" onclick="closeReturnReviewModal()">Cancel</button>
+            <button type="button" class="btn-save" onclick="saveReturnReview()">Save &amp; Confirm</button>
         </div>
     </div>
 </div>
@@ -272,7 +272,7 @@
             .eq("id", editingOrderId);
 
         if (error) {
-            alert("Gabim gjatë ruajtjes së numrit të dërgimit: " + error.message);
+            alert("Error saving tracking number: " + error.message);
             return;
         }
 
@@ -290,9 +290,9 @@
         if (!order) return;
         document.getElementById("rev-order-id").value = order.id;
         document.getElementById("rev-buyer-info").innerHTML = `
-            <div><strong>Arsyeja:</strong> ${escapeHtml(order.return_reason || "Nuk është specifikuar")}</div>
-            <div><strong>Përshkrimi:</strong> ${escapeHtml(order.return_description || "-")}</div>
-            <div><strong>Nr. kthimit:</strong> ${escapeHtml(order.return_tracking_number || "Nuk ka")}</div>
+            <div><strong>Reason:</strong> ${escapeHtml(order.return_reason || "Not specified")}</div>
+            <div><strong>Description:</strong> ${escapeHtml(order.return_description || "-")}</div>
+            <div><strong>Return tracking:</strong> ${escapeHtml(order.return_tracking_number || "None")}</div>
         `;
         document.getElementById("rev-condition").value = order.return_condition || "ok_as_sent";
         document.getElementById("rev-refund-type").value = order.refund_type || "full";
@@ -313,7 +313,7 @@
         const refundAmount = refundType === "partial" ? (Number(partialRaw) || 0) : null;
 
         if (refundType === "partial" && (!partialRaw || refundAmount <= 0)) {
-            alert("Vendos një vlerë të vlefshme për rimbursimin e pjesshëm.");
+            alert("Please enter a valid amount for the partial refund.");
             return;
         }
 
@@ -332,7 +332,7 @@
             .eq("id", orderId);
 
         if (error) {
-            alert("Gabim gjatë përditësimit të kthimit: " + error.message);
+            alert("Error updating return status: " + error.message);
             return;
         }
 
@@ -345,14 +345,14 @@
         if (!soldBody) return;
 
         if (!window.supabaseClient) {
-            soldBody.innerHTML = "<tr><td colspan='6'>Mungon lidhja me bazën e të dhënave (db-connect.js).</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6'>Database connection missing (db-connect.js).</td></tr>";
             return;
         }
 
         const { data: { user } } = await window.supabaseClient.auth.getUser();
 
         if (!user) {
-            soldBody.innerHTML = "<tr><td colspan='6'>Duhet të jesh i loguar.</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6'>You must be logged in.</td></tr>";
             return;
         }
 
@@ -371,14 +371,14 @@
 
         if (error) {
             console.error(error);
-            soldBody.innerHTML = "<tr><td colspan='6'>Gabim gjatë marrjes së të dhënave.</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6'>Error fetching data.</td></tr>";
             return;
         }
 
         soldOrdersCache = data || [];
 
         if (soldOrdersCache.length === 0) {
-            soldBody.innerHTML = "<tr><td colspan='6'>Nuk ke asnjë shitje.</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6'>You have no sales yet.</td></tr>";
             return;
         }
 
@@ -389,20 +389,20 @@
             const imgUrl = ora ? resolveWatchImage(ora.image_url) : "";
             const titleText = ora
                 ? `${escapeHtml(ora.brand || "")} ${escapeHtml(ora.model || "")}`.trim()
-                : `Ora #${escapeHtml(order.product_id)}`;
+                : `Watch #${escapeHtml(order.product_id)}`;
 
             return `
                 <tr>
-                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="70" style="border-radius:6px;object-fit:cover;">` : "Pa foto"}</td>
+                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="70" style="border-radius:6px;object-fit:cover;">` : "No photo"}</td>
                     <td>${titleText}</td>
                     <td>${escapeHtml(order.order_code || order.id)}</td>
                     <td>${escapeHtml(order.status || "-")}</td>
-                    <td id="track-cell-${escapeHtml(order.id)}">${trackingVal ? escapeHtml(trackingVal) : "Nuk ka"}</td>
+                    <td id="track-cell-${escapeHtml(order.id)}">${trackingVal ? escapeHtml(trackingVal) : "None"}</td>
                     <td>
-                        <button type="button" class="btn-track" onclick="openTrackingModalByIndex(${idx})">Shto/Edito</button>
+                        <button type="button" class="btn-track" onclick="openTrackingModalByIndex(${idx})">Add/Edit</button>
                         <br>
-                        ${hasReturn ? `<button type="button" class="btn-return-review" onclick="openReturnReviewByIndex(${idx})">Menaxho Kthimin</button><br>` : ""}
-                        <button type="button" class="btn-cancel" onclick="anulloPorosine('${escapeHtml(order.id)}')">Anullo</button>
+                        ${hasReturn ? `<button type="button" class="btn-return-review" onclick="openReturnReviewByIndex(${idx})">Manage Return</button><br>` : ""}
+                        <button type="button" class="btn-cancel" onclick="anulloPorosine('${escapeHtml(order.id)}')">Cancel</button>
                     </td>
                 </tr>
             `;
@@ -410,7 +410,7 @@
     }
 
     async function anulloPorosine(orderId) {
-        if (!confirm("A dëshironi ta anuloni këtë porosi?")) {
+        if (!confirm("Are you sure you want to cancel this order?")) {
             return;
         }
 
@@ -424,7 +424,7 @@
             return;
         }
 
-        alert("Porosia u anulua me sukses.");
+        alert("Order cancelled successfully.");
         loadMySold();
     }
 

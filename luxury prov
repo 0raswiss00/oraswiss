@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury - Ora Swiss</title>
+   
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-9BL3F6D1QB');
+    </script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #000;
+            color: #fff;
+            padding-bottom: 110px;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            background: #111;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-scroll {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            overflow-x: auto;
+            padding: 8px 12px;
+        }
+
+        .nav-scroll a {
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 8px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .nav-scroll a:hover { color: gold; }
+
+        .site-title {
+            font-weight: 700;
+            line-height: 1.05;
+            margin-right: 6px;
+            font-size: 10px;
+            color: gold;
+            white-space: nowrap;
+        }
+
+        .back-btn {
+            background: #1a1a1a;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover { background: #262626; }
+
+        .search-container {
+            padding: 12px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .search-box:focus-within { border-color: gold; }
+
+        .search-box input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* Grid: 2 kolona në celular, 4 në kompjuter */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 10px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: #111;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px;
+            background: #181818;
+        }
+
+        @media (min-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .card img {
+                aspect-ratio: auto;
+                height: 220px;
+            }
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 8px 0 6px 0;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .badge-qty { background: #1f2937; color: #60a5fa; border: 1px solid #374151; }
+        .badge-good { background: #064e3b; color: #34d399; border: 1px solid #065f46; }
+        .badge-damaged { background: #450a0a; color: #f87171; border: 1px solid #7f1d1d; }
+
+        .price {
+            color: gold;
+            font-weight: bold;
+            margin: 8px 0 6px 0;
+            font-size: 1.1em;
+        }
+
+        .btn-main {
+            padding: 9px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: center;
+            display: block;
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn-buy {
+            background: gold;
+            color: #000;
+            margin-top: 6px;
+        }
+
+        .btn-buy:hover {
+            background: #e6c200;
+        }
+
+        .btn-card-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            background: #1c1c1c;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #383838;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-card-action:hover {
+            background: #282828;
+            border-color: gold;
+            color: gold;
+        }
+
+        .btn-edit {
+            background: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+            margin-top: 6px;
+        }
+
+        .btn-edit:hover {
+            background: #292512;
+        }
+
+        /* Menuja lundruese */
+        #myOraSwissMenu {
+            display: none;
+            position: fixed;
+            bottom: 85px;
+            right: 15px;
+            width: 220px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            border: 1px solid #333;
+            padding: 8px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.6);
+            z-index: 1000000;
+        }
+
+        #myOraSwissMenu.active { display: block; }
+
+        .menu-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 10px;
+            border-bottom: 1px solid #262626;
+            cursor: pointer;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .menu-item-row:last-child { border-bottom: none; }
+        .menu-item-row:hover { background: #282828; border-radius: 8px; }
+        .menu-arrow { color: #888; font-weight: bold; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 15px;
+            right: 15px;
+            height: 55px;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 5px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            z-index: 999999;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .bottom-nav.nav-hidden {
+            transform: translateY(120px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bottom-nav a, .bottom-nav button {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 11px;
+            text-align: center;
+            white-space: nowrap;
+            flex: 1;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bottom-nav a:hover, .bottom-nav button:hover { color: gold; }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script src="db-connect.js"></script>
+    <script src="menu.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+    <nav class="nav-scroll">
+        <span class="site-title">ORA<br>SWISS</span>
+        <button type="button" onclick="history.back()" class="back-btn">← Back</button>
+        <a href="index.html">Home</a>
+        <a href="luxury.html" style="color: gold;">Luxury</a>
+        <a href="vintage.html">Vintage</a>
+        <a href="parts.html">Movement Parts</a>
+        <a href="product-bracelets-straps.html">Bracelet/Strap</a>
+        <a href="service.html">Service</a>
+        <a href="about.html">About</a>
+    </nav>
+</header>
+
+<div class="search-container">
+    <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search on OraSwiss" autocomplete="off">
+        <input type="file" id="photoSearchInput" accept="image/*" capture="environment" hidden>
+        <button type="button" id="photoSearchButton" aria-label="Search by photo" title="Search by photo" style="background:none;border:none;cursor:pointer;font-size:20px;">📷</button>
+    </div>
+
+    <div id="photoSearchPreview" style="display:none;margin-top:10px;">
+        <img id="photoSearchImage" alt="Foto për kërkim" style="max-width:150px;max-height:150px;object-fit:contain;border-radius:8px;border:1px solid #333;">
+        <div id="photoSearchStatus" style="color:#aaa;font-size:13px;margin-top:6px;"></div>
+        <button type="button" id="cancelPhotoSearch" style="margin-top:8px;background:#222;color:white;border:1px solid #444;padding:7px 12px;border-radius:6px;cursor:pointer;">Anulo foton</button>
+    </div>
+</div>
+
+<div id="oras-container" class="grid">Duke ngarkuar koleksionin Luxury...</div>
+
+<div id="myOraSwissMenu">
+    <div class="menu-item-row" onclick="location.href='buy.html'">
+        <span>Buy</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='mysold.html'">
+        <span>My Sold</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='messages.html'">
+        <span>Messages</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='settings.html'">
+        <span>Account Settings</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='support.html'">
+        <span>Support</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='support-thanks.html'">
+        <span>Support Thanks</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+    <div class="menu-item-row" onclick="location.href='info.html'">
+        <span>Info</span>
+        <span class="menu-arrow">&gt;</span>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="favorites.html">Favs</a>
+    <a href="messages.html">Messages</a>
+    <a href="mysales.html">Modify</a>
+    <a href="sellnow.html">Sell</a>
+    <button type="button" onclick="toggleLocalMenu(event)">Menu</button>
+</nav>
+
+<script>
+    let allOrasData = [];
+    let currentUserId = null;
+
+    async function checkAuthUser() {
+        if (!window.supabaseClient) return;
+        const { data } = await window.supabaseClient.auth.getSession();
+        currentUserId = data?.session?.user?.id || null;
+    }
+
+    async function loadOras() {
+        const container = document.getElementById("oras-container");
+
+        if (!window.supabaseClient) {
+            container.innerHTML = "<p style='color:red;'>Gabim në lidhjen me databazën.</p>";
+            return;
+        }
+
+        await checkAuthUser();
+
+        const { data, error } = await window.supabaseClient
+            .from('oras')
+            .select('*')
+            .eq('category', 'luxury');
+
+        if (error) {
+            container.innerHTML = "<p style='color:red;'>Gabim gjatë ngarkimit: " + error.message + "</p>";
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            container.innerHTML = "<p style='padding:10px; color:#aaa;'>Nuk ka orë Luxury të disponueshme.</p>";
+            return;
+        }
+
+        allOrasData = data;
+        renderCards(allOrasData);
+    }
+
+    function renderCards(items) {
+        const container = document.getElementById("oras-container");
+
+        if (!items || items.length === 0) {
+            container.innerHTML = "<p style='padding:10px; color:#aaa;'>Nuk u gjet asnjë orë Luxury që i përgjigjet kërkimit tuaj.</p>";
+            return;
+        }
+
+        let cardsHtml = "";
+
+        items.forEach(ora => {
+            let imgUrl = "https://placeholder.co/600x400/222/fff?text=No+Image";
+            let primaryImage = "";
+
+            if (ora.image_url) {
+                if (Array.isArray(ora.image_url) && ora.image_url.length > 0) {
+                    primaryImage = ora.image_url[0];
+                } else if (typeof ora.image_url === 'string') {
+                    try {
+                        let parsed = JSON.parse(ora.image_url);
+                        primaryImage = Array.isArray(parsed) ? parsed[0] : ora.image_url;
+                    } catch (e) {
+                        primaryImage = ora.image_url;
+                    }
+                }
+            }
+
+            if (primaryImage && primaryImage !== 'null' && primaryImage !== '') {
+                if (primaryImage.startsWith('http')) {
+                    imgUrl = primaryImage;
+                } else {
+                    const SUPABASE_URL = "https://gnwsrmelmeqduhhmfmoa.supabase.co";
+                    imgUrl = SUPABASE_URL + "/storage/v1/object/public/or-images/" + primaryImage;
+                }
+            }
+
+            const qty = ora.quantity || 1;
+            const condAndWork = [
+                ora.condition || "",
+                ora.work_status || "",
+                ora.description || ""
+            ].join(" ").toLowerCase();
+
+            const isNotWorking =
+                condAndWork.includes("not working") ||
+                condAndWork.includes("not good") ||
+                condAndWork.includes("damaged") ||
+                condAndWork.includes("broken") ||
+                condAndWork.includes("repair");
+
+            const statusBadge = isNotWorking
+                ? `<span class="badge badge-damaged">Damaged / Not Working</span>`
+                : `<span class="badge badge-good">Good / Working</span>`;
+
+            const currentReturn = encodeURIComponent(window.location.pathname + window.location.search);
+            const buyNowButton = ora.price
+                ? `<a href="checkout.html?id=${ora.id}&table=oras&return=${currentReturn}" class="btn-main btn-buy" onclick="event.stopPropagation();">
+                       🛒 BUY
+                   </a>`
+                : '';
+        
+            const canModify = Boolean(currentUserId && ora.user_id && ora.user_id === currentUserId);
+            const modifyButton = canModify
+                ? `<button type="button" class="btn-card-action btn-edit" onclick="event.stopPropagation(); window.location.href='edit.html?id=${ora.id}';">
+                       ✏️ Modify
+                   </button>`
+                : '';
+
+            cardsHtml += `
+            <div class="card" onclick="window.location.href='product.html?id=${ora.id}'">
+                <div>
+                    <img src="${imgUrl}" alt="${ora.brand || 'Luxury Watch'}">
+                    <h3 style="margin: 8px 0 2px 0; font-size: 15px; color: #fff;">${ora.brand || ''}</h3>
+                    <div style="font-size: 13px; color: #ddd; font-weight: bold; margin-bottom: 2px;">${ora.model || ''}</div>
+                    <div style="font-size: 12px; color: #aaa; margin-bottom: 4px;">${ora.reference ? 'Ref. ' + ora.reference : ''}</div>
+
+                    <div class="badges-row">
+                        <span class="badge badge-qty">Qty: ${qty} pcs</span>
+                        ${statusBadge}
+                    </div>
+
+                    <div class="price">${ora.price ? ora.price + ' €' : 'Contact for price'}</div>
+                </div>
+
+                <div>
+                    ${buyNowButton}
+                    <button type="button" class="btn-card-action" onclick="event.stopPropagation(); window.location.href='product.html?id=${ora.id}';">
+                        View Details
+                    </button>
+                    ${modifyButton}
+                </div>
+            </div>`;
+        });
+
+        container.innerHTML = cardsHtml;
+
+        document.querySelectorAll('.buy-paypal-btn').forEach(btn => {
+            btn.addEventListener('click', async function (e) {
+                e.stopPropagation();
+                const productId = this.getAttribute('data-id');
+                const price = this.getAttribute('data-price');
+                const productName = decodeURIComponent(this.getAttribute('data-name'));
+
+                this.innerText = "Loading...";
+                try {
+                    const response = await fetch(
+                        "https://gnwsrmelmeqduhhmfmoa.supabase.co/functions/v1/create-paypal-order",
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                product_id: productId,
+                                price: price,
+                                product_name: productName
+                            })
+                        }
+                    );
+                    const result = await response.json();
+                    if (result.paypal_link) {
+                        window.location.href = result.paypal_link;
+                    } else {
+                        alert("PayPal link could not be created.");
+                        this.innerText = "🛒 BUY NOW (PayPal)";
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("PayPal error.");
+                    this.innerText = "🛒 BUY NOW (PayPal)";
+                }
+            });
+        });
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput) {
+        searchInput.addEventListener("input", function (e) {
+            const query = e.target.value.toLowerCase().trim();
+            const filtered = allOrasData.filter(ora => {
+                const brand = (ora.brand || "").toLowerCase();
+                const model = (ora.model || "").toLowerCase();
+                const reference = (ora.reference || "").toLowerCase();
+                const description = (ora.description || "").toLowerCase();
+                return brand.includes(query) || model.includes(query) || reference.includes(query) || description.includes(query);
+            });
+            renderCards(filtered);
+        });
+    }
+
+    const photoSearchButton = document.getElementById("photoSearchButton");
+    const photoSearchInput = document.getElementById("photoSearchInput");
+    const photoSearchPreview = document.getElementById("photoSearchPreview");
+    const photoSearchImage = document.getElementById("photoSearchImage");
+    const photoSearchStatus = document.getElementById("photoSearchStatus");
+    const cancelPhotoSearch = document.getElementById("cancelPhotoSearch");
+
+    if (photoSearchButton && photoSearchInput) {
+        photoSearchButton.addEventListener("click", function (e) {
+            e.stopPropagation();
+            photoSearchInput.click();
+        });
+
+        photoSearchInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                photoSearchImage.src = ev.target.result;
+                photoSearchPreview.style.display = "block";
+                photoSearchStatus.textContent = "Foto u ngarkua. Shkruani fjalë kyçe ose brendin në kutinë e kërkimit për të filtruar.";
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (cancelPhotoSearch) {
+        cancelPhotoSearch.addEventListener("click", function () {
+            if (photoSearchInput) photoSearchInput.value = "";
+            if (photoSearchPreview) photoSearchPreview.style.display = "none";
+            if (photoSearchStatus) photoSearchStatus.textContent = "";
+            renderCards(allOrasData);
+        });
+    }
+
+    function toggleLocalMenu(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('myOraSwissMenu');
+        if (menu) {
+            menu.classList.toggle('active');
+        } else if (typeof window.toggleMenu === 'function') {
+            window.toggleMenu();
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const menu = document.getElementById('myOraSwissMenu');
+        if (menu && menu.classList.contains('active') && !menu.contains(e.target)) {
+            menu.classList.remove('active');
+        }
+    });
+
+    let lastScrollTop = 0;
+    const nav = document.querySelector(".bottom-nav");
+    window.addEventListener("scroll", () => {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        if (scrollTop > lastScrollTop && scrollTop > 50) {
+            nav.classList.add("nav-hidden");
+        } else {
+            nav.classList.remove("nav-hidden");
+        }
+        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    });
+
+    loadOras();
+</script>
+
+</body>
+</html>

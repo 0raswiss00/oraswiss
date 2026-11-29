@@ -41,7 +41,7 @@
     <!-- Google tag (gtag.js) -->
     <script
         async
-        src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"
+        src="https://www.googletagmanager.com/gtag/js?id=G-KD2ZZ3MJYY"
     ></script>
 
     <script>
@@ -52,7 +52,7 @@
         }
 
         gtag('js', new Date());
-        gtag('config', 'G-9BL3F6D1QB');
+        gtag('config', 'G-KD2ZZ3MJYY');
     </script>
 
     <!-- Supabase -->
@@ -78,7 +78,7 @@
             const SUPABASE_ANON_KEY = 'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9';
 
             const endpoints = [
-                `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=brand,model,reference,caliber,bezel,price,description,image_url`,
+                `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=brand,model,reference,caliber,price,description,image_url`,
                 `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,price,description,image_url`
             ];
 
@@ -235,23 +235,14 @@
         .details { padding: 20px; max-width: 900px; margin: auto; position: relative; }
 
         .brand { font-size: 18px; color: #aaa; margin-bottom: 4px; }
-        .model { font-size: 30px; font-weight: bold; margin-bottom: 8px; display: block; }
-        .top-ref-cal { font-size: 15px; color: #ccc; margin-bottom: 12px; }
+        .model { font-size: 30px; font-weight: bold; margin-bottom: 15px; display: block; }
 
         .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
-        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #222; }
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; }
         .info-row:last-child { border-bottom: none; }
-
-        .condition-badge {
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 13px;
-            display: inline-block;
-        }
 
         .top-actions {
             display: flex;
@@ -449,7 +440,6 @@
 
         <div class="brand" id="brand">-</div>
         <div class="model" id="model">-</div>
-        <div class="top-ref-cal" id="top-ref-cal"></div>
 
         <div class="price-country-row">
             <div class="price" id="top-price">-</div>
@@ -545,40 +535,6 @@ function escapeHtml(val) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-}
-
-function getConditionBadgeHtml(condRaw) {
-    if (!condRaw) return "";
-    const lower = String(condRaw).trim().toLowerCase();
-    let color = "#e5e7eb";
-    let bg = "rgba(255, 255, 255, 0.1)";
-
-    if (lower.includes("very good")) {
-        color = "#22c55e";
-        bg = "rgba(34, 197, 94, 0.16)";
-    } else if (lower.includes("good") && !lower.includes("not")) {
-        color = "#4ade80";
-        bg = "rgba(74, 222, 128, 0.14)";
-    } else if (lower === "used") {
-        color = "#facc15";
-        bg = "rgba(250, 204, 21, 0.16)";
-    } else if (lower.includes("not good") || lower.includes("repair") || lower.includes("spares")) {
-        color = "#ef4444";
-        bg = "rgba(239, 68, 68, 0.16)";
-    }
-
-    return `<span class="condition-badge" style="color:${color}; background:${bg}; border:1px solid ${color}40;">${escapeHtml(condRaw)}</span>`;
-}
-
-function resolveQuantityText(data) {
-    if (data.quantity !== null && data.quantity !== undefined && String(data.quantity).trim() !== "") {
-        return `${data.quantity} pcs`;
-    }
-    const qtyMatch = String(data.description || "").match(/Qty:\s*(\d+)/i);
-    if (qtyMatch) {
-        return `${qtyMatch[1]} pcs`;
-    }
-    return "1 pcs";
 }
 
 function resolveProductImages(rawImageUrl) {
@@ -731,35 +687,29 @@ async function loadProduct() {
         currentImgIndex = 0;
         renderGallery();
 
-        const isMovementParts =
-            String(data.category || "").toLowerCase().includes("movement part") ||
-            data.part_type === "movement_part";
-
-        const topRefOrCal = isMovementParts
-            ? (data.caliber ? `Cal. ${data.caliber}` : (data.reference ? `Ref. ${data.reference}` : ""))
-            : (data.reference ? `Ref. ${data.reference}` : (data.caliber ? `Cal. ${data.caliber}` : ""));
-
-        const priceFormatted = data.price ? `${data.price} €` : "Contact for price";
         document.getElementById("brand").textContent = data.brand || "-";
         document.getElementById("model").textContent = data.model || data.reference || "-";
-        document.getElementById("top-ref-cal").textContent = topRefOrCal;
-        document.getElementById("top-price").textContent = priceFormatted;
+        document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
 
         const specsEl = document.getElementById("specs");
         const specRows = [
-            { label: "Serial No.", value: data.serial_number || data.serial },
-            { label: "Bezel", value: data.bezel },
-            { label: "Quantity", value: resolveQuantityText(data) },
-            { label: "Condition", value: data.condition, isHtml: true, html: getConditionBadgeHtml(data.condition) },
-            { label: "Year", value: data.year },
-            { label: "Case Material", value: data.case_material || data.material },
-            { label: "Movement", value: data.movement }
-        ].filter(row => row.value !== null && row.value !== undefined && String(row.value).trim() !== "");
+            ["Brand", data.brand],
+            ["Model", data.model],
+            ["Reference", data.reference],
+            ["Caliber", data.caliber],
+            ["Bezel", data.bezel],
+            ["Serial No.", data.serial_number || data.serial],
+            ["Condition", data.condition],
+            ["Year", data.year],
+            ["Case Material", data.case_material],
+            ["Movement", data.movement],
+            ["Quantity", data.quantity ? `${data.quantity} pcs` : "1 pcs"]
+        ].filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== "");
 
-        specsEl.innerHTML = specRows.map(row => `
+        specsEl.innerHTML = specRows.map(([label, val]) => `
             <div class="info-row">
-                <span style="color:#aaa;">${escapeHtml(row.label)}</span>
-                ${row.isHtml ? row.html : `<strong>${escapeHtml(row.value)}</strong>`}
+                <span style="color:#aaa;">${escapeHtml(label)}</span>
+                <strong>${escapeHtml(val)}</strong>
             </div>
         `).join("");
 

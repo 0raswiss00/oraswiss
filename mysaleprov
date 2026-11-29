@@ -2,119 +2,1117 @@
 <html lang="sq">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>My Sales - Ora Swiss</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #0056b3; /* Sfondi i faqes */
-            color: white;              /* Teksti kryesor i bardhë që të duket mbi blunë */
-            font-family: Arial, sans-serif;
-            padding: 20px;
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 15px;
             margin: 0;
+            padding-bottom: 110px !important;
         }
 
-        .sale-item { 
-            background-color: #0056b3; /* Karta e produktit tani është e njëjtë me sfondin */
-            border: 2px solid #003d82; /* Një kornizë pak më e errët për ta ndarë produktin */
-            margin-bottom: 15px; 
-            padding: 15px; 
-            display: flex; 
-            align-items: center; 
-            gap: 15px; 
-            border-radius: 8px; 
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            margin-bottom: 15px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
-        .sale-item img { 
-            width: 100px; 
-            height: 100px; 
-            object-fit: cover; 
-            border-radius: 5px; 
-            cursor: pointer; 
-        }
-
-        /* Butonat mbeten të bardhë me shkronja të zeza */
-        button {
-            background-color: white;
-            color: black;
+        .back-btn {
+            background: #d4af37;
+            color: #000;
             border: none;
-            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #e6c200;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: gold;
+        }
+
+        /* Rrjeta: 2 në celular, 4 horizontalisht në kompjuter */
+        #salesList {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            #salesList {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .sale-item {
+            background-color: #111;
+            border: 1px solid #333;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sale-item img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            height: auto;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            background: #181818;
+        }
+
+        @media (min-width: 1024px) {
+            .sale-item {
+                padding: 12px;
+            }
+
+            .sale-item img {
+                aspect-ratio: auto;
+                height: 160px;
+            }
+        }
+
+        .deal-badge {
+            display: inline-block;
+            background: gold;
+            color: #000;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            width: fit-content;
+        }
+
+        .item-info {
+            margin-top: 6px;
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #fff;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .item-code {
+            color: #aaa;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-price {
+            color: gold;
+            font-weight: bold;
+            font-size: 14px;
+            display: block;
+            margin: 6px 0 10px 0;
+        }
+
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        button.action-btn {
+            background-color: #1c1c1c;
+            color: #fff;
+            border: 1px solid #383838;
+            padding: 8px 10px;
             cursor: pointer;
             font-weight: bold;
-            border-radius: 4px;
-            margin-right: 5px;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 100%;
         }
 
-        button:hover {
-            background-color: #e0e0e0;
+        button.action-btn:hover {
+            background-color: #282828;
+            border-color: gold;
+            color: gold;
+        }
+
+        button.modify-btn {
+            background-color: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+        }
+
+        button.modify-btn:hover {
+            background-color: #292512;
         }
 
         a {
             text-decoration: none;
-            color: white; /* Teksti i linkut i bardhë */
+            color: #fff;
         }
+
+        .status-msg {
+            grid-column: 1 / -1;
+            color: #ccc;
+            font-size: 14px;
+            padding: 10px 0;
+        }
+
+        /* Modal / Panel kur klikohet Modify */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 999999;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+            padding: 18px;
+            color: #fff;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 8px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: gold;
+            font-size: 16px;
+        }
+
+        .close-btn {
+            background: #222;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .promo-box {
+            background: #161409;
+            border: 1px solid gold;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 14px 0;
+        }
+
+        .promo-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: gold;
+            margin-bottom: 4px;
+        }
+
+        .promo-desc {
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .btn-promo {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            background: gold;
+            color: #000;
+        }
+
+        .btn-promo.active-deal {
+            background: #064e3b;
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .btn-save {
+            flex: 1;
+            background: gold;
+            color: #000;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-full-edit {
+            background: #222;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Bottom Nav & My OraSwiss Menu nga index.html */
+        .bottom-nav {
+            position: fixed !important;
+            bottom: 20px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: 100% !important;
+            max-width: 480px !important;
+            height: 55px !important;
+            background-color: #1a1a1a !important;
+            display: flex !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            padding: 0 10px !important;
+            border-radius: 20px !important;
+            border: 1px solid #333 !important;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5) !important;
+            z-index: 999999 !important;
+            overflow-x: hidden !important;
+            white-space: nowrap !important;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out !important;
+            opacity: 1 !important;
+        }
+
+        .bottom-nav::-webkit-scrollbar { display: none !important; }
+
+        .bottom-nav-item, .bottom-nav a, .bottom-nav button {
+            position: relative !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            background: none !important;
+            border: none !important;
+            cursor: pointer !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            padding: 0 !important;
+        }
+
+        .bottom-nav a:hover, .bottom-nav button:hover, .bottom-nav-item:hover { color: gold !important; }
+
+        .bottom-nav.nav-hidden {
+            transform: translateX(-50%) translateY(120px) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        @media (min-width: 1024px) {
+            .bottom-nav {
+                max-width: 620px !important;
+            }
+
+            #myOraSwissMenu {
+                right: calc(50% - 310px) !important;
+            }
+        }
+
+        #myOraSwissMenu {
+            display: none;
+            position: fixed;
+            bottom: 85px;
+            right: 15px;
+            width: 230px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            border: 1px solid #333;
+            padding: 8px 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8);
+            z-index: 1000000;
+        }
+
+        #myOraSwissMenu.active { display: block; }
+
+        .menu-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 10px;
+            border-bottom: 1px solid #262626;
+            cursor: pointer;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .menu-item-row:last-child { border-bottom: none; }
+        .menu-item-row:hover { background: #282828; border-radius: 8px; }
+
+        .menu-item-left { display: flex; align-items: center; gap: 10px; }
+        .menu-arrow { color: #888; font-size: 14px; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <div id="salesList">Duke ngarkuar...</div>
+<div class="top-bar">
+    <button type="button" class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+    <h1 class="page-title">My Sales</h1>
+    <span style="width: 68px;"></span>
+</div>
 
-    <script>
-        // Inicializimi i Supabase
-        const myOraSwissClient = window.supabase.createClient(
-            "https://gnwsrmelmeqduhhmfmoa.supabase.co", 
-            "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
-        );
+<div id="salesList"><div class="status-msg">Duke ngarkuar...</div></div>
 
-        async function loadMySales() {
-            const salesList = document.getElementById("salesList");
-            
-            const { data: { user } } = await myOraSwissClient.auth.getUser();
-            
-            if (!user) {
-                salesList.innerHTML = "Ju lutem logohuni.";
-                return;
-            }
+<!-- Modal për Modify + Butonin e Promovimit -->
+<div id="modifyModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>✏️ Modifiko Artikullin</h3>
+            <button type="button" class="close-btn" onclick="closeModifyModal()">✕</button>
+        </div>
 
-            const { data: watches, error: watchesError } = await myOraSwissClient
-                .from('oras')
-                .select('*')
-                .eq('user_id', user.id);
+        <form id="modifyForm">
+            <div class="form-group">
+                <label>Brand</label>
+                <input type="text" id="editBrand" required>
+            </div>
 
+            <div class="form-group">
+                <label>Model</label>
+                <input type="text" id="editModel">
+            </div>
 
-            if (watchesError) {
-                salesList.innerHTML = "Gabim: " + watchesError.message;
-                return;
-            }
+            <div class="form-group">
+                <label>Çmimi (€)</label>
+                <input type="number" step="0.01" id="editPrice">
+            </div>
 
-             if (!watches || watches.length === 0) {
-                 salesList.innerHTML = "Nuk keni asnjë artikull në shitje.";
-                 return;
-            }
+            <div class="form-group">
+                <label>Reference</label>
+                <input type="text" id="editReference" placeholder="p.sh. 3714">
+            </div>
 
-            // Gjenerimi i listës me linka tek imazhi dhe titulli
-            salesList.innerHTML = watches.map(item => `
-                <div class="sale-item">
-  
-                    <a href="${item.category === 'bracelet' ? 'product-bracelet-strap.html' : 'product.html'}?id=${item.id}">
-                        <img src="${item.image_url && item.image_url[0] ? item.image_url[0] : 'placeholder.jpg'}">
-                    </a>            
-                <div>
-                    <a href="${item.category === 'bracelet' ? 'product-bracelet-strap.html' : 'product.html'}?id=${item.id}">
-                         <strong>${item.brand} ${item.model}</strong>
-                     </a>
-                    <br>
-                        <small>Çmimi: ${item.price} €</small>
-                        <div style="margin-top:10px;">
-                            <button onclick="window.location.href='product.html?id=${item.id}'">Shiko</button>
-                            <button onclick="window.location.href='edit.html?id=${item.id}'">Modifiko</button>
-                        </div>
-                    </div>
+            <div class="form-group">
+                <label>Serial Number</label>
+                <input type="text" id="editSerialNumber" placeholder="p.sh. 340XXXX">
+            </div>
+
+            <div class="form-group">
+                <label>Movement</label>
+                <input type="text" id="editMovement" placeholder="Automatic / Manual / Quartz">
+            </div>
+
+            <div class="form-group">
+                <label>Caliber</label>
+                <input type="text" id="editCaliber" placeholder="p.sh. C 79350">
+            </div>
+
+            <div class="form-group">
+                <label>Bezel</label>
+                <select id="editBezel">
+                    <option value="">-- Select Bezel --</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                    <option value="Gold color bezel">Gold color bezel</option>
+                    <option value="Platinum bezel">Platinum bezel</option>
+                    <option value="Silver bezel">Silver bezel</option>
+                    <option value="Ceramic bezel">Ceramic bezel</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Frequency</label>
+                <input type="text" id="editFrequency" placeholder="p.sh. 28800 vph / 4 Hz">
+            </div>
+
+            <div class="form-group">
+                <label>Material</label>
+                <input type="text" id="editMaterial" placeholder="Stainless steel, Gold...">
+            </div>
+
+            <div class="form-group">
+                <label>Case Size</label>
+                <input type="text" id="editCaseSize" placeholder="p.sh. 40.92">
+            </div>
+
+            <div class="form-group">
+                <label>Movement Size</label>
+                <input type="text" id="editMovementSize" placeholder="p.sh. 18mm">
+            </div>
+
+            <div class="form-group">
+                <label>Year</label>
+                <input type="number" id="editYear" placeholder="p.sh. 2000">
+            </div>
+
+            <div class="form-group">
+                <label>Function</label>
+                <input type="text" id="editFunction" placeholder="Chronograph, Date...">
+            </div>
+
+            <div class="form-group">
+                <label>Service</label>
+                <select id="editService">
+                    <option value="">Zgjidh...</option>
+                    <option value="true">Yes (Serviced)</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Service Date</label>
+                <input type="date" id="editServiceDate">
+            </div>
+
+            <div class="form-group">
+                <label>Origin</label>
+                <input type="text" id="editOrigin" placeholder="Switzerland">
+            </div>
+
+            <div class="form-group">
+                <label>Work Status</label>
+                <input type="text" id="editWorkStatus" placeholder="Working / Not Working">
+            </div>
+
+            <div class="form-group">
+                <label>Bracelet</label>
+                <input type="text" id="editBracelet" placeholder="Leather, Bracelet...">
+            </div>
+
+            <div class="form-group">
+                <label>Glass</label>
+                <input type="text" id="editGlass" placeholder="Sapphire, Mineral...">
+            </div>
+
+            <div class="form-group">
+                <label>Warranty</label>
+                <input type="text" id="editWarranty" placeholder="Warranty / No Warranty">
+            </div>
+
+            <div class="form-group">
+                <label>Warranty Months</label>
+                <input type="number" id="editWarrantyMonths" placeholder="p.sh. 12">
+            </div>
+
+            <div class="form-group">
+                <label>Shipping Provider</label>
+                <input type="text" id="editShippingProvider" placeholder="DHL, FedEx...">
+            </div>
+
+            <div class="form-group">
+                <label>Shipping Days / Time</label>
+                <input type="text" id="editShippingDays" placeholder="p.sh. 1-3 days">
+            </div>
+
+            <div class="form-group">
+                <label>Box &amp; Papers</label>
+                <select id="editBoxPapers">
+                    <option value="">-- Select --</option>
+                    <option value="Box / Papers">Box / Papers</option>
+                    <option value="Box only">Box only</option>
+                    <option value="Papers only">Papers only</option>
+                    <option value="No box, no papers">No box, no papers</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Condition (Gjendja)</label>
+                <select id="editCondition">
+                    <option value="">Zgjidh gjendjen...</option>
+                    <option value="Used Good">Used Good (Good / Working)</option>
+                    <option value="Used Very Good">Used Very Good (Good / Working)</option>
+                    <option value="Used">Used (Good / Working)</option>
+                    <option value="Used not Good">Used not Good (Damaged / Not Working)</option>
+                    <option value="Used For Repair & Spares">Used For Repair &amp; Spares (Damaged / Not Working)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="editDescription" rows="3"></textarea>
+            </div>
+
+            <!-- Blloku i Promovimit -->
+            <div class="promo-box">
+                <div class="promo-title">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
+                <div class="promo-desc">
+                    Aktivizo promovimin për 30 ditë nga dita e sotme që artikulli të dalë lart te Featured (pa e hequr nga kategoria e vet).
                 </div>
-            `).join('');
+                <button type="button" id="togglePromoBtn" class="btn-promo" onclick="togglePromotion()">
+                    🚀 Promovo Lart (30 ditë)
+                </button>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn-save">Ruaj Ndryshimet</button>
+                <button type="button" id="openEditPageBtn" class="btn-full-edit">Faqe e plotë edit.html</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Menuja e fshehur që hapet nga butoni My OraSwiss -->
+<div id="myOraSwissMenu">
+  <div class="menu-item-row" onclick="location.href='buy.html'">
+    <div class="menu-item-left"><span>🛒</span> Buy</div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+  <div class="menu-item-row" onclick="location.href='mysold.html'">
+    <div class="menu-item-left"><span>🛒</span> my sold</div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+  <div class="menu-item-row" onclick="location.href='messages.html'">
+    <div class="menu-item-left">
+      <span>✉️</span> Messages
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span id="dashboardMessageCount" style="background: #ff3b30; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; font-weight: bold; display: none;">0</span>
+      <span class="menu-arrow">&gt;</span>
+    </div>
+  </div>
+  <div class="menu-item-row" onclick="location.href='settings.html'">
+    <div class="menu-item-left"><span>⚙️</span> Account Settings</div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+  <div class="menu-item-row" onclick="location.href='support.html'">
+    <div class="menu-item-left"><span>🎧</span> Support</div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+  <div class="menu-item-row" onclick="location.href='support-thanks.html'">
+    <div class="menu-item-left">
+      <span>✅</span> Support Thanks
+    </div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+  <div class="menu-item-row" onclick="location.href='info.html'">
+    <div class="menu-item-left"><span>ℹ️</span> Info</div>
+    <span class="menu-arrow">&gt;</span>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html" onclick="checkPage(event,'dashboard.html')"><span>🏠</span><span>Home</span></a>
+  <a href="favorites.html" onclick="checkPage(event,'favorites.html')"><span>⭐</span><span>Favs</span></a>
+  <a href="messages.html" onclick="checkPage(event,'messages.html')">
+    <span>✉️</span><span>messg</span>
+    <span id="menuMessageCount" style="position: absolute; top: 2px; right: 8px; background: #ff3b30; color: white; padding: 1px 5px; border-radius: 10px; font-size: 9px; font-weight: bold; display: none;">0</span>
+  </a>
+  <a href="mysales.html" onclick="checkPage(event,'mysales.html')"><span>📦</span><span>Modify</span></a>
+  <a href="sellnow.html" onclick="checkPage(event,'sellnow.html')"><span>➕</span><span>Sell</span></a>
+  <button type="button" onclick="checkMenu(event)" id="menuBtnText"><span>📂</span><span>My OraSwiss</span></button>
+</nav>
+
+<div id="loginModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:99999;">
+  <div style="background:#1a1a1a;padding:25px;border-radius:12px;text-align:center;max-width:320px;width:90%;color:#fff;">
+    <h2>Login Required</h2>
+    <p>Please sign in or create an account to continue.</p>
+    <button type="button" onclick="location.href='register.html'" style="padding:10px 20px;background:#fff;color:#000;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Login / Register</button>
+    <br><br>
+    <button type="button" onclick="document.getElementById('loginModal').style.display='none'" style="padding:8px 15px;background:#444;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<script>
+    const myOraSwissClient = window.supabase.createClient(
+        "https://gnwsrmelmeqduhhmfmoa.supabase.co",
+        "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
+    );
+
+    const PROMO_STORAGE_KEY = "oraswiss_promoted_deals_v1";
+    const PROMO_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+    let loadedItems = [];
+    let activeEditItem = null;
+    let draftIsDeal = false;
+
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    window.closeOraSwissMenu = function() {
+        const menu = document.getElementById("myOraSwissMenu");
+        if (menu) menu.classList.remove("active");
+    };
+
+    window.checkMenu = function(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById("myOraSwissMenu");
+        if (menu) menu.classList.toggle("active");
+    };
+
+    document.addEventListener("click", function(e) {
+        const menu = document.getElementById("myOraSwissMenu");
+        const btn = document.getElementById("menuBtnText");
+        if (menu && menu.classList.contains("active")) {
+            if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                menu.classList.remove("active");
+            }
+        }
+    });
+
+    window.checkPage = async function(event, pageUrl) {
+        if (event) event.preventDefault();
+        closeOraSwissMenu();
+        const { data: { session } } = await myOraSwissClient.auth.getSession();
+        if (!session) {
+            const modal = document.getElementById("loginModal");
+            if (modal) modal.style.display = "flex";
+            return;
+        }
+        window.location.href = pageUrl;
+    };
+
+    (function initBottomNavScroll() {
+        const bottomNav = document.querySelector(".bottom-nav");
+        if (!bottomNav) return;
+
+        let lastScrollY = window.scrollY || window.pageYOffset || 0;
+        let scrollTicking = false;
+
+        window.addEventListener("scroll", function() {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            window.requestAnimationFrame(function() {
+                const currentY = window.scrollY || window.pageYOffset || 0;
+                if (currentY > lastScrollY && currentY > 80) {
+                    bottomNav.classList.add("nav-hidden");
+                    closeOraSwissMenu();
+                } else if (currentY < lastScrollY) {
+                    bottomNav.classList.remove("nav-hidden");
+                }
+                lastScrollY = currentY;
+                scrollTicking = false;
+            });
+        }, { passive: true });
+    })();
+
+    function getPromotedDeals() {
+        try {
+            return JSON.parse(localStorage.getItem(PROMO_STORAGE_KEY) || "{}");
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function savePromotedDeal(itemKey, enabled, itemSnapshot = null) {
+        const current = getPromotedDeals();
+        if (enabled) {
+            const promotedAt = Date.now();
+            const expiresAt = promotedAt + PROMO_DURATION_MS;
+            current[itemKey] = {
+                promotedAt,
+                expiresAt,
+                data: itemSnapshot
+            };
+        } else {
+            delete current[itemKey];
+        }
+        localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(current));
+    }
+
+    async function handlePaidPromotion(_item) {
+        return true;
+    }
+
+    function resolveImageUrl(imageField) {
+        let primaryImage = "";
+        if (imageField) {
+            if (Array.isArray(imageField) && imageField.length > 0) {
+                primaryImage = imageField[0];
+            } else if (typeof imageField === "string") {
+                try {
+                    const parsed = JSON.parse(imageField);
+                    primaryImage = Array.isArray(parsed) ? parsed[0] : imageField;
+                } catch (e) {
+                    primaryImage = imageField;
+                }
+            }
         }
 
-        // Thirrja e funksionit
-        loadMySales();
-    </script>
+        if (primaryImage && primaryImage !== "null" && primaryImage !== "") {
+            const cleanImg = String(primaryImage).trim();
+            if (cleanImg.startsWith("http")) {
+                return cleanImg;
+            }
+            return "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + cleanImg;
+        }
+
+        return "https://placeholder.co/600x600/222/fff?text=No+Image";
+    }
+
+    function isMovementPartItem(item) {
+        return ["parts", "movement parts", "part"].includes((item.category || "").toLowerCase());
+    }
+
+    function getItemCodeLine(item) {
+        if (isMovementPartItem(item)) {
+            return item.caliber ? `Cal: ${item.caliber}` : "";
+        }
+        return item.reference ? `Ref. ${item.reference}` : "";
+    }
+
+    function renderSalesGrid() {
+        const salesList = document.getElementById("salesList");
+        const promos = getPromotedDeals();
+
+        const sortedItems = [...loadedItems].sort((a, b) => {
+            const keyA = `${a.type}_${a.id}`;
+            const keyB = `${b.type}_${b.id}`;
+            const promoA = promos[keyA]?.promotedAt || 0;
+            const promoB = promos[keyB]?.promotedAt || 0;
+            if (promoA && promoB) return promoB - promoA;
+            if (promoA) return -1;
+            if (promoB) return 1;
+            return 0;
+        });
+
+        salesList.innerHTML = sortedItems.map(item => {
+            const safeId = Number(item.id) || 0;
+            const itemKey = `${item.type}_${safeId}`;
+            const isPromoted = Boolean(promos[itemKey] || item.is_deal);
+            const detailUrl = `${item.type === "bracelet" ? "product-bracelets-straps.html" : "product.html"}?id=${safeId}`;
+            const imgUrl = escapeHtml(resolveImageUrl(item.image_url));
+            const titleText = escapeHtml(`${item.brand || ""} ${item.model || ""}`.trim() || "Artikull");
+            const codeLine = escapeHtml(getItemCodeLine(item));
+            const priceText = item.price ? `${escapeHtml(item.price)} €` : "Contact for price";
+
+            return `
+                <div class="sale-item">
+                    <div>
+                        <a href="${detailUrl}">
+                            <img src="${imgUrl}" alt="${titleText}">
+                        </a>
+                        ${isPromoted ? `<span class="deal-badge">👑 FEATURED (30d)</span>` : ""}
+                        <div class="item-info">
+                            <a href="${detailUrl}" class="item-title">
+                                ${titleText}
+                            </a>
+                            ${codeLine ? `<span class="item-code">${codeLine}</span>` : ""}
+                            <span class="item-price">${priceText}</span>
+                        </div>
+                    </div>
+
+                    <div class="item-actions">
+                        <button type="button" class="action-btn" onclick="window.location.href='${detailUrl}'">
+                            View Details
+                        </button>
+                        <button type="button" class="action-btn modify-btn" onclick="openModifyModal('${escapeHtml(itemKey)}')">
+                            ✏️ Modify
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function updatePromoButtonUI() {
+        const btn = document.getElementById("togglePromoBtn");
+        if (!btn) return;
+        if (draftIsDeal) {
+            btn.className = "btn-promo active-deal";
+            btn.textContent = "✅ Aktiv si Featured - 30 ditë (Kliko për ta hequr)";
+        } else {
+            btn.className = "btn-promo";
+            btn.textContent = "🚀 Promovo Lart (30 ditë)";
+        }
+    }
+
+    async function togglePromotion() {
+        if (!activeEditItem) return;
+        if (!draftIsDeal) {
+            const paidOk = await handlePaidPromotion(activeEditItem);
+            if (!paidOk) return;
+        }
+        draftIsDeal = !draftIsDeal;
+        updatePromoButtonUI();
+    }
+
+    window.togglePromotion = togglePromotion;
+
+    function openModifyModal(itemKey) {
+        const item = loadedItems.find(i => `${i.type}_${Number(i.id) || 0}` === itemKey);
+        if (!item) return;
+
+        activeEditItem = item;
+        const promos = getPromotedDeals();
+        draftIsDeal = Boolean(promos[itemKey] || item.is_deal);
+
+        document.getElementById("editBrand").value = item.brand || "";
+        document.getElementById("editModel").value = item.model || "";
+        document.getElementById("editPrice").value = item.price ?? "";
+        document.getElementById("editReference").value = item.reference || "";
+        document.getElementById("editSerialNumber").value = item.serial_number || "";
+        document.getElementById("editMovement").value = item.movement || "";
+        document.getElementById("editCaliber").value = item.caliber || "";
+        document.getElementById("editBezel").value = item.bezel || "";
+        document.getElementById("editFrequency").value = item.frekuen || "";
+        document.getElementById("editMaterial").value = item.material || item.case_material || "";
+        document.getElementById("editCaseSize").value = item.case_size || "";
+        document.getElementById("editMovementSize").value = item.movement_size || "";
+        document.getElementById("editYear").value = item.year ?? "";
+        document.getElementById("editFunction").value = item.function || "";
+
+        if (item.service === true || item.service === "true") {
+            document.getElementById("editService").value = "true";
+        } else if (item.service === false || item.service === "false") {
+            document.getElementById("editService").value = "false";
+        } else {
+            document.getElementById("editService").value = "";
+        }
+
+        document.getElementById("editServiceDate").value = item.service_date || "";
+        document.getElementById("editOrigin").value = item.origin || "";
+        document.getElementById("editWorkStatus").value = item.work_status || "";
+        document.getElementById("editBracelet").value = item.bracelet || "";
+        document.getElementById("editGlass").value = item.glass || "";
+        document.getElementById("editWarranty").value = item.warranty || "";
+        document.getElementById("editWarrantyMonths").value = item.warranty_months ?? "";
+        document.getElementById("editShippingProvider").value = item.shipping_provider || "";
+        document.getElementById("editShippingDays").value = item.shipping_days || item.shipping_time || "";
+        document.getElementById("editBoxPapers").value = item.box_papers || "";
+        document.getElementById("editCondition").value = item.condition || "";
+        document.getElementById("editDescription").value = item.description || "";
+
+        document.getElementById("openEditPageBtn").onclick = function () {
+            window.location.href = `edit.html?id=${Number(item.id) || 0}&type=${encodeURIComponent(item.type)}`;
+        };
+
+        updatePromoButtonUI();
+        document.getElementById("modifyModal").classList.add("open");
+    }
+
+    window.openModifyModal = openModifyModal;
+
+    function closeModifyModal() {
+        document.getElementById("modifyModal").classList.remove("open");
+        activeEditItem = null;
+    }
+
+    window.closeModifyModal = closeModifyModal;
+
+    document.getElementById("modifyForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!activeEditItem) return;
+
+        const tableName = activeEditItem.type === "bracelet" ? "bracelets_straps" : "oras";
+
+        const yearRaw = document.getElementById("editYear").value.trim();
+        const yearVal = yearRaw !== "" && Number.isInteger(Number(yearRaw)) ? Number(yearRaw) : null;
+
+        const warrantyMonthsRaw = document.getElementById("editWarrantyMonths").value.trim();
+        const warrantyMonthsVal = warrantyMonthsRaw !== "" && Number.isInteger(Number(warrantyMonthsRaw)) ? Number(warrantyMonthsRaw) : null;
+
+        const serviceRaw = document.getElementById("editService").value;
+        const serviceVal = serviceRaw === "true" ? true : (serviceRaw === "false" ? false : null);
+
+        const serviceDateRaw = document.getElementById("editServiceDate").value.trim();
+
+        const updates = {
+            brand: document.getElementById("editBrand").value.trim(),
+            model: document.getElementById("editModel").value.trim(),
+            price: document.getElementById("editPrice").value ? parseFloat(document.getElementById("editPrice").value) : null,
+            reference: document.getElementById("editReference").value.trim(),
+            serial_number: document.getElementById("editSerialNumber").value.trim(),
+            movement: document.getElementById("editMovement").value.trim(),
+            caliber: document.getElementById("editCaliber").value.trim(),
+            frekuen: document.getElementById("editFrequency").value.trim(),
+            material: document.getElementById("editMaterial").value.trim(),
+            case_size: document.getElementById("editCaseSize").value.trim(),
+            movement_size: document.getElementById("editMovementSize").value.trim(),
+            year: yearVal,
+            function: document.getElementById("editFunction").value.trim(),
+            service: serviceVal,
+            service_date: serviceDateRaw || null,
+            origin: document.getElementById("editOrigin").value.trim(),
+            work_status: document.getElementById("editWorkStatus").value.trim(),
+            bracelet: document.getElementById("editBracelet").value.trim(),
+            glass: document.getElementById("editGlass").value.trim(),
+            warranty: document.getElementById("editWarranty").value.trim(),
+            warranty_months: warrantyMonthsVal,
+            shipping_provider: document.getElementById("editShippingProvider").value.trim(),
+            shipping_days: document.getElementById("editShippingDays").value.trim(),
+            box_papers: document.getElementById("editBoxPapers").value.trim(),
+            condition: document.getElementById("editCondition").value.trim() || null,
+            description: document.getElementById("editDescription").value.trim()
+        };
+
+        if (activeEditItem.type !== "bracelet") {
+            updates.bezel = document.getElementById("editBezel").value.trim() || null;
+        }
+
+        const { error } = await myOraSwissClient
+            .from(tableName)
+            .update(updates)
+            .eq("id", activeEditItem.id);
+
+        if (error) {
+            alert("Gabim gjatë ruajtjes: " + error.message);
+            return;
+        }
+
+        Object.assign(activeEditItem, updates, { is_deal: draftIsDeal });
+        const itemKey = `${activeEditItem.type}_${Number(activeEditItem.id) || 0}`;
+        savePromotedDeal(itemKey, draftIsDeal, {
+            id: activeEditItem.id,
+            type: activeEditItem.type,
+            brand: activeEditItem.brand,
+            model: activeEditItem.model,
+            price: activeEditItem.price,
+            bezel: activeEditItem.bezel || null,
+            image_url: activeEditItem.image_url,
+            reference: activeEditItem.reference,
+            caliber: activeEditItem.caliber,
+            condition: activeEditItem.condition,
+            quantity: activeEditItem.quantity || 1
+        });
+
+        closeModifyModal();
+        renderSalesGrid();
+    });
+
+    async function loadMySales() {
+        const salesList = document.getElementById("salesList");
+
+        const { data: { user } } = await myOraSwissClient.auth.getUser();
+
+        if (!user) {
+            salesList.innerHTML = "<div class='status-msg'>Ju lutem logohuni.</div>";
+            return;
+        }
+
+        const [
+            { data: watches, error: watchesError },
+            { data: bracelets, error: braceletsError }
+        ] = await Promise.all([
+            myOraSwissClient
+                .from("oras")
+                .select("*")
+                .eq("user_id", user.id),
+
+            myOraSwissClient
+                .from("bracelets_straps")
+                .select("*")
+                .eq("user_id", user.id)
+        ]);
+
+        if (watchesError || braceletsError) {
+            salesList.innerHTML = "<div class='status-msg' style='color:#f87171;'>Gabim: " + escapeHtml(watchesError?.message || braceletsError?.message) + "</div>";
+            return;
+        }
+
+        const promos = getPromotedDeals();
+        loadedItems = [
+            ...(watches || []).map(item => ({
+                ...item,
+                type: "watch",
+                is_deal: Boolean(promos[`watch_${item.id}`])
+            })),
+            ...(bracelets || []).map(item => ({
+                ...item,
+                type: "bracelet",
+                is_deal: Boolean(promos[`bracelet_${item.id}`])
+            }))
+        ];
+
+        if (loadedItems.length === 0) {
+            salesList.innerHTML = "<div class='status-msg'>Nuk keni asnjë artikull në shitje.</div>";
+            return;
+        }
+
+        renderSalesGrid();
+    }
+
+    loadMySales();
+</script>
+
 </body>
 </html>

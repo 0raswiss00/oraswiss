@@ -235,7 +235,8 @@
         .details { padding: 20px; max-width: 900px; margin: auto; position: relative; }
 
         .brand { font-size: 18px; color: #aaa; margin-bottom: 4px; }
-        .model { font-size: 30px; font-weight: bold; margin-bottom: 15px; display: block; }
+        .model { font-size: 30px; font-weight: bold; margin-bottom: 8px; display: block; }
+        .top-ref-cal { font-size: 15px; color: #ccc; margin-bottom: 12px; }
 
         .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
@@ -448,6 +449,7 @@
 
         <div class="brand" id="brand">-</div>
         <div class="model" id="model">-</div>
+        <div class="top-ref-cal" id="top-ref-cal"></div>
 
         <div class="price-country-row">
             <div class="price" id="top-price">-</div>
@@ -729,38 +731,28 @@ async function loadProduct() {
         currentImgIndex = 0;
         renderGallery();
 
-        const priceFormatted = data.price ? `${data.price} €` : "Contact for price";
-        document.getElementById("brand").textContent = data.brand || "-";
-        document.getElementById("model").textContent = data.model || data.reference || "-";
-        document.getElementById("top-price").textContent = priceFormatted;
-
         const isMovementParts =
             String(data.category || "").toLowerCase().includes("movement part") ||
             data.part_type === "movement_part";
 
-        const refOrCalLabel = isMovementParts ? "Caliber" : "Reference";
-        const refOrCalValue = isMovementParts
-            ? (data.caliber || data.reference)
-            : (data.reference || data.caliber);
+        const topRefOrCal = isMovementParts
+            ? (data.caliber ? `Cal. ${data.caliber}` : (data.reference ? `Ref. ${data.reference}` : ""))
+            : (data.reference ? `Ref. ${data.reference}` : (data.caliber ? `Cal. ${data.caliber}` : ""));
+
+        const priceFormatted = data.price ? `${data.price} €` : "Contact for price";
+        document.getElementById("brand").textContent = data.brand || "-";
+        document.getElementById("model").textContent = data.model || data.reference || "-";
+        document.getElementById("top-ref-cal").textContent = topRefOrCal;
+        document.getElementById("top-price").textContent = priceFormatted;
 
         const specsEl = document.getElementById("specs");
         const specRows = [
-            { label: "Brand", value: data.brand },
-            { label: "Model", value: data.model },
-            { label: refOrCalLabel, value: refOrCalValue },
-            ...(isMovementParts && data.reference && data.caliber
-                ? [{ label: "Reference", value: data.reference }]
-                : []),
-            ...(!isMovementParts && data.caliber && data.reference
-                ? [{ label: "Caliber", value: data.caliber }]
-                : []),
+            { label: "Serial No.", value: data.serial_number || data.serial },
             { label: "Bezel", value: data.bezel },
-            { label: "Price", value: priceFormatted },
             { label: "Quantity", value: resolveQuantityText(data) },
             { label: "Condition", value: data.condition, isHtml: true, html: getConditionBadgeHtml(data.condition) },
-            { label: "Serial No.", value: data.serial_number || data.serial },
             { label: "Year", value: data.year },
-            { label: "Material", value: data.material || data.case_material },
+            { label: "Case Material", value: data.case_material || data.material },
             { label: "Movement", value: data.movement }
         ].filter(row => row.value !== null && row.value !== undefined && String(row.value).trim() !== "");
 

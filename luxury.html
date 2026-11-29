@@ -16,14 +16,14 @@
     </script>
 
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
             background: #000;
             color: #fff;
-            padding-bottom: 110px;
+            padding-bottom: 110px !important;
         }
 
         .site-header {
@@ -238,12 +238,12 @@
             position: fixed;
             bottom: 85px;
             right: 15px;
-            width: 220px;
+            width: 230px;
             background: #1a1a1a;
             border-radius: 15px;
             border: 1px solid #333;
-            padding: 8px;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.6);
+            padding: 8px 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8);
             z-index: 1000000;
         }
 
@@ -257,55 +257,81 @@
             border-bottom: 1px solid #262626;
             cursor: pointer;
             color: #fff;
+            text-decoration: none;
             font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
         }
 
         .menu-item-row:last-child { border-bottom: none; }
         .menu-item-row:hover { background: #282828; border-radius: 8px; }
-        .menu-arrow { color: #888; font-weight: bold; }
+        .menu-item-left { display: flex; align-items: center; gap: 10px; }
+        .menu-arrow { color: #888; font-size: 14px; font-weight: bold; }
 
         /* Bottom Nav */
         .bottom-nav {
-            position: fixed;
-            bottom: 20px;
-            left: 15px;
-            right: 15px;
-            height: 55px;
-            background-color: #1a1a1a;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 0 5px;
-            border-radius: 20px;
-            border: 1px solid #333;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
-            z-index: 999999;
-            transition: transform 0.3s ease, opacity 0.3s ease;
+            position: fixed !important;
+            bottom: 20px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: 100% !important;
+            max-width: 480px !important;
+            height: 55px !important;
+            background-color: #1a1a1a !important;
+            display: flex !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            padding: 0 10px !important;
+            border-radius: 20px !important;
+            border: 1px solid #333 !important;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5) !important;
+            z-index: 999999 !important;
+            overflow-x: hidden !important;
+            white-space: nowrap !important;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out !important;
+            opacity: 1 !important;
         }
+
+        .bottom-nav::-webkit-scrollbar { display: none !important; }
+
+        .bottom-nav-item, .bottom-nav a, .bottom-nav button {
+            position: relative !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            background: none !important;
+            border: none !important;
+            cursor: pointer !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            padding: 0 !important;
+        }
+
+        .bottom-nav a:hover, .bottom-nav button:hover, .bottom-nav-item:hover { color: gold !important; }
 
         .bottom-nav.nav-hidden {
-            transform: translateY(120px);
-            opacity: 0;
-            pointer-events: none;
+            transform: translateX(-50%) translateY(120px) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
 
-        .bottom-nav a, .bottom-nav button {
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 11px;
-            text-align: center;
-            white-space: nowrap;
-            flex: 1;
-            background: none;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
+        @media (min-width: 1024px) {
+            .bottom-nav {
+                max-width: 620px !important;
+            }
 
-        .bottom-nav a:hover, .bottom-nav button:hover { color: gold; }
+            #myOraSwissMenu {
+                right: calc(50% - 310px) !important;
+            }
+        }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
@@ -345,49 +371,136 @@
 
 <div id="oras-container" class="grid">Duke ngarkuar koleksionin Luxury...</div>
 
+<!-- Menuja e fshehur që hapet nga butoni My OraSwiss -->
 <div id="myOraSwissMenu">
     <div class="menu-item-row" onclick="location.href='buy.html'">
-        <span>Buy</span>
+        <div class="menu-item-left"><span>🛒</span> Buy</div>
         <span class="menu-arrow">&gt;</span>
     </div>
     <div class="menu-item-row" onclick="location.href='mysold.html'">
-        <span>My Sold</span>
+        <div class="menu-item-left"><span>🛒</span> my sold</div>
         <span class="menu-arrow">&gt;</span>
     </div>
     <div class="menu-item-row" onclick="location.href='messages.html'">
-        <span>Messages</span>
-        <span class="menu-arrow">&gt;</span>
+        <div class="menu-item-left">
+            <span>✉️</span> Messages
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="dashboardMessageCount" style="background: #ff3b30; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; font-weight: bold; display: none;">0</span>
+            <span class="menu-arrow">&gt;</span>
+        </div>
     </div>
     <div class="menu-item-row" onclick="location.href='settings.html'">
-        <span>Account Settings</span>
+        <div class="menu-item-left"><span>⚙️</span> Account Settings</div>
         <span class="menu-arrow">&gt;</span>
     </div>
     <div class="menu-item-row" onclick="location.href='support.html'">
-        <span>Support</span>
+        <div class="menu-item-left"><span>🎧</span> Support</div>
         <span class="menu-arrow">&gt;</span>
     </div>
     <div class="menu-item-row" onclick="location.href='support-thanks.html'">
-        <span>Support Thanks</span>
+        <div class="menu-item-left">
+            <span>✅</span> Support Thanks
+        </div>
         <span class="menu-arrow">&gt;</span>
     </div>
     <div class="menu-item-row" onclick="location.href='info.html'">
-        <span>Info</span>
+        <div class="menu-item-left"><span>ℹ️</span> Info</div>
         <span class="menu-arrow">&gt;</span>
     </div>
 </div>
 
 <nav class="bottom-nav">
-    <a href="index.html">Home</a>
-    <a href="favorites.html">Favs</a>
-    <a href="messages.html">Messages</a>
-    <a href="mysales.html">Modify</a>
-    <a href="sellnow.html">Sell</a>
-    <button type="button" onclick="toggleLocalMenu(event)">Menu</button>
+    <a href="dashboard.html" onclick="checkPage(event,'dashboard.html')"><span>🏠</span><span>Home</span></a>
+    <a href="favorites.html" onclick="checkPage(event,'favorites.html')"><span>⭐</span><span>Favs</span></a>
+    <a href="messages.html" onclick="checkPage(event,'messages.html')">
+        <span>✉️</span><span>messg</span>
+        <span id="menuMessageCount" style="position: absolute; top: 2px; right: 8px; background: #ff3b30; color: white; padding: 1px 5px; border-radius: 10px; font-size: 9px; font-weight: bold; display: none;">0</span>
+    </a>
+    <a href="mysales.html" onclick="checkPage(event,'mysales.html')"><span>📦</span><span>Modify</span></a>
+    <a href="sellnow.html" onclick="checkPage(event,'sellnow.html')"><span>➕</span><span>Sell</span></a>
+    <button type="button" onclick="checkMenu(event)" id="menuBtnText"><span>📂</span><span>My OraSwiss</span></button>
 </nav>
+
+<div id="loginModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:99999;">
+    <div style="background:#1a1a1a;padding:25px;border-radius:12px;text-align:center;max-width:320px;width:90%;color:#fff;">
+        <h2>Login Required</h2>
+        <p>Please sign in or create an account to continue.</p>
+        <button type="button" onclick="location.href='register.html'" style="padding:10px 20px;background:#fff;color:#000;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Login / Register</button>
+        <br><br>
+        <button type="button" onclick="document.getElementById('loginModal').style.display='none'" style="padding:8px 15px;background:#444;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cancel</button>
+    </div>
+</div>
 
 <script>
     let allOrasData = [];
     let currentUserId = null;
+
+    function getAuthClient() {
+        return window.supabaseClient || window.myOraSwissClient || null;
+    }
+
+    window.closeOraSwissMenu = function() {
+        const menu = document.getElementById("myOraSwissMenu");
+        if (menu) menu.classList.remove("active");
+    };
+
+    window.checkMenu = function(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById("myOraSwissMenu");
+        if (menu) menu.classList.toggle("active");
+    };
+
+    document.addEventListener("click", function(e) {
+        const menu = document.getElementById("myOraSwissMenu");
+        const btn = document.getElementById("menuBtnText");
+        if (menu && menu.classList.contains("active")) {
+            if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                menu.classList.remove("active");
+            }
+        }
+    });
+
+    window.checkPage = async function(event, pageUrl) {
+        if (event) event.preventDefault();
+        closeOraSwissMenu();
+        const client = getAuthClient();
+        if (!client) {
+            window.location.href = pageUrl;
+            return;
+        }
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) {
+            const modal = document.getElementById("loginModal");
+            if (modal) modal.style.display = "flex";
+            return;
+        }
+        window.location.href = pageUrl;
+    };
+
+    (function initBottomNavScroll() {
+        const bottomNav = document.querySelector(".bottom-nav");
+        if (!bottomNav) return;
+
+        let lastScrollY = window.scrollY || window.pageYOffset || 0;
+        let scrollTicking = false;
+
+        window.addEventListener("scroll", function() {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            window.requestAnimationFrame(function() {
+                const currentY = window.scrollY || window.pageYOffset || 0;
+                if (currentY > lastScrollY && currentY > 80) {
+                    bottomNav.classList.add("nav-hidden");
+                    closeOraSwissMenu();
+                } else if (currentY < lastScrollY) {
+                    bottomNav.classList.remove("nav-hidden");
+                }
+                lastScrollY = currentY;
+                scrollTicking = false;
+            });
+        }, { passive: true });
+    })();
 
     async function checkAuthUser() {
         if (!window.supabaseClient) return;
@@ -606,35 +719,6 @@
             renderCards(allOrasData);
         });
     }
-
-    function toggleLocalMenu(event) {
-        if (event) event.stopPropagation();
-        const menu = document.getElementById('myOraSwissMenu');
-        if (menu) {
-            menu.classList.toggle('active');
-        } else if (typeof window.toggleMenu === 'function') {
-            window.toggleMenu();
-        }
-    }
-
-    document.addEventListener('click', function (e) {
-        const menu = document.getElementById('myOraSwissMenu');
-        if (menu && menu.classList.contains('active') && !menu.contains(e.target)) {
-            menu.classList.remove('active');
-        }
-    });
-
-    let lastScrollTop = 0;
-    const nav = document.querySelector(".bottom-nav");
-    window.addEventListener("scroll", () => {
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        if (scrollTop > lastScrollTop && scrollTop > 50) {
-            nav.classList.add("nav-hidden");
-        } else {
-            nav.classList.remove("nav-hidden");
-        }
-        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-    });
 
     loadOras();
 </script>

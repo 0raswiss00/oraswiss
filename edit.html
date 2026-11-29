@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifiko Orën</title>
 
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-9BL3F6D1QB');
+    </script>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -174,6 +183,10 @@
 
     <h2>Modifiko Produktin</h2>
 
+    <!-- ========================= -->
+    <!-- BAZAT -->
+    <!-- ========================= -->
+
     <label for="brand">Brand</label>
     <input type="text" id="brand" placeholder="Brand" required>
 
@@ -223,31 +236,31 @@
 
     <div id="parts_edit_box" style="display:none;">
 
-    <label for="part_type">Part Type</label>
+        <label for="part_type">Part Type</label>
 
-    <select id="part_type">
-        <option value="">Select Part Type</option>
-        <option value="movement_part">1. Movement Part</option>
-        <option value="watch_case">2. Watch Case</option>
-        <option value="balance">3. Balance</option>
-        <option value="barrel">4. Barrel</option>
-        <option value="crown">5. Crown</option>
-        <option value="dial">6. Dial</option>
-        <option value="hands">7. Hands</option>
-        <option value="bracelet">8. Bracelet</option>
-        <option value="crystal">9. Crystal</option>
-        <option value="other">10. Other / Custom Part</option>
-    </select>
+        <select id="part_type">
+            <option value="">Select Part Type</option>
+            <option value="movement_part">1. Movement Part</option>
+            <option value="watch_case">2. Watch Case</option>
+            <option value="balance">3. Balance</option>
+            <option value="barrel">4. Barrel</option>
+            <option value="crown">5. Crown</option>
+            <option value="dial">6. Dial</option>
+            <option value="hands">7. Hands</option>
+            <option value="bracelet">8. Bracelet</option>
+            <option value="crystal">9. Crystal</option>
+            <option value="other">10. Other / Custom Part</option>
+        </select>
 
-    <label for="custom_part_name">Part Name</label>
+        <label for="custom_part_name">Part Name</label>
 
-    <input
-        type="text"
-        id="custom_part_name"
-        placeholder="Write the name of the part"
-    >
+        <input
+            type="text"
+            id="custom_part_name"
+            placeholder="Write the name of the part"
+        >
 
-</div>
+    </div>
 
     <input type="text" id="movement_size" placeholder="Movement Size">
 
@@ -256,6 +269,10 @@
     <input type="text" id="size" placeholder="Size">
 
     <input type="text" id="ref_type" placeholder="Reference Type">
+
+    <!-- ========================= -->
+    <!-- WATCH -->
+    <!-- ========================= -->
 
     <input type="text" id="gender" placeholder="Gender">
 
@@ -275,6 +292,10 @@
 
     <input type="text" id="frekuen" placeholder="Frequency">
 
+    <!-- ========================= -->
+    <!-- BRACELET / DIMENSIONS -->
+    <!-- ========================= -->
+
     <input type="text" id="type" placeholder="Type">
 
     <input type="text" id="length" placeholder="Length">
@@ -290,11 +311,19 @@
         placeholder="Net Weight"
     >
 
+    <!-- ========================= -->
+    <!-- YEAR -->
+    <!-- ========================= -->
+
     <input
         type="number"
         id="year"
         placeholder="Year"
     >
+
+    <!-- ========================= -->
+    <!-- SHIPPING -->
+    <!-- ========================= -->
 
     <input
         type="text"
@@ -338,11 +367,19 @@
         placeholder="Tracing Number"
     >
 
+    <!-- ========================= -->
+    <!-- WARRANTY -->
+    <!-- ========================= -->
+
     <input
         type="number"
         id="warranty_months"
         placeholder="Warranty Months"
     >
+
+    <!-- ========================= -->
+    <!-- SERVICE -->
+    <!-- ========================= -->
 
     <label for="service">
         Service
@@ -354,6 +391,10 @@
         <option value="false">Not</option>
     </select>
 
+    <!-- ========================= -->
+    <!-- BOX / PAPERS -->
+    <!-- ========================= -->
+
     <label style="display:flex; flex-direction:column; gap:5px;">
         Box & Papers Status:
         <select id="box_papers" style="width:100%; padding:8px; border-radius:6px;">
@@ -364,11 +405,19 @@
         </select>
     </label>
 
+    <!-- ========================= -->
+    <!-- PAYPAL -->
+    <!-- ========================= -->
+
     <input
         type="text"
         id="paypal_link"
         placeholder="PayPal Link"
     >
+
+    <!-- ========================= -->
+    <!-- STATUS -->
+    <!-- ========================= -->
 
     <input
         type="text"
@@ -376,10 +425,18 @@
         placeholder="Status"
     >
 
+    <!-- ========================= -->
+    <!-- DESCRIPTION -->
+    <!-- ========================= -->
+
     <textarea
         id="description"
         placeholder="Description"
     ></textarea>
+
+    <!-- ========================= -->
+    <!-- PROMOVIMI (FEATURED) -->
+    <!-- ========================= -->
 
     <div class="promo-box">
         <div class="promo-title">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
@@ -390,6 +447,10 @@
             🚀 Promovo Lart (30 ditë)
         </button>
     </div>
+
+    <!-- ========================= -->
+    <!-- IMAGES -->
+    <!-- ========================= -->
 
     <label for="image_input">
         Shto ose ndrysho fotot:
@@ -421,16 +482,23 @@
 
 <div id="gallery-container"></div>
 
+
 <script type="module">
 
 import {
     createClient
 } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+
 const supabase = createClient(
     "https://gnwsrmelmeqduhhmfmoa.supabase.co",
     "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
 );
+
+
+// =====================================
+// PARAMETRAT
+// =====================================
 
 const urlParams =
     new URLSearchParams(window.location.search);
@@ -441,10 +509,12 @@ const id =
 const type =
     urlParams.get("type") || "watch";
 
+
 const tableName =
     type === "bracelet"
         ? "bracelets_straps"
         : "oras";
+
 
 if (!id) {
 
@@ -453,13 +523,14 @@ if (!id) {
     throw new Error("Product ID missing");
 }
 
+
 window.produktData = {
     image_url: []
 };
 
 const PROMO_STORAGE_KEY = "oraswiss_promoted_deals_v1";
 const PROMO_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-const promoKey = `${type}_${id}`;
+const promoKey = ${type}_${id};
 let isFeaturedDraft = false;
 
 function getPromotedDeals() {
@@ -511,6 +582,11 @@ document.getElementById("promoToggleBtn").addEventListener("click", async () => 
     updatePromoButtonUI();
 });
 
+
+// =====================================
+// HELPER
+// =====================================
+
 function setValue(id, value) {
 
     const element =
@@ -525,6 +601,7 @@ function setValue(id, value) {
             : value;
 }
 
+
 function getValue(id) {
 
     const element =
@@ -534,6 +611,7 @@ function getValue(id) {
 
     return element.value.trim();
 }
+
 
 function getNullableNumber(id) {
 
@@ -551,6 +629,7 @@ function getNullableNumber(id) {
         ? number
         : null;
 }
+
 
 function hideEmptyFields(product) {
 
@@ -611,7 +690,7 @@ function hideEmptyFields(product) {
             element.style.display = "none";
 
             const label = document.querySelector(
-                `label[for="${fieldId}"]`
+                label[for="${fieldId}"]
             );
 
             if (label) {
@@ -620,6 +699,11 @@ function hideEmptyFields(product) {
         }
     });
 }
+
+
+// =====================================
+// MERR PRODUKTIN
+// =====================================
 
 async function fetchProduct() {
 
@@ -631,6 +715,7 @@ async function fetchProduct() {
         .select("*")
         .eq("id", id)
         .single();
+
 
     if (error) {
 
@@ -644,10 +729,17 @@ async function fetchProduct() {
         return;
     }
 
+
     console.log("PRODUCT:", product);
+
 
     window.produktData =
         product || {};
+
+
+// =====================================
+// MBUSH FUSHAT
+// =====================================
 
     setValue("brand", product.brand);
     setValue("model", product.model);
@@ -677,15 +769,8 @@ async function fetchProduct() {
     setValue("gender", product.gender);
     setValue("dial_color", product.dial_color);
 
-    setValue(
-        "water_resistance",
-        product.water_resistance
-    );
-
-    setValue(
-        "water_resistant",
-        product.water_resistant
-    );
+    setValue("water_resistance", product.water_resistance);
+    setValue("water_resistant", product.water_resistant);
 
     setValue("crown", product.crown);
     setValue("jewels", product.jewels);
@@ -702,76 +787,29 @@ async function fetchProduct() {
 
     setValue("year", product.year);
 
-    setValue(
-        "shipping_region",
-        product.shipping_region
-    );
-
-    setValue(
-        "shipping_time",
-        product.shipping_time
-    );
-
-    setValue(
-        "shipping_provider",
-        product.shipping_provider
-    );
-
-    setValue(
-        "shipping_days",
-        product.shipping_days
-    );
+    setValue("shipping_region", product.shipping_region);
+    setValue("shipping_time", product.shipping_time);
+    setValue("shipping_provider", product.shipping_provider);
+    setValue("shipping_days", product.shipping_days);
 
     setValue("country", product.country);
+    setValue("seller_country", product.seller_country);
+    setValue("tracing_number", product.tracing_number);
 
-    setValue(
-        "seller_country",
-        product.seller_country
-    );
-
-    setValue(
-        "tracing_number",
-        product.tracing_number
-    );
-
-    setValue(
-        "warranty_months",
-        product.warranty_months
-    );
+    setValue("warranty_months", product.warranty_months);
 
     if (product.service === true) {
-
         setValue("service", "true");
-
     } else if (product.service === false) {
-
         setValue("service", "false");
-
     } else {
-
         setValue("service", "");
-
     }
 
-    setValue(
-        "box_papers",
-        product.box_papers
-    );
-
-    setValue(
-        "paypal_link",
-        product.paypal_link
-    );
-
-    setValue(
-        "status",
-        product.status
-    );
-
-    setValue(
-        "description",
-        product.description
-    );
+    setValue("box_papers", product.box_papers);
+    setValue("paypal_link", product.paypal_link);
+    setValue("status", product.status);
+    setValue("description", product.description);
 
     const isMovementPart = ["parts", "movement parts", "part"].includes((product.category || "").toLowerCase());
     if (isMovementPart) {
@@ -787,545 +825,279 @@ async function fetchProduct() {
 
     hideEmptyFields(product);
 
+// =====================================
+// FOTOT
+// =====================================
+
     let images = [];
 
     if (Array.isArray(product.image_url)) {
-
-        images =
-            [...product.image_url];
-
-    }
-
-    else if (
-        typeof product.image_url === "string"
-    ) {
-
+        images = [...product.image_url];
+    } else if (typeof product.image_url === "string") {
         try {
-
-            const parsed =
-                JSON.parse(product.image_url);
-
+            const parsed = JSON.parse(product.image_url);
             if (Array.isArray(parsed)) {
-
                 images = parsed;
-
             } else {
-
                 images = [product.image_url];
-
             }
-
         } catch {
-
-            images =
-                product.image_url
-                    .split(",")
-                    .map(x => x.trim())
-                    .filter(Boolean);
+            images = product.image_url
+                .split(",")
+                .map(x => x.trim())
+                .filter(Boolean);
         }
-
     }
 
-    window.produktData.image_url =
-        images;
-
+    window.produktData.image_url = images;
     showImages(images);
 }
 
+
+// =====================================
+// SHFAQ FOTOT
+// =====================================
+
 function showImages(images) {
 
-    const gallery =
-        document.getElementById(
-            "gallery-container"
-        );
-
+    const gallery = document.getElementById("gallery-container");
     if (!gallery) return;
 
     gallery.innerHTML = "";
 
-    images.forEach(
-        (url, index) => {
+    images.forEach((url, index) => {
 
-            const wrapper =
-                document.createElement("div");
+        const wrapper = document.createElement("div");
+        wrapper.className = "image-wrapper";
 
-            wrapper.className =
-                "image-wrapper";
+        const img = document.createElement("img");
+        img.src = url;
+        img.className = "product-image";
+        img.title = "Kliko për ta bërë foto kryesore";
 
-            const img =
-                document.createElement("img");
+        img.onclick = () => {
+            const moved = images.splice(index, 1)[0];
+            images.unshift(moved);
+            window.produktData.image_url = images;
+            showImages(images);
+        };
 
-            img.src = url;
+        const deleteBtn = document.createElement("button");
+        deleteBtn.innerHTML = "×";
+        deleteBtn.type = "button";
+        deleteBtn.className = "delete-image";
 
-            img.className =
-                "product-image";
+        deleteBtn.onclick = (e) => {
+            e.stopPropagation();
+            images.splice(index, 1);
+            window.produktData.image_url = images;
+            showImages(images);
+        };
 
-            img.title =
-                "Kliko për ta bërë foto kryesore";
-
-            img.onclick = () => {
-
-                const moved =
-                    images.splice(index, 1)[0];
-
-                images.unshift(moved);
-
-                window.produktData.image_url =
-                    images;
-
-                showImages(images);
-            };
-
-            const deleteBtn =
-                document.createElement("button");
-
-            deleteBtn.innerHTML = "×";
-
-            deleteBtn.type = "button";
-
-            deleteBtn.className =
-                "delete-image";
-
-            deleteBtn.onclick = (e) => {
-
-                e.stopPropagation();
-
-                images.splice(index, 1);
-
-                window.produktData.image_url =
-                    images;
-
-                showImages(images);
-            };
-
-            wrapper.appendChild(img);
-
-            wrapper.appendChild(deleteBtn);
-
-            gallery.appendChild(wrapper);
-        }
-    );
+        wrapper.appendChild(img);
+        wrapper.appendChild(deleteBtn);
+        gallery.appendChild(wrapper);
+    });
 }
+
+
+// =====================================
+// RUAN NDRYSHIMET
+// =====================================
 
 document
     .getElementById("editForm")
-    .addEventListener(
-        "submit",
-        async (e) => {
+    .addEventListener("submit", async (e) => {
 
-            e.preventDefault();
+        e.preventDefault();
 
-            const {
-                data: {
-                    user
-                }
-            } =
-                await supabase.auth.getUser();
+        const {
+            data: { user }
+        } = await supabase.auth.getUser();
 
-            if (!user) {
-
-                alert(
-                    "Duhet të jesh i loguar."
-                );
-
-                return;
-            }
-
-            let imageUrls =
-                Array.isArray(
-                    window.produktData.image_url
-                )
-                    ? [
-                        ...window.produktData.image_url
-                    ]
-                    : [];
-
-            const fileInput =
-                document.getElementById(
-                    "image_input"
-                );
-
-            if (
-                fileInput &&
-                fileInput.files.length > 0
-            ) {
-
-                for (
-                    const file
-                    of fileInput.files
-                ) {
-
-                    const safeName =
-                        file.name
-                            .replace(
-                                /[^a-zA-Z0-9._-]/g,
-                                "_"
-                            );
-
-                    const fileName =
-                        `${Date.now()}_${safeName}`;
-
-                    const {
-                        error: uploadError
-                    } =
-                        await supabase
-                            .storage
-                            .from("or-images")
-                            .upload(
-                                fileName,
-                                file
-                            );
-
-                    if (uploadError) {
-
-                        console.error(
-                            "UPLOAD ERROR:",
-                            uploadError
-                        );
-
-                        alert(
-                            "Gabim gjatë upload të fotos:\n" +
-                            uploadError.message
-                        );
-
-                        return;
-                    }
-
-                    const {
-                        data: urlData
-                    } =
-                        supabase
-                            .storage
-                            .from("or-images")
-                            .getPublicUrl(
-                                fileName
-                            );
-
-                    if (
-                        urlData &&
-                        urlData.publicUrl
-                    ) {
-
-                        imageUrls.push(
-                            urlData.publicUrl
-                        );
-                    }
-                }
-            }
-
-            function getNullableBigInt(value) {
-                if (value === null || value === undefined || value === '') {
-                    return null;
-                }
-
-                const num = Number(value);
-
-                if (!Number.isInteger(num)) {
-                    return null;
-                }
-
-                return num;
-            }
-            
-            const price = getNullableBigInt(getValue("price"));
-
-            const year =
-                getNullableNumber("year");
-
-            const netWeight =
-                getNullableNumber("net_weight");
-
-            const warrantyMonths =
-                getNullableBigInt(
-                    "warranty_months"
-                );
-
-            let service = null;
-
-            const serviceValue =
-                getValue("service");
-
-            if (serviceValue === "true") {
-
-                service = true;
-
-            } else if (
-                serviceValue === "false"
-            ) {
-
-                service = false;
-            }
-
-            const updateData = {
-
-                brand:
-                    getValue("brand"),
-
-                model:
-                    getValue("model"),
-
-                price:
-                    price,
-
-                category:
-                    getValue("category"),
-
-                reference:
-                    getValue("reference"),
-
-                caliber:
-                    getValue("caliber"),
-
-                ...(tableName === "oras" ? { bezel: getValue("bezel") || null } : {}),
-
-                serial_number:
-                    getValue("serial_number"),
-
-                condition:
-                    getValue("condition"),
-
-                material:
-                    getValue("material"),
-
-                movement:
-                    getValue("movement"),
-
-                part_type:
-                    getValue("part_type"),
-
-                custom_part_name:
-                    getValue("custom_part_name"),
-
-                movement_size:
-                    getValue("movement_size"),
-
-                case_size:
-                    getValue("case_size"),
-
-                size:
-                    getValue("size"),
-
-                ref_type:
-                    getValue("ref_type"),
-
-                gender:
-                    getValue("gender"),
-
-                dial_color:
-                    getValue("dial_color"),
-
-                water_resistance:
-                    getValue("water_resistance"),
-
-                water_resistant:
-                    getValue("water_resistant"),
-
-                crown:
-                    getValue("crown"),
-
-                jewels:
-                    getValue("jewels"),
-
-                glass:
-                    getValue("glass"),
-
-                base_plate:
-                    getValue("base_plate"),
-
-                frekuen:
-                    getValue("frekuen"),
-
-                type:
-                    getValue("type"),
-
-                length:
-                    getValue("length"),
-
-                thickness:
-                    getValue("thickness"),
-
-                lug_width:
-                    getValue("lug_width"),
-
-                net_weight:
-                    netWeight,
-
-                year:
-                    year,
-
-                shipping_region:
-                    getValue(
-                        "shipping_region"
-                    ),
-
-                shipping_time:
-                    getValue(
-                        "shipping_time"
-                    ),
-
-                shipping_provider:
-                    getValue(
-                        "shipping_provider"
-                    ),
-
-                shipping_days:
-                    getValue(
-                        "shipping_days"
-                    ),
-
-                country:
-                    getValue("country"),
-
-                seller_country:
-                    getValue(
-                        "seller_country"
-                    ),
-
-                tracing_number:
-                    getValue(
-                        "tracing_number"
-                    ),
-
-                warranty_months:
-                    warrantyMonths,
-
-                service:
-                    service,
-
-                box_papers:
-                    getValue(
-                        "box_papers"
-                    ),
-
-                paypal_link:
-                    getValue(
-                        "paypal_link"
-                    ),
-
-                status:
-                    getValue("status"),
-
-                description:
-                    getValue(
-                        "description"
-                    ),
-
-                image_url:
-                    imageUrls
-            };
-
-            console.log(
-                "UPDATE DATA:",
-                updateData
-            );
-
-            const {
-                error
-            } =
-                await supabase
-                    .from(tableName)
-                    .update(updateData)
-                    .eq("id", id)
-                    .eq("user_id", user.id);
-
-            if (error) {
-
-                console.error(
-                    "UPDATE ERROR:",
-                    error
-                );
-
-                alert(
-                    "Gabim gjatë ruajtjes:\n\n" +
-                    error.message
-                );
-
-                return;
-            }
-
-            savePromotedDeal(isFeaturedDraft, {
-                id,
-                type,
-                brand: updateData.brand,
-                model: updateData.model,
-                price: updateData.price,
-                image_url: imageUrls,
-                reference: updateData.reference,
-                caliber: updateData.caliber,
-                condition: updateData.condition,
-                quantity: window.produktData?.quantity || 1
-            });
-
-            alert(
-                "Ndryshimet u ruajtën me sukses!"
-            );
-
-            window.location.href = "mysales.html";
+        if (!user) {
+            alert("Duhet të jesh i loguar.");
+            return;
         }
-    );
+
+        let imageUrls = Array.isArray(window.produktData.image_url)
+            ? [...window.produktData.image_url]
+            : [];
+
+        const fileInput = document.getElementById("image_input");
+
+        if (fileInput && fileInput.files.length > 0) {
+
+            for (const file of fileInput.files) {
+
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const fileName = ${Date.now()}_${safeName};
+
+                const { error: uploadError } = await supabase
+                    .storage
+                    .from("or-images")
+                    .upload(fileName, file);
+
+                if (uploadError) {
+                    console.error("UPLOAD ERROR:", uploadError);
+                    alert("Gabim gjatë upload të fotos:\n" + uploadError.message);
+                    return;
+                }
+
+                const { data: urlData } = supabase
+                    .storage
+                    .from("or-images")
+                    .getPublicUrl(fileName);
+
+                if (urlData && urlData.publicUrl) {
+                    imageUrls.push(urlData.publicUrl);
+                }
+            }
+        }
+
+        function getNullableBigInt(value) {
+            if (value === null || value === undefined || value === "") {
+                return null;
+            }
+            const num = Number(value);
+            if (!Number.isInteger(num)) {
+                return null;
+            }
+            return num;
+        }
+
+        const price = getNullableBigInt(getValue("price"));
+        const year = getNullableNumber("year");
+        const netWeight = getNullableNumber("net_weight");
+        const warrantyMonths = getNullableBigInt("warranty_months");
+
+        let service = null;
+        const serviceValue = getValue("service");
+        if (serviceValue === "true") {
+            service = true;
+        } else if (serviceValue === "false") {
+            service = false;
+        }
+
+        const updateData = {
+            brand: getValue("brand"),
+            model: getValue("model"),
+            price: price,
+            category: getValue("category"),
+            reference: getValue("reference"),
+            caliber: getValue("caliber"),
+            ...(tableName === "oras" ? { bezel: getValue("bezel") || null } : {}),
+            serial_number: getValue("serial_number"),
+            condition: getValue("condition"),
+            material: getValue("material"),
+            movement: getValue("movement"),
+            part_type: getValue("part_type"),
+            custom_part_name: getValue("custom_part_name"),
+            movement_size: getValue("movement_size"),
+            case_size: getValue("case_size"),
+            size: getValue("size"),
+            ref_type: getValue("ref_type"),
+            gender: getValue("gender"),
+            dial_color: getValue("dial_color"),
+            water_resistance: getValue("water_resistance"),
+            water_resistant: getValue("water_resistant"),
+            crown: getValue("crown"),
+            jewels: getValue("jewels"),
+            glass: getValue("glass"),
+            base_plate: getValue("base_plate"),
+            frekuen: getValue("frekuen"),
+            type: getValue("type"),
+            length: getValue("length"),
+            thickness: getValue("thickness"),
+            lug_width: getValue("lug_width"),
+            net_weight: netWeight,
+            year: year,
+            shipping_region: getValue("shipping_region"),
+            shipping_time: getValue("shipping_time"),
+            shipping_provider: getValue("shipping_provider"),
+            shipping_days: getValue("shipping_days"),
+            country: getValue("country"),
+            seller_country: getValue("seller_country"),
+            tracing_number: getValue("tracing_number"),
+            warranty_months: warrantyMonths,
+            service: service,
+            box_papers: getValue("box_papers"),
+            paypal_link: getValue("paypal_link"),
+            status: getValue("status"),
+            description: getValue("description"),
+            image_url: imageUrls
+        };
+
+        console.log("UPDATE DATA:", updateData);
+
+        const { error } = await supabase
+            .from(tableName)
+            .update(updateData)
+            .eq("id", id)
+            .eq("user_id", user.id);
+
+        if (error) {
+            console.error("UPDATE ERROR:", error);
+            alert("Gabim gjatë ruajtjes:\n\n" + error.message);
+            return;
+        }
+
+        savePromotedDeal(isFeaturedDraft, {
+            id,
+            type,
+            brand: updateData.brand,
+            model: updateData.model,
+            price: updateData.price,
+            bezel: updateData.bezel || null,
+            image_url: imageUrls,
+            reference: updateData.reference,
+            caliber: updateData.caliber,
+            condition: updateData.condition,
+            quantity: window.produktData?.quantity || 1
+        });
+
+        alert("Ndryshimet u ruajtën me sukses!");
+        window.location.href = "mysales.html";
+    });
+
+
+// =====================================
+// FSHI PRODUKTIN
+// =====================================
 
 document
     .getElementById("deleteBtn")
-    .addEventListener(
-        "click",
-        async () => {
+    .addEventListener("click", async () => {
 
-            if (
-                !confirm(
-                    "A jeni i sigurt që doni ta fshini?"
-                )
-            ) {
-                return;
-            }
-
-            const {
-                data: {
-                    user
-                }
-            } =
-                await supabase.auth.getUser();
-
-            if (!user) {
-
-                alert(
-                    "Duhet të jesh i loguar."
-                );
-
-                return;
-            }
-
-            const {
-                error
-            } =
-                await supabase
-                    .from(tableName)
-                    .delete()
-                    .eq("id", id)
-                    .eq("user_id", user.id);
-
-            if (error) {
-
-                console.error(
-                    "DELETE ERROR:",
-                    error
-                );
-
-                alert(
-                    "Gabim gjatë fshirjes:\n\n" +
-                    error.message
-                );
-
-                return;
-            }
-
-            savePromotedDeal(false);
-            alert(
-                "Produkti u fshi me sukses!"
-            );
-
-            window.location.href = "mysales.html";
+        if (!confirm("A jeni i sigurt që doni ta fshini?")) {
+            return;
         }
-    );
+
+        const {
+            data: { user }
+        } = await supabase.auth.getUser();
+
+        if (!user) {
+            alert("Duhet të jesh i loguar.");
+            return;
+        }
+
+        const { error } = await supabase
+            .from(tableName)
+            .delete()
+            .eq("id", id)
+            .eq("user_id", user.id);
+
+        if (error) {
+            console.error("DELETE ERROR:", error);
+            alert("Gabim gjatë fshirjes:\n\n" + error.message);
+            return;
+        }
+
+        savePromotedDeal(false);
+        alert("Produkti u fshi me sukses!");
+        window.location.href = "mysales.html";
+    });
 
 fetchProduct();
 

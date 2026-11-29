@@ -617,9 +617,9 @@
     <input type="number" id="warranty_months" placeholder="Warranty Months">
 
     <!-- ========================= -->
-    <!-- DËRGESA & SHITËSI -->
+    <!-- DËRGESA & TË TJERA -->
     <!-- ========================= -->
-    <div class="section-title">Shipping &amp; Seller Info</div>
+    <div class="section-title">Shipping &amp; Details</div>
 
     <label for="shipping_region">Shipping Region</label>
     <select id="shipping_region">
@@ -649,18 +649,6 @@
 
     <label for="shipping_days">Shipping Time After Payment</label>
     <input type="text" id="shipping_days" placeholder="Shipping Days">
-
-    <label for="country">Country</label>
-    <input type="text" id="country" placeholder="Country">
-
-    <label for="seller_country">Seller Country</label>
-    <input type="text" id="seller_country" placeholder="Seller Country">
-
-    <label for="seller_name">Seller Name</label>
-    <input type="text" id="seller_name" placeholder="Seller Name">
-
-    <label for="tracing_number">Tracking Number</label>
-    <input type="text" id="tracing_number" placeholder="Tracking Number">
 
     <label for="paypal_link">PayPal Link</label>
     <input type="text" id="paypal_link" placeholder="PayPal Link">
@@ -931,10 +919,6 @@ async function fetchProduct() {
     setValue("shipping_time", product.shipping_time);
     setValue("shipping_provider", product.shipping_provider || product.shipping || product.kurrier || "");
     setValue("shipping_days", product.shipping_days || product.ditet_dergeses || "");
-    setValue("country", product.country);
-    setValue("seller_country", product.seller_country);
-    setValue("seller_name", product.seller_name);
-    setValue("tracing_number", product.tracing_number);
     setValue("paypal_link", product.paypal_link);
     setValue("status", product.status);
     setValue("description", product.description);
@@ -1109,10 +1093,6 @@ document.getElementById("editForm").addEventListener("submit", async (e) => {
         shipping_time: getValue("shipping_time") || null,
         shipping_provider: getValue("shipping_provider") || null,
         shipping_days: getValue("shipping_days") || null,
-        country: getValue("country") || null,
-        seller_country: getValue("seller_country") || null,
-        seller_name: getValue("seller_name") || null,
-        tracing_number: getValue("tracing_number") || null,
         paypal_link: getValue("paypal_link") || null,
         status: getValue("status") || null,
         description: getValue("description") || null,

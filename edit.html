@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifiko Produktin</title>
+    <title>Modifiko Orën</title>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"></script>
@@ -15,41 +15,11 @@
     </script>
 
     <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
         body {
             font-family: Arial, sans-serif;
-            background: #050505;
+            background: #000;
             color: #fff;
-            margin: 0;
             padding: 20px;
-            padding-bottom: 60px;
-        }
-
-        .top-bar {
-            max-width: 600px;
-            margin: 0 auto 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .back-btn {
-            background: #d4af37;
-            color: #000;
-            border: none;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            padding: 7px 14px;
-            width: auto;
-        }
-
-        .back-btn:hover {
-            opacity: 0.9;
         }
 
         form {
@@ -57,36 +27,27 @@
             margin: 0 auto;
             background: #111;
             padding: 20px;
-            border-radius: 15px;
-            border: 1px solid #222;
+            border-radius: 10px;
+            border: 1px solid #333;
         }
 
         h2 {
             text-align: center;
-            margin: 0 0 20px;
+            margin-bottom: 20px;
             color: gold;
-        }
-
-        .section-title {
-            margin: 22px 0 10px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid #222;
-            color: #ffd900;
-            font-size: 14px;
-            font-weight: bold;
         }
 
         input,
         select,
         textarea {
             width: 100%;
+            box-sizing: border-box;
             padding: 10px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             background: #222;
             color: #fff;
             border: 1px solid #444;
-            border-radius: 6px;
-            font-size: 14px;
+            border-radius: 5px;
         }
 
         textarea {
@@ -96,7 +57,7 @@
 
         label {
             display: block;
-            margin: 10px 0 5px;
+            margin: 12px 0 6px;
             color: #ccc;
             font-size: 13px;
         }
@@ -141,33 +102,24 @@
             border: 1px solid #10b981;
         }
 
-        .submit-btn {
+        button {
             width: 100%;
-            padding: 14px;
+            padding: 15px;
             background: gold;
             color: #000;
             border: none;
             font-weight: bold;
             cursor: pointer;
-            border-radius: 8px;
-            font-size: 15px;
-            margin-top: 8px;
+            border-radius: 5px;
         }
 
-        .submit-btn:hover {
+        button:hover {
             opacity: 0.9;
         }
 
         #deleteBtn {
-            width: 100%;
-            padding: 14px;
             background: #ff4d4d;
-            color: #fff;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 8px;
-            font-size: 15px;
+            color: white;
             margin-top: 10px;
         }
 
@@ -222,26 +174,18 @@
 
 <body>
 
-<div class="top-bar">
-    <button
-        type="button"
-        class="back-btn"
-        onclick="if (window.history.length > 1) { history.back(); } else { window.location.href = 'mysales.html'; }">
-        ← Back
-    </button>
-    <a href="mysales.html" style="color:#ccc; font-size:13px; text-decoration:none;">
-        My Sales →
-    </a>
-</div>
+<a href="mysales.html"
+   style="color:#ccc;text-align:center;display:block;margin-top:10px;text-decoration:none;">
+    ← Back to My Sales
+</a>
 
 <form id="editForm">
 
     <h2>Modifiko Produktin</h2>
 
     <!-- ========================= -->
-    <!-- KRYESORE & ÇMIMI -->
+    <!-- BAZAT -->
     <!-- ========================= -->
-    <div class="section-title">Të Dhënat Kryesore</div>
 
     <label for="brand">Brand</label>
     <input type="text" id="brand" placeholder="Brand" required>
@@ -249,56 +193,14 @@
     <label for="model">Model</label>
     <input type="text" id="model" placeholder="Model" required>
 
-    <label for="category">Category</label>
-    <select id="category">
-        <option value="">-- Select Category --</option>
-        <option value="luxury">Luxury</option>
-        <option value="vintage">Vintage</option>
-        <option value="parts">Part</option>
-        <option value="Movement Parts">Movement Parts</option>
-        <option value="movement">Movement</option>
-        <option value="movement_completed">Movement Completed</option>
-        <option value="movement_incomplete">Movement Incomplete</option>
-        <option value="bracelets_straps">Bracelets / Straps</option>
-    </select>
+    <label for="price">Price (€)</label>
+    <input type="number" id="price" placeholder="Price">
 
-    <label for="price">Price</label>
-    <input type="number" id="price" min="0" step="1" placeholder="Price">
+    <label for="reference" id="label_reference">Reference (Ref.)</label>
+    <input type="text" id="reference" placeholder="Reference (Ref.)">
 
-    <label for="currency">Currency</label>
-    <select id="currency">
-        <option value="€">€ (EUR)</option>
-        <option value="CHF">CHF</option>
-        <option value="$">$ (USD)</option>
-    </select>
-
-    <label for="quantity">Quantity (pcs)</label>
-    <input type="number" id="quantity" min="1" step="1" placeholder="1">
-
-    <label for="condition" id="label_condition">Condition</label>
-    <select id="condition">
-        <option value="">-- Select Condition --</option>
-        <option value="Used">Used</option>
-        <option value="Used Good">Used Good</option>
-        <option value="Used Very Good">Used Very Good</option>
-        <option value="Used not Good">Used not Good</option>
-        <option value="Used For Repair & Spares">Used For Repair &amp; Spares</option>
-        <option value="New">New</option>
-    </select>
-
-    <!-- ========================= -->
-    <!-- REFERENCA, KALIBRI & BEZELI -->
-    <!-- ========================= -->
-    <div class="section-title">Referenca, Kalibri &amp; Bezel</div>
-
-    <label for="reference" id="label_reference">Reference</label>
-    <input type="text" id="reference" placeholder="Reference number">
-
-    <label for="serial_number">Serial Number</label>
-    <input type="text" id="serial_number" placeholder="Serial Number">
-
-    <label for="caliber" id="label_caliber">Caliber</label>
-    <input type="text" id="caliber" placeholder="Caliber number">
+    <label for="caliber" id="label_caliber">Caliber (Cal.)</label>
+    <input type="text" id="caliber" placeholder="Caliber (Cal.)">
 
     <label for="bezel" id="label_bezel">Bezel</label>
     <select id="bezel">
@@ -312,356 +214,230 @@
         <option value="Other">Other</option>
     </select>
 
-    <label for="frekuen">Frequency</label>
-    <input type="text" id="frekuen" placeholder="Example: 28800 vph">
-
-    <label for="movement">Movement</label>
-    <select id="movement">
-        <option value="">-- Select Movement --</option>
-        <option value="Automatic">Automatic</option>
-        <option value="Manual">Manual</option>
-        <option value="Quartz">Quartz</option>
+    <label for="condition" id="label_condition">Condition (Gjendja)</label>
+    <select id="condition">
+        <option value="">Zgjidh gjendjen...</option>
+        <option value="Used">Used</option>
+        <option value="Used Good">Used Good</option>
+        <option value="Used Very Good">Used Very Good</option>
+        <option value="Used not Good">Used not Good</option>
+        <option value="Used For Repair & Spares">
+            Used For Repair & Spares
+        </option>
     </select>
 
-    <label for="function">Function</label>
-    <select id="function">
-        <option value="">-- Select Function --</option>
-        <option value="Date">Date</option>
-        <option value="Chronometer">Chronometer</option>
-        <option value="Chronograph">Chronograph</option>
-        <option value="Chronograph Date">Chronograph Date</option>
-        <option value="Tourbillon">Tourbillon</option>
-        <option value="Only time">Only time</option>
-        <option value="No Date">No Date</option>
-        <option value="Alarm">Alarm</option>
-        <option value="Alarm Gmt">Alarm Gmt</option>
-        <option value="Gmt">Gmt</option>
-    </select>
+    <input type="text" id="serial_number" placeholder="Serial Number">
 
-    <label for="jewels">Jewels</label>
-    <select id="jewels">
-        <option value="">-- Select Jewels --</option>
-        <option value="1 Jewels">1 Jewels</option>
-        <option value="2 Jewels">2 Jewels</option>
-        <option value="3 Jewels">3 Jewels</option>
-        <option value="4 Jewels">4 Jewels</option>
-        <option value="5 Jewels">5 Jewels</option>
-        <option value="6 Jewels">6 Jewels</option>
-        <option value="7 Jewels">7 Jewels</option>
-        <option value="8 Jewels">8 Jewels</option>
-        <option value="9 Jewels">9 Jewels</option>
-        <option value="10 Jewels">10 Jewels</option>
-        <option value="11 Jewels">11 Jewels</option>
-        <option value="12 Jewels">12 Jewels</option>
-        <option value="13 Jewels">13 Jewels</option>
-        <option value="14 Jewels">14 Jewels</option>
-        <option value="15 Jewels">15 Jewels</option>
-        <option value="16 Jewels">16 Jewels</option>
-        <option value="17 Jewels">17 Jewels</option>
-        <option value="18 Jewels">18 Jewels</option>
-        <option value="19 Jewels">19 Jewels</option>
-        <option value="20 Jewels">20 Jewels</option>
-        <option value="21 Jewels">21 Jewels</option>
-        <option value="23 Jewels">23 Jewels</option>
-        <option value="24 Jewels">24 Jewels</option>
-        <option value="25 Jewels">25 Jewels</option>
-        <option value="26 Jewels">26 Jewels</option>
-        <option value="27 Jewels">27 Jewels</option>
-        <option value="28 Jewels">28 Jewels</option>
-        <option value="29 Jewels">29 Jewels</option>
-        <option value="30 Jewels">30 Jewels</option>
-        <option value="31 Jewels">31 Jewels</option>
-        <option value="32 Jewels">32 Jewels</option>
-        <option value="33 Jewels">33 Jewels</option>
-        <option value="34 Jewels">34 Jewels</option>
-        <option value="35 Jewels">35 Jewels</option>
-        <option value="36 Jewels">36 Jewels</option>
-        <option value="37 Jewels">37 Jewels</option>
-        <option value="38 Jewels">38 Jewels</option>
-        <option value="39 Jewels">39 Jewels</option>
-        <option value="40 Jewels">40 Jewels</option>
-        <option value="41 Jewels">41 Jewels</option>
-        <option value="42 Jewels">42 Jewels</option>
-        <option value="43 Jewels">43 Jewels</option>
-        <option value="44 Jewels">44 Jewels</option>
-        <option value="45 Jewels">45 Jewels</option>
-        <option value="46 Jewels">46 Jewels</option>
-        <option value="47 Jewels">47 Jewels</option>
-        <option value="Other">Other</option>
-    </select>
+    <input type="text" id="category" placeholder="Category">
 
-    <!-- ========================= -->
-    <!-- PJESËT (PARTS) -->
-    <!-- ========================= -->
+    <input type="text" id="material" placeholder="Material">
+
+    <input type="text" id="movement" placeholder="Movement">
+
     <div id="parts_edit_box" style="display:none;">
-        <div class="section-title">Detajet e Pjesës</div>
 
         <label for="part_type">Part Type</label>
+
         <select id="part_type">
-            <option value="">-- Select Part Type --</option>
+            <option value="">Select Part Type</option>
             <option value="movement_part">1. Movement Part</option>
             <option value="watch_case">2. Watch Case</option>
-            <option value="Winding Module / Bridge Complete">3. Winding Module / Bridge Complete</option>
-            <option value="Main Plate / Base Plate">4. Main Plate / Base Plate</option>
-            <option value="Train Wheel Bridge">5. Train Wheel Bridge</option>
-            <option value="Wheel Lever">6. Wheel Lever</option>
-            <option value="Barrel Bridge">7. Barrel Bridge</option>
-            <option value="balance">8. Balance</option>
-            <option value="barrel">9. Barrel</option>
-            <option value="crown">10. Crown</option>
-            <option value="dial">11. Dial</option>
-            <option value="hands">12. Hands</option>
-            <option value="calendar_date">13. Calendar Date</option>
-            <option value="calendar_day_date">14. Calendar Day Date</option>
-            <option value="bracelet">15. Bracelet</option>
-            <option value="monophase">16. Monophase</option>
-            <option value="crystal">17. Crystal</option>
-            <option value="push_button">18. Push Button</option>
-            <option value="other">19. Other / Custom Part</option>
+            <option value="balance">3. Balance</option>
+            <option value="barrel">4. Barrel</option>
+            <option value="crown">5. Crown</option>
+            <option value="dial">6. Dial</option>
+            <option value="hands">7. Hands</option>
+            <option value="bracelet">8. Bracelet</option>
+            <option value="crystal">9. Crystal</option>
+            <option value="other">10. Other / Custom Part</option>
         </select>
 
         <label for="custom_part_name">Part Name</label>
-        <input type="text" id="custom_part_name" placeholder="Write the name of the part">
+
+        <input
+            type="text"
+            id="custom_part_name"
+            placeholder="Write the name of the part"
+        >
+
     </div>
 
-    <!-- ========================= -->
-    <!-- KASA, PËRMASAT & PËRSHKRIMI FIZIK -->
-    <!-- ========================= -->
-    <div class="section-title">Kasa, Përmasat &amp; Karakteristikat</div>
+    <input type="text" id="movement_size" placeholder="Movement Size">
 
-    <label for="material">Material</label>
-    <input type="text" id="material" placeholder="Steel, Gold, Titanium...">
+    <input type="text" id="case_size" placeholder="Case Size">
 
-    <label for="case_size">Case Size</label>
-    <input type="text" id="case_size" placeholder="Example: 40mm">
-
-    <label for="movement_size">Movement Size</label>
-    <input type="text" id="movement_size" placeholder="Example: 18mm">
-
-    <label for="size">Size</label>
     <input type="text" id="size" placeholder="Size">
 
-    <label for="ref_type">Reference Type</label>
     <input type="text" id="ref_type" placeholder="Reference Type">
 
-    <label for="gender">Gender</label>
-    <select id="gender">
-        <option value="">-- Select Gender --</option>
-        <option value="Men">Men</option>
-        <option value="Women">Women</option>
-        <option value="Boys">Boys</option>
-        <option value="Girls">Girls</option>
-        <option value="Unisex">Unisex</option>
-    </select>
+    <!-- ========================= -->
+    <!-- WATCH -->
+    <!-- ========================= -->
 
-    <label for="dial_color">Dial Color</label>
-    <select id="dial_color">
-        <option value="">-- Select Dial Color --</option>
-        <option value="Black">Black</option>
-        <option value="White">White</option>
-        <option value="Silver">Silver</option>
-        <option value="Blue">Blue</option>
-        <option value="Green">Green</option>
-        <option value="Red">Red</option>
-        <option value="Brown">Brown</option>
-        <option value="Grey">Grey</option>
-        <option value="Gold">Gold</option>
-        <option value="Rose Gold">Rose Gold</option>
-        <option value="Champagne">Champagne</option>
-        <option value="Beige">Beige</option>
-        <option value="Cream">Cream</option>
-        <option value="Yellow">Yellow</option>
-        <option value="Orange">Orange</option>
-        <option value="Purple">Purple</option>
-        <option value="Pink">Pink</option>
-        <option value="Turquoise">Turquoise</option>
-        <option value="Ice Blue">Ice Blue</option>
-        <option value="Skeleton">Skeleton</option>
-        <option value="Mother of Pearl">Mother of Pearl</option>
-        <option value="Meteorite">Meteorite</option>
-        <option value="Salmon">Salmon</option>
-        <option value="Other">Other</option>
-    </select>
+    <input type="text" id="gender" placeholder="Gender">
 
-    <label for="water_resistance">Water Resistance</label>
-    <select id="water_resistance">
-        <option value="">-- Select Water Resistance --</option>
-        <option value="Not Water Resistant">Not Water Resistant</option>
-        <option value="10 m (1 ATM)">10 m (1 ATM)</option>
-        <option value="20 m (2 ATM)">20 m (2 ATM)</option>
-        <option value="30 m (3 ATM)">30 m (3 ATM)</option>
-        <option value="40 m (4 ATM)">40 m (4 ATM)</option>
-        <option value="50 m (5 ATM)">50 m (5 ATM)</option>
-        <option value="100 m (10 ATM)">100 m (10 ATM)</option>
-        <option value="150 m (15 ATM)">150 m (15 ATM)</option>
-        <option value="200 m (20 ATM)">200 m (20 ATM)</option>
-        <option value="300 m (30 ATM)">300 m (30 ATM)</option>
-        <option value="500 m (50 ATM)">500 m (50 ATM)</option>
-        <option value="1000 m (100 ATM)">1000 m (100 ATM)</option>
-        <option value="Other">Other</option>
-    </select>
+    <input type="text" id="dial_color" placeholder="Dial Color">
 
-    <label for="water_resistant">Water Resistant</label>
+    <input type="text" id="water_resistance" placeholder="Water Resistance">
+
     <input type="text" id="water_resistant" placeholder="Water Resistant">
 
-    <label for="crown">Crown</label>
-    <select id="crown">
-        <option value="">-- Select Crown --</option>
-        <option value="Original">Original</option>
-        <option value="Not Original">Not Original</option>
-    </select>
+    <input type="text" id="crown" placeholder="Crown">
 
-    <label for="glass">Glass</label>
-    <select id="glass">
-        <option value="">-- Select Glass --</option>
-        <option value="Sapphire">Sapphire</option>
-        <option value="Mineral">Mineral</option>
-        <option value="Acrylic / Hesalite">Acrylic / Hesalite</option>
-        <option value="Hardlex">Hardlex</option>
-        <option value="K1 Mineral">K1 Mineral</option>
-        <option value="No Glass">No Glass</option>
-    </select>
+    <input type="text" id="jewels" placeholder="Jewels">
 
-    <label for="bracelet">Bracelet</label>
-    <select id="bracelet">
-        <option value="">-- Select Bracelet --</option>
-        <option value="Bracelet">Bracelet</option>
-        <option value="Leather">Leather</option>
-        <option value="Rubber">Rubber</option>
-        <option value="Nato">Nato</option>
-        <option value="Only watch">Only watch</option>
-    </select>
+    <input type="text" id="glass" placeholder="Glass">
 
-    <label for="base_plate">Base Plate</label>
     <input type="text" id="base_plate" placeholder="Base Plate">
 
-    <label for="year">Year</label>
-    <input type="number" id="year" placeholder="Year">
-
-    <label for="origin">Origin</label>
-    <select id="origin">
-        <option value="">-- Select Origin --</option>
-        <option value="Switzerland">Switzerland</option>
-        <option value="Other">Other</option>
-    </select>
-
-    <label for="work_status">Work Status</label>
-    <select id="work_status">
-        <option value="">-- Select Work Status --</option>
-        <option value="Working">Working</option>
-        <option value="Not Working">Not Working</option>
-        <option value="Not Tested">Not Tested</option>
-    </select>
+    <input type="text" id="frekuen" placeholder="Frequency">
 
     <!-- ========================= -->
-    <!-- RRIPI / PËRMASAT E BRACELET -->
+    <!-- BRACELET / DIMENSIONS -->
     <!-- ========================= -->
-    <div class="section-title">Bracelet / Strap Dimensions</div>
 
-    <label for="type">Type</label>
     <input type="text" id="type" placeholder="Type">
 
-    <label for="color">Color</label>
-    <input type="text" id="color" placeholder="Color">
-
-    <label for="gold_purity">Gold Purity</label>
-    <input type="text" id="gold_purity" placeholder="Gold Purity (e.g. 18k)">
-
-    <label for="lug_width">Lug Width</label>
-    <input type="text" id="lug_width" placeholder="Lug Width">
-
-    <label for="clasp_width">Clasp Width</label>
-    <input type="text" id="clasp_width" placeholder="Clasp Width">
-
-    <label for="length">Length</label>
     <input type="text" id="length" placeholder="Length">
 
-    <label for="thickness">Thickness</label>
     <input type="text" id="thickness" placeholder="Thickness">
 
-    <label for="net_weight">Net Weight (g)</label>
-    <input type="number" step="0.01" id="net_weight" placeholder="Net Weight">
+    <input type="text" id="lug_width" placeholder="Lug Width">
+
+    <input
+        type="number"
+        step="0.01"
+        id="net_weight"
+        placeholder="Net Weight"
+    >
 
     <!-- ========================= -->
-    <!-- SERVISI, GARANCIA & KUTI/LEKURA -->
+    <!-- YEAR -->
     <!-- ========================= -->
-    <div class="section-title">Servisi, Garancia &amp; Box / Papers</div>
 
-    <label for="service">Service</label>
+    <input
+        type="number"
+        id="year"
+        placeholder="Year"
+    >
+
+    <!-- ========================= -->
+    <!-- SHIPPING -->
+    <!-- ========================= -->
+
+    <input
+        type="text"
+        id="shipping_region"
+        placeholder="Shipping Region"
+    >
+
+    <input
+        type="text"
+        id="shipping_time"
+        placeholder="Shipping Time"
+    >
+
+    <input
+        type="text"
+        id="shipping_provider"
+        placeholder="Shipping Provider"
+    >
+
+    <input
+        type="text"
+        id="shipping_days"
+        placeholder="Shipping Days"
+    >
+
+    <input
+        type="text"
+        id="country"
+        placeholder="Country"
+    >
+
+    <input
+        type="text"
+        id="seller_country"
+        placeholder="Seller Country"
+    >
+
+    <input
+        type="text"
+        id="tracing_number"
+        placeholder="Tracing Number"
+    >
+
+    <!-- ========================= -->
+    <!-- WARRANTY -->
+    <!-- ========================= -->
+
+    <input
+        type="number"
+        id="warranty_months"
+        placeholder="Warranty Months"
+    >
+
+    <!-- ========================= -->
+    <!-- SERVICE -->
+    <!-- ========================= -->
+
+    <label for="service">
+        Service
+    </label>
+
     <select id="service">
-        <option value="">-- Select Service --</option>
-        <option value="true">Yes (Serviced)</option>
-        <option value="false">No</option>
+        <option value="">Zgjidh...</option>
+        <option value="true">Yes</option>
+        <option value="false">Not</option>
     </select>
-
-    <label for="service_date">Service Date</label>
-    <input type="date" id="service_date">
-
-    <label for="box_papers">Box &amp; Papers Status</label>
-    <select id="box_papers">
-        <option value="">-- Select Box &amp; Papers --</option>
-        <option value="Box / Papers">Box / Papers</option>
-        <option value="Box only">Box only</option>
-        <option value="Papers only">Papers only</option>
-        <option value="No box, no papers">No box, no papers</option>
-    </select>
-
-    <label for="warranty">Warranty</label>
-    <select id="warranty">
-        <option value="">-- Select Warranty --</option>
-        <option value="No Warranty">No Warranty</option>
-        <option value="Warranty">Warranty</option>
-    </select>
-
-    <label for="warranty_months">Warranty Months</label>
-    <input type="number" id="warranty_months" placeholder="Warranty Months">
 
     <!-- ========================= -->
-    <!-- DËRGESA & TË TJERA -->
+    <!-- BOX / PAPERS -->
     <!-- ========================= -->
-    <div class="section-title">Shipping &amp; Details</div>
 
-    <label for="shipping_region">Shipping Region</label>
-    <select id="shipping_region">
-        <option value="">-- Select Shipping Region --</option>
-        <option value="Europe">Europe</option>
-        <option value="North America">North America</option>
-        <option value="South America">South America</option>
-        <option value="Asia">Asia</option>
-        <option value="Africa">Africa</option>
-        <option value="Oceania">Oceania</option>
-        <option value="Antarctica">Antarctica</option>
-        <option value="Worldwide">Worldwide Shipping</option>
-    </select>
+    <label style="display:flex; flex-direction:column; gap:5px;">
+        Box & Papers Status:
+        <select id="box_papers" style="width:100%; padding:8px; border-radius:6px;">
+            <option value="Box / Papers">Box / Papers</option>
+            <option value="Box only">Box only</option>
+            <option value="Papers only">Papers only</option>
+            <option value="No box, no papers">No box, no papers</option>
+        </select>
+    </label>
 
-    <label for="shipping_time">Shipping Time</label>
-    <input type="text" id="shipping_time" placeholder="Shipping Time">
+    <!-- ========================= -->
+    <!-- PAYPAL -->
+    <!-- ========================= -->
 
-    <label for="shipping_provider">Shipping Service Type</label>
-    <select id="shipping_provider">
-        <option value="">-- Select Shipping Service --</option>
-        <option value="Standard">Standard Shipping (Local)</option>
-        <option value="Express">Express Shipping</option>
-        <option value="DHL">DHL Express</option>
-        <option value="FedEx">FedEx</option>
-        <option value="Custom">Private Courier / Other</option>
-    </select>
+    <input
+        type="text"
+        id="paypal_link"
+        placeholder="PayPal Link"
+    >
 
-    <label for="shipping_days">Shipping Time After Payment</label>
-    <input type="text" id="shipping_days" placeholder="Shipping Days">
+    <!-- ========================= -->
+    <!-- STATUS -->
+    <!-- ========================= -->
 
-    <label for="paypal_link">PayPal Link</label>
-    <input type="text" id="paypal_link" placeholder="PayPal Link">
+    <input
+        type="text"
+        id="status"
+        placeholder="Status"
+    >
 
-    <label for="status">Status</label>
-    <input type="text" id="status" placeholder="Status">
+    <!-- ========================= -->
+    <!-- DESCRIPTION -->
+    <!-- ========================= -->
 
-    <label for="description">Description</label>
-    <textarea id="description" placeholder="Description"></textarea>
+    <textarea
+        id="description"
+        placeholder="Description"
+    ></textarea>
 
     <!-- ========================= -->
     <!-- PROMOVIMI (FEATURED) -->
     <!-- ========================= -->
+
     <div class="promo-box">
         <div class="promo-title">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
         <div class="promo-desc">
@@ -673,16 +449,28 @@
     </div>
 
     <!-- ========================= -->
-    <!-- FOTOT -->
+    <!-- IMAGES -->
     <!-- ========================= -->
-    <label for="image_input">Shto ose ndrysho fotot:</label>
-    <input type="file" id="image_input" multiple accept="image/*">
 
-    <button type="submit" class="submit-btn">
+    <label for="image_input">
+        Shto ose ndrysho fotot:
+    </label>
+
+    <input
+        type="file"
+        id="image_input"
+        multiple
+        accept="image/*"
+    >
+
+    <button type="submit">
         Ruaj Ndryshimet
     </button>
 
-    <button type="button" id="deleteBtn">
+    <button
+        type="button"
+        id="deleteBtn"
+    >
         Fshi Produktin
     </button>
 
@@ -694,26 +482,47 @@
 
 <div id="gallery-container"></div>
 
+
 <script type="module">
 
 import {
     createClient
 } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+
 const supabase = createClient(
     "https://gnwsrmelmeqduhhmfmoa.supabase.co",
     "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
 );
 
-const urlParams = new URLSearchParams(window.location.search);
-const id = urlParams.get("id");
-const type = urlParams.get("type") || "watch";
-const tableName = type === "bracelet" ? "bracelets_straps" : "oras";
+
+// =====================================
+// PARAMETRAT
+// =====================================
+
+const urlParams =
+    new URLSearchParams(window.location.search);
+
+const id =
+    urlParams.get("id");
+
+const type =
+    urlParams.get("type") || "watch";
+
+
+const tableName =
+    type === "bracelet"
+        ? "bracelets_straps"
+        : "oras";
+
 
 if (!id) {
+
     alert("ID e produktit mungon.");
+
     throw new Error("Product ID missing");
 }
+
 
 window.produktData = {
     image_url: []
@@ -773,134 +582,231 @@ document.getElementById("promoToggleBtn").addEventListener("click", async () => 
     updatePromoButtonUI();
 });
 
+
+// =====================================
+// HELPER
+// =====================================
+
 function setValue(id, value) {
-    const element = document.getElementById(id);
+
+    const element =
+        document.getElementById(id);
+
     if (!element) return;
-    element.value = (value === null || value === undefined) ? "" : String(value);
+
+    element.value =
+        value === null ||
+        value === undefined
+            ? ""
+            : value;
 }
 
+
 function getValue(id) {
-    const element = document.getElementById(id);
+
+    const element =
+        document.getElementById(id);
+
     if (!element) return "";
+
     return element.value.trim();
 }
 
+
 function getNullableNumber(id) {
-    const value = getValue(id);
-    if (value === "") return null;
-    const number = Number(value);
-    return Number.isFinite(number) ? number : null;
+
+    const value =
+        getValue(id);
+
+    if (value === "") {
+        return null;
+    }
+
+    const number =
+        Number(value);
+
+    return Number.isFinite(number)
+        ? number
+        : null;
 }
 
-function getNullableInt(id) {
-    const value = getValue(id);
-    if (value === "") return null;
+
+function getNullableBigInt(value) {
+    if (value === null || value === undefined || value === "") {
+        return null;
+    }
     const num = Number(value);
-    return Number.isInteger(num) ? num : null;
+    if (!Number.isInteger(num)) {
+        return null;
+    }
+    return num;
 }
 
-function ensureSelectOption(selectId, value) {
-    const select = document.getElementById(selectId);
-    if (!select || value === null || value === undefined || String(value).trim() === "") return;
-    const strVal = String(value);
-    const exists = Array.from(select.options).some(opt => opt.value === strVal || opt.text === strVal);
-    if (!exists) {
-        const option = document.createElement("option");
-        option.value = strVal;
-        option.textContent = strVal;
-        select.appendChild(option);
-    }
+
+function hideEmptyFields(product) {
+
+    const fieldIds = [
+        "serial_number",
+        "category",
+        "material",
+        "movement",
+        "movement_size",
+        "case_size",
+        "size",
+        "ref_type",
+        "gender",
+        "dial_color",
+        "water_resistance",
+        "water_resistant",
+        "crown",
+        "jewels",
+        "glass",
+        "base_plate",
+        "frekuen",
+        "type",
+        "length",
+        "thickness",
+        "lug_width",
+        "net_weight",
+        "year",
+        "shipping_region",
+        "shipping_time",
+        "shipping_provider",
+        "shipping_days",
+        "country",
+        "seller_country",
+        "tracing_number",
+        "warranty_months",
+        "service",
+        "box_papers",
+        "paypal_link",
+        "status",
+        "description"
+    ];
+
+    fieldIds.forEach(fieldId => {
+
+        const element = document.getElementById(fieldId);
+
+        if (!element) return;
+
+        const value = product[fieldId];
+
+        const empty =
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            (typeof value === "string" && value.trim() === "");
+
+        if (empty) {
+            element.style.display = "none";
+
+            const label = document.querySelector(`label[for="${fieldId}"]`);
+
+            if (label) {
+                label.style.display = "none";
+            }
+        }
+    });
 }
 
-function togglePartsSection(categoryValue) {
-    const isMovementPart = ["parts", "movement parts", "movement_parts", "part"].includes((categoryValue || "").toLowerCase());
-    const partsBox = document.getElementById("parts_edit_box");
-    if (partsBox) {
-        partsBox.style.display = isMovementPart ? "block" : "none";
-    }
-    if (isMovementPart) {
-        document.getElementById("label_caliber").style.color = "gold";
-    } else {
-        document.getElementById("label_reference").style.color = "gold";
-    }
-}
 
-document.getElementById("category").addEventListener("change", (e) => {
-    togglePartsSection(e.target.value);
-});
+// =====================================
+// MERR PRODUKTIN
+// =====================================
 
 async function fetchProduct() {
-    const { data: product, error } = await supabase
+
+    const {
+        data: product,
+        error
+    } = await supabase
         .from(tableName)
         .select("*")
         .eq("id", id)
         .single();
 
+
     if (error) {
+
         console.error("FETCH ERROR:", error);
-        alert("Gabim gjatë marrjes së produktit:\n" + error.message);
+
+        alert(
+            "Gabim gjatë marrjes së produktit:\n" +
+            error.message
+        );
+
         return;
     }
 
-    window.produktData = product || {};
 
-    const selectFields = [
-        "category", "currency", "condition", "bezel", "movement",
-        "function", "jewels", "part_type", "gender", "dial_color",
-        "water_resistance", "crown", "glass", "bracelet", "origin",
-        "work_status", "box_papers", "warranty", "shipping_region",
-        "shipping_provider"
-    ];
+    console.log("PRODUCT:", product);
 
-    selectFields.forEach(fieldId => {
-        ensureSelectOption(fieldId, product[fieldId]);
-    });
+
+    window.produktData =
+        product || {};
+
+
+// =====================================
+// MBUSH FUSHAT
+// =====================================
 
     setValue("brand", product.brand);
     setValue("model", product.model);
-    setValue("category", product.category);
     setValue("price", product.price);
-    setValue("currency", product.currency || "€");
-    setValue("quantity", product.quantity ?? 1);
-    setValue("condition", product.condition);
+
+    setValue("category", product.category);
 
     setValue("reference", product.reference);
-    setValue("serial_number", product.serial_number || product.serial);
     setValue("caliber", product.caliber);
     setValue("bezel", product.bezel);
-    setValue("frekuen", product.frekuen);
+    setValue("serial_number", product.serial_number);
+
+    setValue("condition", product.condition);
+
+    setValue("material", product.material);
+
     setValue("movement", product.movement);
-    setValue("function", product.function);
-    setValue("jewels", product.jewels);
 
     setValue("part_type", product.part_type);
     setValue("custom_part_name", product.custom_part_name);
 
-    setValue("material", product.material);
-    setValue("case_size", product.case_size);
     setValue("movement_size", product.movement_size);
+    setValue("case_size", product.case_size);
     setValue("size", product.size);
     setValue("ref_type", product.ref_type);
+
     setValue("gender", product.gender);
     setValue("dial_color", product.dial_color);
+
     setValue("water_resistance", product.water_resistance);
     setValue("water_resistant", product.water_resistant);
+
     setValue("crown", product.crown);
+    setValue("jewels", product.jewels);
     setValue("glass", product.glass);
-    setValue("bracelet", product.bracelet);
     setValue("base_plate", product.base_plate);
-    setValue("year", product.year);
-    setValue("origin", product.origin);
-    setValue("work_status", product.work_status);
+    setValue("frekuen", product.frekuen);
 
     setValue("type", product.type);
-    setValue("color", product.color);
-    setValue("gold_purity", product.gold_purity);
-    setValue("lug_width", product.lug_width);
-    setValue("clasp_width", product.clasp_width);
     setValue("length", product.length);
     setValue("thickness", product.thickness);
+    setValue("lug_width", product.lug_width);
+
     setValue("net_weight", product.net_weight);
+
+    setValue("year", product.year);
+
+    setValue("shipping_region", product.shipping_region);
+    setValue("shipping_time", product.shipping_time);
+    setValue("shipping_provider", product.shipping_provider);
+    setValue("shipping_days", product.shipping_days);
+
+    setValue("country", product.country);
+    setValue("seller_country", product.seller_country);
+    setValue("tracing_number", product.tracing_number);
+
+    setValue("warranty_months", product.warranty_months);
 
     if (product.service === true) {
         setValue("service", "true");
@@ -910,34 +816,46 @@ async function fetchProduct() {
         setValue("service", "");
     }
 
-    setValue("service_date", product.service_date ? String(product.service_date).slice(0, 10) : "");
-    setValue("box_papers", product.box_papers || product.box_and_papers || product.box || "");
-    setValue("warranty", product.warranty);
-    setValue("warranty_months", product.warranty_months);
-
-    setValue("shipping_region", product.shipping_region);
-    setValue("shipping_time", product.shipping_time);
-    setValue("shipping_provider", product.shipping_provider || product.shipping || product.kurrier || "");
-    setValue("shipping_days", product.shipping_days || product.ditet_dergeses || "");
+    setValue("box_papers", product.box_papers);
     setValue("paypal_link", product.paypal_link);
     setValue("status", product.status);
     setValue("description", product.description);
 
-    togglePartsSection(product.category);
+    const isMovementPart = ["parts", "movement parts", "part"].includes((product.category || "").toLowerCase());
+    if (isMovementPart) {
+        document.getElementById("parts_edit_box").style.display = "block";
+        document.getElementById("label_caliber").style.color = "gold";
+    } else {
+        document.getElementById("label_reference").style.color = "gold";
+    }
 
     const existingPromos = getPromotedDeals();
     isFeaturedDraft = Boolean(existingPromos[promoKey]);
     updatePromoButtonUI();
 
+    hideEmptyFields(product);
+
+// =====================================
+// FOTOT
+// =====================================
+
     let images = [];
+
     if (Array.isArray(product.image_url)) {
         images = [...product.image_url];
-    } else if (typeof product.image_url === "string" && product.image_url.trim()) {
+    } else if (typeof product.image_url === "string") {
         try {
             const parsed = JSON.parse(product.image_url);
-            images = Array.isArray(parsed) ? parsed : [product.image_url];
+            if (Array.isArray(parsed)) {
+                images = parsed;
+            } else {
+                images = [product.image_url];
+            }
         } catch {
-            images = product.image_url.split(",").map(x => x.trim()).filter(Boolean);
+            images = product.image_url
+                .split(",")
+                .map(x => x.trim())
+                .filter(Boolean);
         }
     }
 
@@ -945,13 +863,20 @@ async function fetchProduct() {
     showImages(images);
 }
 
+
+// =====================================
+// SHFAQ FOTOT
+// =====================================
+
 function showImages(images) {
+
     const gallery = document.getElementById("gallery-container");
     if (!gallery) return;
 
     gallery.innerHTML = "";
 
     images.forEach((url, index) => {
+
         const wrapper = document.createElement("div");
         wrapper.className = "image-wrapper";
 
@@ -985,178 +910,193 @@ function showImages(images) {
     });
 }
 
-document.getElementById("editForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
 
-    const { data: { user } } = await supabase.auth.getUser();
+// =====================================
+// RUAN NDRYSHIMET
+// =====================================
 
-    if (!user) {
-        alert("Duhet të jesh i loguar.");
-        return;
-    }
+document
+    .getElementById("editForm")
+    .addEventListener("submit", async (e) => {
 
-    let imageUrls = Array.isArray(window.produktData.image_url)
-        ? [...window.produktData.image_url]
-        : [];
+        e.preventDefault();
 
-    const fileInput = document.getElementById("image_input");
+        const {
+            data: { user }
+        } = await supabase.auth.getUser();
 
-    if (fileInput && fileInput.files.length > 0) {
-        for (const file of fileInput.files) {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-            const fileName = `${Date.now()}_${safeName}`;
+        if (!user) {
+            alert("Duhet të jesh i loguar.");
+            return;
+        }
 
-            const { error: uploadError } = await supabase
-                .storage
-                .from("or-images")
-                .upload(fileName, file);
+        let imageUrls = Array.isArray(window.produktData.image_url)
+            ? [...window.produktData.image_url]
+            : [];
 
-            if (uploadError) {
-                console.error("UPLOAD ERROR:", uploadError);
-                alert("Gabim gjatë upload të fotos:\n" + uploadError.message);
-                return;
-            }
+        const fileInput = document.getElementById("image_input");
 
-            const { data: urlData } = supabase
-                .storage
-                .from("or-images")
-                .getPublicUrl(fileName);
+        if (fileInput && fileInput.files.length > 0) {
 
-            if (urlData && urlData.publicUrl) {
-                imageUrls.push(urlData.publicUrl);
+            for (const file of fileInput.files) {
+
+                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const fileName = `${Date.now()}_${safeName}`;
+
+                const { error: uploadError } = await supabase
+                    .storage
+                    .from("or-images")
+                    .upload(fileName, file);
+
+                if (uploadError) {
+                    console.error("UPLOAD ERROR:", uploadError);
+                    alert("Gabim gjatë upload të fotos:\n" + uploadError.message);
+                    return;
+                }
+
+                const { data: urlData } = supabase
+                    .storage
+                    .from("or-images")
+                    .getPublicUrl(fileName);
+
+                if (urlData && urlData.publicUrl) {
+                    imageUrls.push(urlData.publicUrl);
+                }
             }
         }
-    }
 
-    const price = getNullableInt("price");
-    const quantity = getNullableInt("quantity") ?? 1;
-    const year = getNullableInt("year");
-    const netWeight = getNullableNumber("net_weight");
-    const warrantyMonths = getNullableInt("warranty_months");
+        const price = getNullableBigInt(getValue("price"));
+        const year = getNullableBigInt(getValue("year"));
+        const netWeight = getNullableNumber("net_weight");
+        const warrantyMonths = getNullableBigInt(getValue("warranty_months"));
 
-    let service = null;
-    const serviceValue = getValue("service");
-    if (serviceValue === "true") {
-        service = true;
-    } else if (serviceValue === "false") {
-        service = false;
-    }
+        let service = null;
+        const serviceValue = getValue("service");
+        if (serviceValue === "true") {
+            service = true;
+        } else if (serviceValue === "false") {
+            service = false;
+        }
 
-    const updateData = {
-        brand: getValue("brand"),
-        model: getValue("model"),
-        category: getValue("category") || null,
-        price: price,
-        currency: getValue("currency") || "€",
-        quantity: quantity,
-        condition: getValue("condition") || null,
-        reference: getValue("reference") || null,
-        serial_number: getValue("serial_number") || null,
-        caliber: getValue("caliber") || null,
-        bezel: getValue("bezel") || null,
-        frekuen: getValue("frekuen") || null,
-        movement: getValue("movement") || null,
-        function: getValue("function") || null,
-        jewels: getValue("jewels") || null,
-        part_type: getValue("part_type") || null,
-        custom_part_name: getValue("custom_part_name") || null,
-        material: getValue("material") || null,
-        case_size: getValue("case_size") || null,
-        movement_size: getValue("movement_size") || null,
-        size: getValue("size") || null,
-        ref_type: getValue("ref_type") || null,
-        gender: getValue("gender") || null,
-        dial_color: getValue("dial_color") || null,
-        water_resistance: getValue("water_resistance") || null,
-        water_resistant: getValue("water_resistant") || null,
-        crown: getValue("crown") || null,
-        glass: getValue("glass") || null,
-        bracelet: getValue("bracelet") || null,
-        base_plate: getValue("base_plate") || null,
-        year: year,
-        origin: getValue("origin") || null,
-        work_status: getValue("work_status") || null,
-        type: getValue("type") || null,
-        color: getValue("color") || null,
-        gold_purity: getValue("gold_purity") || null,
-        lug_width: getValue("lug_width") || null,
-        clasp_width: getValue("clasp_width") || null,
-        length: getValue("length") || null,
-        thickness: getValue("thickness") || null,
-        net_weight: netWeight,
-        service: service,
-        service_date: getValue("service_date") || null,
-        box_papers: getValue("box_papers") || null,
-        warranty: getValue("warranty") || null,
-        warranty_months: warrantyMonths,
-        shipping_region: getValue("shipping_region") || null,
-        shipping_time: getValue("shipping_time") || null,
-        shipping_provider: getValue("shipping_provider") || null,
-        shipping_days: getValue("shipping_days") || null,
-        paypal_link: getValue("paypal_link") || null,
-        status: getValue("status") || null,
-        description: getValue("description") || null,
-        image_url: imageUrls
-    };
+        const updateData = {
+            brand: getValue("brand"),
+            model: getValue("model"),
+            price: price,
+            category: getValue("category"),
+            reference: getValue("reference"),
+            caliber: getValue("caliber"),
+            ...(tableName === "oras" ? { bezel: getValue("bezel") || null } : {}),
+            serial_number: getValue("serial_number"),
+            condition: getValue("condition"),
+            material: getValue("material"),
+            movement: getValue("movement"),
+            part_type: getValue("part_type"),
+            custom_part_name: getValue("custom_part_name"),
+            movement_size: getValue("movement_size"),
+            case_size: getValue("case_size"),
+            size: getValue("size"),
+            ref_type: getValue("ref_type"),
+            gender: getValue("gender"),
+            dial_color: getValue("dial_color"),
+            water_resistance: getValue("water_resistance"),
+            water_resistant: getValue("water_resistant"),
+            crown: getValue("crown"),
+            jewels: getValue("jewels"),
+            glass: getValue("glass"),
+            base_plate: getValue("base_plate"),
+            frekuen: getValue("frekuen"),
+            type: getValue("type"),
+            length: getValue("length"),
+            thickness: getValue("thickness"),
+            lug_width: getValue("lug_width"),
+            net_weight: netWeight,
+            year: year,
+            shipping_region: getValue("shipping_region"),
+            shipping_time: getValue("shipping_time"),
+            shipping_provider: getValue("shipping_provider"),
+            shipping_days: getValue("shipping_days"),
+            country: getValue("country"),
+            seller_country: getValue("seller_country"),
+            tracing_number: getValue("tracing_number"),
+            warranty_months: warrantyMonths,
+            service: service,
+            box_papers: getValue("box_papers"),
+            paypal_link: getValue("paypal_link"),
+            status: getValue("status"),
+            description: getValue("description"),
+            image_url: imageUrls
+        };
 
-    const { error } = await supabase
-        .from(tableName)
-        .update(updateData)
-        .eq("id", id)
-        .eq("user_id", user.id);
+        console.log("UPDATE DATA:", updateData);
 
-    if (error) {
-        console.error("UPDATE ERROR:", error);
-        alert("Gabim gjatë ruajtjes:\n\n" + error.message);
-        return;
-    }
+        const { error } = await supabase
+            .from(tableName)
+            .update(updateData)
+            .eq("id", id)
+            .eq("user_id", user.id);
 
-    savePromotedDeal(isFeaturedDraft, {
-        id,
-        type,
-        brand: updateData.brand,
-        model: updateData.model,
-        price: updateData.price,
-        bezel: updateData.bezel || null,
-        image_url: imageUrls,
-        reference: updateData.reference,
-        caliber: updateData.caliber,
-        condition: updateData.condition,
-        quantity: updateData.quantity
+        if (error) {
+            console.error("UPDATE ERROR:", error);
+            alert("Gabim gjatë ruajtjes:\n\n" + error.message);
+            return;
+        }
+
+        savePromotedDeal(isFeaturedDraft, {
+            id,
+            type,
+            brand: updateData.brand,
+            model: updateData.model,
+            price: updateData.price,
+            bezel: updateData.bezel || null,
+            image_url: imageUrls,
+            reference: updateData.reference,
+            caliber: updateData.caliber,
+            condition: updateData.condition,
+            quantity: window.produktData?.quantity || 1
+        });
+
+        alert("Ndryshimet u ruajtën me sukses!");
+        window.location.href = "mysales.html";
     });
 
-    alert("Ndryshimet u ruajtën me sukses!");
-    window.location.href = "mysales.html";
-});
 
-document.getElementById("deleteBtn").addEventListener("click", async () => {
-    if (!confirm("A jeni i sigurt që doni ta fshini?")) {
-        return;
-    }
+// =====================================
+// FSHI PRODUKTIN
+// =====================================
 
-    const { data: { user } } = await supabase.auth.getUser();
+document
+    .getElementById("deleteBtn")
+    .addEventListener("click", async () => {
 
-    if (!user) {
-        alert("Duhet të jesh i loguar.");
-        return;
-    }
+        if (!confirm("A jeni i sigurt që doni ta fshini?")) {
+            return;
+        }
 
-    const { error } = await supabase
-        .from(tableName)
-        .delete()
-        .eq("id", id)
-        .eq("user_id", user.id);
+        const {
+            data: { user }
+        } = await supabase.auth.getUser();
 
-    if (error) {
-        console.error("DELETE ERROR:", error);
-        alert("Gabim gjatë fshirjes:\n\n" + error.message);
-        return;
-    }
+        if (!user) {
+            alert("Duhet të jesh i loguar.");
+            return;
+        }
 
-    savePromotedDeal(false);
-    alert("Produkti u fshi me sukses!");
-    window.location.href = "mysales.html";
-});
+        const { error } = await supabase
+            .from(tableName)
+            .delete()
+            .eq("id", id)
+            .eq("user_id", user.id);
+
+        if (error) {
+            console.error("DELETE ERROR:", error);
+            alert("Gabim gjatë fshirjes:\n\n" + error.message);
+            return;
+        }
+
+        savePromotedDeal(false);
+        alert("Produkti u fshi me sukses!");
+        window.location.href = "mysales.html";
+    });
 
 fetchProduct();
 

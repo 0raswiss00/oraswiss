@@ -41,7 +41,7 @@
     <!-- Google tag (gtag.js) -->
     <script
         async
-        src="https://www.googletagmanager.com/gtag/js?id=G-KD2ZZ3MJYY"
+        src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"
     ></script>
 
     <script>
@@ -52,7 +52,7 @@
         }
 
         gtag('js', new Date());
-        gtag('config', 'G-KD2ZZ3MJYY');
+        gtag('config', 'G-9BL3F6D1QB');
     </script>
 
     <!-- Supabase -->
@@ -78,7 +78,7 @@
             const SUPABASE_ANON_KEY = 'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9';
 
             const endpoints = [
-                `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=brand,model,reference,caliber,price,description,image_url`,
+                `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=brand,model,reference,caliber,bezel,price,description,image_url`,
                 `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,price,description,image_url`
             ];
 
@@ -241,8 +241,16 @@
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
-        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; }
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #222; }
         .info-row:last-child { border-bottom: none; }
+
+        .condition-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-block;
+        }
 
         .top-actions {
             display: flex;
@@ -537,6 +545,40 @@ function escapeHtml(val) {
         .replace(/'/g, "&#39;");
 }
 
+function getConditionBadgeHtml(condRaw) {
+    if (!condRaw) return "";
+    const lower = String(condRaw).trim().toLowerCase();
+    let color = "#e5e7eb";
+    let bg = "rgba(255, 255, 255, 0.1)";
+
+    if (lower.includes("very good")) {
+        color = "#22c55e";
+        bg = "rgba(34, 197, 94, 0.16)";
+    } else if (lower.includes("good") && !lower.includes("not")) {
+        color = "#4ade80";
+        bg = "rgba(74, 222, 128, 0.14)";
+    } else if (lower === "used") {
+        color = "#facc15";
+        bg = "rgba(250, 204, 21, 0.16)";
+    } else if (lower.includes("not good") || lower.includes("repair") || lower.includes("spares")) {
+        color = "#ef4444";
+        bg = "rgba(239, 68, 68, 0.16)";
+    }
+
+    return `<span class="condition-badge" style="color:${color}; background:${bg}; border:1px solid ${color}40;">${escapeHtml(condRaw)}</span>`;
+}
+
+function resolveQuantityText(data) {
+    if (data.quantity !== null && data.quantity !== undefined && String(data.quantity).trim() !== "") {
+        return `${data.quantity} pcs`;
+    }
+    const qtyMatch = String(data.description || "").match(/Qty:\s*(\d+)/i);
+    if (qtyMatch) {
+        return `${qtyMatch[1]} pcs`;
+    }
+    return "1 pcs";
+}
+
 function resolveProductImages(rawImageUrl) {
     let list = [];
     if (Array.isArray(rawImageUrl)) {
@@ -687,28 +729,45 @@ async function loadProduct() {
         currentImgIndex = 0;
         renderGallery();
 
+        const priceFormatted = data.price ? `${data.price} €` : "Contact for price";
         document.getElementById("brand").textContent = data.brand || "-";
         document.getElementById("model").textContent = data.model || data.reference || "-";
-        document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
+        document.getElementById("top-price").textContent = priceFormatted;
+
+        const isMovementParts =
+            String(data.category || "").toLowerCase().includes("movement part") ||
+            data.part_type === "movement_part";
+
+        const refOrCalLabel = isMovementParts ? "Caliber" : "Reference";
+        const refOrCalValue = isMovementParts
+            ? (data.caliber || data.reference)
+            : (data.reference || data.caliber);
 
         const specsEl = document.getElementById("specs");
         const specRows = [
-            ["Brand", data.brand],
-            ["Model", data.model],
-            ["Reference", data.reference],
-            ["Caliber", data.caliber],
-            ["Serial No.", data.serial_number || data.serial],
-            ["Condition", data.condition],
-            ["Year", data.year],
-            ["Case Material", data.case_material],
-            ["Movement", data.movement],
-            ["Quantity", data.quantity ? `${data.quantity} pcs` : "1 pcs"]
-        ].filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== "");
+            { label: "Brand", value: data.brand },
+            { label: "Model", value: data.model },
+            { label: refOrCalLabel, value: refOrCalValue },
+            ...(isMovementParts && data.reference && data.caliber
+                ? [{ label: "Reference", value: data.reference }]
+                : []),
+            ...(!isMovementParts && data.caliber && data.reference
+                ? [{ label: "Caliber", value: data.caliber }]
+                : []),
+            { label: "Bezel", value: data.bezel },
+            { label: "Price", value: priceFormatted },
+            { label: "Quantity", value: resolveQuantityText(data) },
+            { label: "Condition", value: data.condition, isHtml: true, html: getConditionBadgeHtml(data.condition) },
+            { label: "Serial No.", value: data.serial_number || data.serial },
+            { label: "Year", value: data.year },
+            { label: "Material", value: data.material || data.case_material },
+            { label: "Movement", value: data.movement }
+        ].filter(row => row.value !== null && row.value !== undefined && String(row.value).trim() !== "");
 
-        specsEl.innerHTML = specRows.map(([label, val]) => `
+        specsEl.innerHTML = specRows.map(row => `
             <div class="info-row">
-                <span style="color:#aaa;">${escapeHtml(label)}</span>
-                <strong>${escapeHtml(val)}</strong>
+                <span style="color:#aaa;">${escapeHtml(row.label)}</span>
+                ${row.isHtml ? row.html : `<strong>${escapeHtml(row.value)}</strong>`}
             </div>
         `).join("");
 
@@ -757,6 +816,13 @@ async function loadProduct() {
             document.getElementById("os-avatar-box").innerHTML = `<img src="${escapeHtml(sellerAvatarUrl)}" alt="Avatar">`;
         }
 
+        if (sellerJoinedDate) {
+            const d = new Date(sellerJoinedDate);
+            if (!isNaN(d.getTime())) {
+                document.getElementById("os-joined").textContent = `Member since ${d.getFullYear()}`;
+            }
+        }
+
         if (sellerUserId) {
             const { data: feedbackList } = await supabaseClient
                 .from("feedback")
@@ -784,13 +850,14 @@ async function loadProduct() {
                 .select("*", { count: "exact", head: true })
                 .eq("user_id", sellerUserId);
 
-            const { count: countBracelets } = await supabaseClient
+            const { count: countStraps } = await supabaseClient
                 .from("bracelets_straps")
                 .select("*", { count: "exact", head: true })
                 .eq("user_id", sellerUserId);
 
-            totalItemsCount = (countOras || 0) + (countBracelets || 0);
+            totalItemsCount = (countOras || 0) + (countStraps || 0);
         }
+
         document.getElementById("os-count").textContent = totalItemsCount;
 
         document.getElementById("os-items").onclick = () => {
@@ -798,25 +865,21 @@ async function loadProduct() {
         };
 
         document.getElementById("os-contact").onclick = async () => {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) {
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (!user) {
                 document.getElementById("login-modal").style.display = "flex";
                 return;
             }
             window.location.href = `chat.html?seller=${encodeURIComponent(sellerUserId || "")}&listing=${productId}`;
         };
 
-        const joined = new Date(sellerJoinedDate || Date.now());
-        const formattedJoined = joined.toLocaleDateString("sq-AL", { month: "long", year: "numeric" });
-        document.getElementById("os-joined").textContent = `Member since ${formattedJoined}`;
     } catch (err) {
         console.error("Load product error:", err);
-        document.getElementById("description").innerText = "Nuk u arrit të ngarkohej produkti.";
+        container.innerHTML = `<div class="details"><p>Produkti nuk u gjet ose ndodhi një gabim gjatë ngarkimit.</p></div>`;
     }
 }
 
 loadProduct();
 </script>
-
 </body>
 </html>

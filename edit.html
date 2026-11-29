@@ -530,7 +530,7 @@ window.produktData = {
 
 const PROMO_STORAGE_KEY = "oraswiss_promoted_deals_v1";
 const PROMO_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-const promoKey = ${type}_${id};
+const promoKey = `${type}_${id}`;
 let isFeaturedDraft = false;
 
 function getPromotedDeals() {
@@ -634,6 +634,7 @@ function getNullableNumber(id) {
 function hideEmptyFields(product) {
 
     const fieldIds = [
+        "bezel",
         "serial_number",
         "category",
         "material",
@@ -690,7 +691,7 @@ function hideEmptyFields(product) {
             element.style.display = "none";
 
             const label = document.querySelector(
-                label[for="${fieldId}"]
+                `label[for="${fieldId}"]`
             );
 
             if (label) {
@@ -931,7 +932,7 @@ document
             for (const file of fileInput.files) {
 
                 const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                const fileName = ${Date.now()}_${safeName};
+                const fileName = `${Date.now()}_${safeName}`;
 
                 const { error: uploadError } = await supabase
                     .storage
@@ -986,7 +987,7 @@ document
             category: getValue("category"),
             reference: getValue("reference"),
             caliber: getValue("caliber"),
-            ...(tableName === "oras" ? { bezel: getValue("bezel") || null } : {}),
+            bezel: getValue("bezel") || null,
             serial_number: getValue("serial_number"),
             condition: getValue("condition"),
             material: getValue("material"),

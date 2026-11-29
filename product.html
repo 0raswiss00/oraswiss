@@ -537,6 +537,12 @@ function escapeHtml(val) {
         .replace(/'/g, "&#39;");
 }
 
+function formatSpecVal(val) {
+    if (val === null || val === undefined) return "N/A";
+    const str = String(val).trim();
+    return str === "" ? "N/A" : str;
+}
+
 function resolveProductImages(rawImageUrl) {
     let list = [];
     if (Array.isArray(rawImageUrl)) {
@@ -691,19 +697,48 @@ async function loadProduct() {
         document.getElementById("model").textContent = data.model || data.reference || "-";
         document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
 
+        let serviceText = "N/A";
+        if (data.service === true || data.service === "true") {
+            serviceText = "Yes (Serviced)";
+        } else if (data.service === false || data.service === "false") {
+            serviceText = "No";
+        }
+
+        const provider = (data.shipping_provider || "").trim();
+        const shipDays = (data.shipping_days || data.shipping_time || "").trim();
+        let shippingCourierText = "N/A";
+        if (provider && shipDays) {
+            shippingCourierText = `${provider} (${shipDays})`;
+        } else if (provider) {
+            shippingCourierText = provider;
+        } else if (shipDays) {
+            shippingCourierText = shipDays;
+        }
+
         const specsEl = document.getElementById("specs");
         const specRows = [
-            ["Brand", data.brand],
-            ["Model", data.model],
-            ["Reference", data.reference],
-            ["Caliber", data.caliber],
-            ["Serial No.", data.serial_number || data.serial],
-            ["Condition", data.condition],
-            ["Year", data.year],
-            ["Case Material", data.case_material],
-            ["Movement", data.movement],
-            ["Quantity", data.quantity ? `${data.quantity} pcs` : "1 pcs"]
-        ].filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== "");
+            ["Reference", formatSpecVal(data.reference)],
+            ["Serial Number", formatSpecVal(data.serial_number || data.serial)],
+            ["Movement", formatSpecVal(data.movement)],
+            ["Caliber", formatSpecVal(data.caliber)],
+            ["Bezel", formatSpecVal(data.bezel)],
+            ["Frequency", formatSpecVal(data.frekuen)],
+            ["Material", formatSpecVal(data.material || data.case_material)],
+            ["Case Size", formatSpecVal(data.case_size)],
+            ["Movement Size", formatSpecVal(data.movement_size)],
+            ["Year", formatSpecVal(data.year)],
+            ["Function", formatSpecVal(data.function)],
+            ["Service", serviceText],
+            ["Service Date", formatSpecVal(data.service_date)],
+            ["Origin", formatSpecVal(data.origin)],
+            ["Work Status", formatSpecVal(data.work_status)],
+            ["Bracelet", formatSpecVal(data.bracelet)],
+            ["Glass", formatSpecVal(data.glass)],
+            ["Warranty", formatSpecVal(data.warranty)],
+            ["Warranty Months", formatSpecVal(data.warranty_months)],
+            ["Shipping & Courier", shippingCourierText],
+            ["Box & Papers", formatSpecVal(data.box_papers)]
+        ];
 
         specsEl.innerHTML = specRows.map(([label, val]) => `
             <div class="info-row">
@@ -741,7 +776,7 @@ async function loadProduct() {
 
         const countryEl = document.getElementById("seller-country");
         if (countryEl) {
-            countryEl.textContent = sellerCountryCode ? `🌍 ${sellerCountryCode}` : "🌍 CH / Worldwide";
+            countryEl.textContent = sellerCountryCode ? `🌍 ${sellerCountryCode}` : "🌍 -";
         }
 
         const osNameEl = document.getElementById("os-name");

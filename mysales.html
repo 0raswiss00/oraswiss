@@ -20,6 +20,62 @@
             padding-bottom: 80px;
         }
 
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            background: #111;
+            border-bottom: 1px solid #333;
+            margin: -15px -15px 15px -15px;
+        }
+
+        .nav-scroll {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            overflow-x: auto;
+            padding: 6px 12px;
+        }
+
+        .nav-scroll a {
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 8px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .nav-scroll a:hover {
+            color: gold;
+        }
+
+        .site-title {
+            font-weight: 700;
+            line-height: 1;
+            margin-right: 10px;
+            font-size: 12px !important;
+            color: gold;
+            white-space: nowrap;
+        }
+
+        .parts-link {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .parts-link span {
+            font-size: 11px;
+        }
+
+        .menu-icon {
+            width: 35px;
+            height: 35px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+
         .top-bar {
             display: flex;
             align-items: center;
@@ -336,6 +392,34 @@
     </style>
 </head>
 <body>
+
+<header class="site-header">
+  <nav class="nav-scroll">
+    <span class="site-title">ORA<br>SWISS</span>
+    <span style="color: white; margin-left: 20px; display: flex; align-items: center; gap: 15px;">
+      <span> User: <b id="count-users">0</b></span>
+      <span> Watch: <b id="count-products">0</b></span>
+    </span>
+    <button type="button" id="loginRegisterBtn" onclick="location.href='register.html'">
+      Create / Account
+    </button>
+    <button type="button" id="btnSellNow" style="display: none;" onclick="trajtoKlikiminSellNow()">Sell a watch</button>
+    <a href="luxury.html">Luxury</a>
+    <a href="vintage.html">Vintage</a>
+    <a href="parts.html" class="parts-link">
+      <img src="movement-part.jpg" class="menu-icon" alt="Movement Parts">
+      <span>Movement Parts</span>
+    </a>
+
+    <a href="product-bracelets-straps.html">Bracelet/Strap</a>
+    <a href="service.html">Service</a>
+    <a href="about.html">About</a>
+    <a href="policy.html">Policy</a>
+    <a href="sell.html">Sell</a>
+    <a href="home.html">Home</a>
+    <a href="admin_users.html"><button type="button">Përdoruesit</button></a>
+  </nav>
+</header>
 
 <div class="top-bar">
     <button type="button" class="back-btn" onclick="window.location.href='index.html'">← Back</button>
@@ -840,6 +924,49 @@
         renderSalesGrid();
     });
 
+    window.trajtoKlikiminSellNow = async function() {
+        const { data: { session } } = await myOraSwissClient.auth.getSession();
+        window.location.href = session ? "sellnow.html" : "login.html";
+    };
+
+    async function kontrolloLogin() {
+        const { data: { user } } = await myOraSwissClient.auth.getUser();
+        const btn = document.getElementById("loginRegisterBtn");
+        if (btn) {
+            btn.style.display = user ? "none" : "block";
+        }
+    }
+
+    async function kontrolloSesionin() {
+        const { data: { session } } = await myOraSwissClient.auth.getSession();
+        const btnSell = document.getElementById("btnSellNow");
+        if (session && btnSell) {
+            btnSell.style.display = "inline-block";
+        }
+    }
+
+    async function loadProductCount() {
+        try {
+            const { count: countOras } = await myOraSwissClient.from("oras").select("*", { count: "exact", head: true });
+            const { count: countStraps } = await myOraSwissClient.from("bracelets_straps").select("*", { count: "exact", head: true });
+            const total = (countOras || 0) + (countStraps || 0);
+            const element = document.getElementById("count-products");
+            if (element) element.textContent = total;
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function loadUserCount() {
+        try {
+            const { data } = await myOraSwissClient.rpc("get_users_count");
+            const element = document.getElementById("count-users");
+            if (element) element.textContent = data || 0;
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
     async function loadMySales() {
         const salesList = document.getElementById("salesList");
 
@@ -892,6 +1019,10 @@
         renderSalesGrid();
     }
 
+    kontrolloLogin();
+    kontrolloSesionin();
+    loadUserCount();
+    loadProductCount();
     loadMySales();
 </script>
 

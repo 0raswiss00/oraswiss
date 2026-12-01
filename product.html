@@ -615,6 +615,7 @@ function toggleLike(el) {
 }
 
 function getProductSharePayload() {
+    const tableName = (category === "bracelets_straps") ? "bracelets_straps" : "oras";
     const productUrl = `${window.location.origin}${window.location.pathname}?id=${productId}${category ? `&category=${encodeURIComponent(category)}` : ""}`;
     const mainImg = currentImages && currentImages.length > 0 ? currentImages[0] : "";
     const title = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
@@ -623,6 +624,7 @@ function getProductSharePayload() {
 
     const payload = {
         listing_id: productId,
+        table: tableName,
         seller_id: window.currentSellerId || currentProductData?.user_id || "",
         title,
         price: currentProductData?.price || "",

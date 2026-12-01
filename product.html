@@ -716,7 +716,10 @@ async function loadProduct() {
         }
 
         const specsEl = document.getElementById("specs");
+        const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
+
         const specRows = [
+            ["Quantity", String(qtyValue)],
             ["Reference", formatSpecVal(data.reference)],
             ["Serial Number", formatSpecVal(data.serial_number || data.serial)],
             ["Movement", formatSpecVal(data.movement)],

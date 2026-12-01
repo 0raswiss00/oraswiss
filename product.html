@@ -614,11 +614,51 @@ function toggleLike(el) {
     }
 }
 
-function openOfferModal() {
+function getProductSharePayload() {
+    const productUrl = `${window.location.origin}${window.location.pathname}?id=${productId}${category ? `&category=${encodeURIComponent(category)}` : ""}`;
+    const mainImg = currentImages && currentImages.length > 0 ? currentImages[0] : "";
+    const title = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
+        .filter(Boolean)
+        .join(" ");
+
+    const payload = {
+        listing_id: productId,
+        seller_id: window.currentSellerId || currentProductData?.user_id || "",
+        title,
+        price: currentProductData?.price || "",
+        product_url: productUrl,
+        product_image: mainImg
+    };
+
+    try {
+        sessionStorage.setItem("oraswiss_chat_context", JSON.stringify(payload));
+    } catch (e) {}
+
+    return payload;
+}
+
+async function openOfferModal() {
     if (!currentProductData) return;
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) {
+        document.getElementById("login-modal").style.display = "flex";
+        return;
+    }
+
     const suggested = prompt("Shkruani ofertën tuaj (EUR):", currentProductData.price || "");
     if (suggested && window.currentSellerId) {
-        window.location.href = `chat.html?seller=${encodeURIComponent(window.currentSellerId)}&listing=${productId}&offer=${encodeURIComponent(suggested)}`;
+        const ctx = getProductSharePayload();
+        const params = new URLSearchParams({
+            seller: String(window.currentSellerId),
+            listing: String(productId),
+            offer: String(suggested),
+            title: ctx.title,
+            price: String(ctx.price),
+            url: ctx.product_url,
+            img: ctx.product_image
+        });
+        window.location.href = `chat.html?${params.toString()}`;
     }
 }
 
@@ -757,7 +797,7 @@ async function loadProduct() {
                 <strong>${escapeHtml(val)}</strong>
             </div>
         `).join("");
-        
+
         const buyBtn = document.getElementById("buy");
         if (buyBtn) {
             const tableQuery = tableName === "bracelets_straps" ? "&table=bracelets_straps" : "&table=oras";
@@ -793,81 +833,82 @@ async function loadProduct() {
         const osNameEl = document.getElementById("os-name");
         osNameEl.innerHTML = `${escapeHtml(sellerName)}-oraswiss <span>(Pro)</span>`;
         const sellerProfileUrl = "profile.html?id=" + encodeURIComponent(sellerUserId || "");
-        osNameEl.onclick = () => { window.location.href = sellerProfileUrl; };
-
-        window.currentSellerId = sellerUserId;
-
-        document.getElementById("description").innerText = data.description || "N/A";
+        osNameEl.onclick = () => {
+            if (sellerUserId) window.location.href = sellerProfileUrl;
+        };
 
         if (sellerAvatarUrl) {
-            document.getElementById("os-avatar-box").innerHTML = `<img src="${escapeHtml(sellerAvatarUrl)}" alt="Avatar">`;
-        }
-
-        if (sellerUserId) {
-            const { data: feedbackList } = await supabaseClient
-                .from("feedback")
-                .select("*")
-                .or(`seller_id.eq.${sellerUserId},rated_user_id.eq.${sellerUserId}`);
-
-            const osFeedbackEl = document.getElementById("os-feedback");
-            osFeedbackEl.onclick = () => { window.location.href = sellerProfileUrl; };
-
-            if (feedbackList && feedbackList.length > 0) {
-                const positiveCount = feedbackList.filter(f => f.type === "positive" || f.rating >= 4).length;
-                const percent = Math.round((positiveCount / feedbackList.length) * 100);
-                osFeedbackEl.textContent = `${percent}% Positive Feedback (${feedbackList.length} vlerësime)`;
-            } else {
-                osFeedbackEl.textContent = "100% Positive Feedback";
-            }
-        } else {
-            document.getElementById("os-feedback").textContent = "100% Positive Feedback";
-        }
-
-        if (sellerJoinedDate) {
-            const joinedYear = new Date(sellerJoinedDate).getFullYear();
-            if (!Number.isNaN(joinedYear)) {
-                document.getElementById("os-joined").textContent = `Member since ${joinedYear}`;
+            const avatarBox = document.getElementById("os-avatar-box");
+            if (avatarBox) {
+                avatarBox.innerHTML = `<img src="${escapeHtml(sellerAvatarUrl)}" alt="${escapeHtml(sellerName)}">`;
             }
         }
 
-        let totalItemsCount = 0;
+        const joinedEl = document.getElementById("os-joined");
+        if (joinedEl && sellerJoinedDate) {
+            const d = new Date(sellerJoinedDate);
+            if (!isNaN(d.getTime())) {
+                joinedEl.textContent = `Member since ${d.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+            }
+        }
+
+        const feedbackEl = document.getElementById("os-feedback");
+        if (feedbackEl) {
+            feedbackEl.textContent = "100% Positive feedback";
+        }
+
+        const descEl = document.getElementById("description");
+        if (descEl) {
+            descEl.textContent = data.description || "No description provided.";
+        }
+
         if (sellerUserId) {
-            const { count: countOras } = await supabaseClient
+            window.currentSellerId = sellerUserId;
+            getProductSharePayload();
+
+            const { count } = await supabaseClient
                 .from("oras")
-                .select("*", { count: "exact", head: true })
+                .select("id", { count: "exact", head: true })
                 .eq("user_id", sellerUserId);
 
-            const { count: countBracelets } = await supabaseClient
-                .from("bracelets_straps")
-                .select("*", { count: "exact", head: true })
-                .eq("user_id", sellerUserId);
+            const countEl = document.getElementById("os-count");
+            if (countEl) countEl.textContent = count || 0;
 
-            totalItemsCount = (countOras || 0) + (countBracelets || 0);
+            const itemsBtn = document.getElementById("os-items");
+            if (itemsBtn) {
+                itemsBtn.onclick = () => {
+                    window.location.href = sellerProfileUrl;
+                };
+            }
+
+            const contactBtn = document.getElementById("os-contact");
+            if (contactBtn) {
+                contactBtn.onclick = async () => {
+                    const { data: { user } } = await supabaseClient.auth.getUser();
+                    if (!user) {
+                        document.getElementById("login-modal").style.display = "flex";
+                        return;
+                    }
+                    const ctx = getProductSharePayload();
+                    const params = new URLSearchParams({
+                        seller: String(sellerUserId),
+                        listing: String(productId),
+                        title: ctx.title,
+                        price: String(ctx.price),
+                        url: ctx.product_url,
+                        img: ctx.product_image
+                    });
+                    window.location.href = `chat.html?${params.toString()}`;
+                };
+            }
         }
-
-        document.getElementById("os-count").textContent = String(totalItemsCount);
-        document.getElementById("os-items").onclick = () => {
-            window.location.href = sellerProfileUrl;
-        };
-
-        document.getElementById("os-contact").onclick = async () => {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) {
-                document.getElementById("login-modal").style.display = "flex";
-                return;
-            }
-            if (sellerUserId) {
-                window.location.href = `chat.html?seller=${encodeURIComponent(sellerUserId)}&listing=${productId}`;
-            }
-        };
     } catch (err) {
-        console.error("LOAD PRODUCT ERROR:", err);
+        console.error(err);
         container.innerHTML = `<div class="details"><p>Produkti nuk u gjet ose ndodhi një gabim.</p></div>`;
     }
 }
 
 loadProduct();
 </script>
-
 </body>
 </html>

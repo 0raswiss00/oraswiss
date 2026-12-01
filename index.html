@@ -879,10 +879,73 @@
     }).join("");
   })();
 
+  async function updateUnreadMessagesBadge() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const dashBadge = document.getElementById("dashboardMessageCount");
+      const menuBadge = document.getElementById("menuMessageCount");
+
+      const userId = session?.user?.id || currentUserId;
+      if (!userId) {
+        if (dashBadge) dashBadge.style.display = "none";
+        if (menuBadge) menuBadge.style.display = "none";
+        return;
+      }
+
+      const { data: convs, error: convErr } = await supabase
+        .from("conversations")
+        .select("id")
+        .or(`user_one.eq.${userId},user_two.eq.${userId},buyer_id.eq.${userId},seller_id.eq.${userId}`);
+
+      if (convErr || !convs || convs.length === 0) {
+        if (dashBadge) dashBadge.style.display = "none";
+        if (menuBadge) menuBadge.style.display = "none";
+        return;
+      }
+
+      const convIds = convs.map(c => c.id);
+
+      const { count, error: msgErr } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .in("conversation_id", convIds)
+        .neq("sender_id", userId)
+        .or("is_read.eq.false,is_read.is.null");
+
+      if (msgErr) {
+        console.error("Message count error:", msgErr);
+        return;
+      }
+
+      const totalUnread = Number(count) || 0;
+
+      if (dashBadge) {
+        if (totalUnread > 0) {
+          dashBadge.textContent = String(totalUnread);
+          dashBadge.style.display = "inline-flex";
+        } else {
+          dashBadge.style.display = "none";
+        }
+      }
+
+      if (menuBadge) {
+        if (totalUnread > 0) {
+          menuBadge.textContent = String(totalUnread);
+          menuBadge.style.display = "inline-flex";
+        } else {
+          menuBadge.style.display = "none";
+        }
+      }
+    } catch (err) {
+      console.error("Error updating message badge:", err);
+    }
+  }
+
   async function initIndex() {
     await checkAuthUser();
     kontrolloLogin();
     kontrolloSesionin();
+    updateUnreadMessagesBadge();
     loadCategory("luxury", "luxury-container");
     loadCategory("vintage", "vintage-container");
     loadCategory("parts", "parts-container");
@@ -914,6 +977,7 @@
 
   loadUserCount();
   loadProductCount();
+  setInterval(updateUnreadMessagesBadge, 15000);
 
   window.checkPage = async function(event, pageUrl) {
     if (event) event.preventDefault();
@@ -960,6 +1024,5 @@
     }, { passive: true });
   })();
 </script>
-
 </body>
 </html>

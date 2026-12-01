@@ -1,147 +1,230 @@
 <!DOCTYPE html>
 <html lang="sq">
-
 <head>
-<title>Messages - Oraswiss</title>
+<title>Chat - Oraswiss</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{
     margin:0;
     font-family:Arial,sans-serif;
     background:#f5f5f5;
-    padding-bottom:80px;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
 }
-.header{
-    background:#000;
-    color:white;
+.product-header{
+    background:#fff;
     padding:10px 15px;
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    position:relative;
+    gap:12px;
+    border-bottom:1px solid #ddd;
+    box-shadow:0 2px 4px rgba(0,0,0,0.05);
 }
-.header-title-wrap{
-    position:absolute;
-    left:50%;
-    transform:translateX(-50%);
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-size:18px;
-    font-weight:bold;
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
 }
-.total-unread-badge{
-    background:#ff3b30;
-    color:#fff;
-    border-radius:999px;
-    padding:2px 8px;
-    font-size:12px;
-    font-weight:bold;
-    line-height:1.2;
-}
-.chat{
-    background:white;
-    margin:12px;
-    padding:12px;
-    border-radius:15px;
-    cursor:pointer;
-    position:relative;
-    box-shadow:0 2px 8px rgba(0,0,0,.1);
-    display:flex;
-    gap:15px;
-    align-items:center;
-}
-.chat img{
-    width:80px;
-    height:80px;
-    border-radius:12px;
+.product-header img{
+    width:52px;
+    height:52px;
+    border-radius:8px;
     object-fit:cover;
-    background:#111;
+    background:#eee;
     flex-shrink:0;
 }
-.chat-info{
-    flex:1;
-    min-width:0;
-    padding-right:42px;
+.product-info{
+    flex: 1;
+    min-width: 0;
 }
-.brand{
+.product-info .brand{
     font-weight:bold;
-    font-size:16px;
-    color:#000;
+    font-size:14px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
-.buyer-link{
+.product-info .price{
+    color:#009900;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:2px;
+}
+.product-info .item-link{
+    display:inline-block;
+    margin-top:3px;
+    font-size:12px;
+    color:#0066cc;
+    text-decoration:underline;
+    font-weight:bold;
+}
+.delete-chat-btn {
+    background: #ff3b30;
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
     font-size: 13px;
     font-weight: bold;
-    color: #007bff;
-    text-decoration: underline;
-    margin-top: 3px;
-    display: inline-block;
+    flex-shrink:0;
 }
-.buyer-link:hover {
-    color: #0056b3;
+.delete-chat-btn:hover {
+    background: #d32f2f;
 }
-.price{
-    color:#009900;
+#chatBox{
+    flex:1;
+    padding:15px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+.message{
+    max-width:78%;
+    padding:10px 14px;
+    border-radius:12px;
+    font-size:14px;
+    word-break:break-word;
+    line-height:1.4;
+}
+.message.sent{
+    background:#000;
+    color:#fff;
+    align-self:flex-end;
+}
+.message.received{
+    background:#e5e5ea;
+    color:#000;
+    align-self:flex-start;
+}
+.message.sent a{
+    color:#ffd900;
+    text-decoration:underline;
+}
+.message.received a{
+    color:#0066cc;
+    text-decoration:underline;
+}
+.message img{
+    max-width:200px;
+    border-radius:8px;
+    display:block;
+    cursor:pointer;
+    margin:6px 0;
+}
+.offer-card{
+    margin-top:8px;
+    padding:10px;
+    border-radius:10px;
+    background:rgba(255,217,0,0.14);
+    border:1px solid #d4af37;
+}
+.offer-price-tag{
     font-weight:bold;
-    margin-top:3px;
-    font-size: 13px;
+    font-size:15px;
+    color:#2e7d32;
+    background:#e8f5e9;
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:6px;
+    margin-bottom:8px;
 }
-.last-message{
-    background: #f9f9f9;
-    border-left: 3px solid #d4af37;
-    padding: 6px 8px;
-    margin-top: 6px;
-    border-radius: 4px;
-    color:#333;
+.offer-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:6px;
+}
+.accept-offer-btn{
+    background:#198754;
+    color:#fff;
+    border:none;
+    padding:7px 12px;
+    border-radius:8px;
+    font-weight:bold;
     font-size:13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    cursor:pointer;
 }
-.last-message.offer-msg{
-    background:#fffbe6;
-    border-left-color:#f59e0b;
-    color:#78350f;
+.accept-offer-btn:hover{
+    background:#157347;
+}
+.pay-offer-btn{
+    display:inline-block;
+    background:#ffd900;
+    color:#000 !important;
+    text-decoration:none !important;
+    padding:8px 14px;
+    border-radius:8px;
     font-weight:bold;
+    font-size:13px;
+    margin-top:6px;
 }
-.unread-badge{
-    background:#ff3b30;
-    color:#ffffff;
-    border-radius:999px;
-    padding:4px 9px;
-    font-size:12px;
-    font-weight:bold;
-    position:absolute;
-    top:12px;
-    right:12px;
-    min-width:22px;
-    height:22px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    box-sizing:border-box;
-    box-shadow:0 2px 6px rgba(255,59,48,0.35);
+.chat-input-area{
+    padding: 8px 10px;
+    background: #fff;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-top: 1px solid #ddd;
 }
-.empty{
-    text-align:center;
-    margin-top:50px;
-    color:#777;
+.chat-input-area input[type="text"]{
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    outline: none;
+    font-size: 14px;
+}
+.chat-input-area button{
+    background: #000;
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#attachBtn {
+    background: #e5e5ea;
+    color: #000;
+    font-size: 16px;
+    padding: 8px 10px;
 }
 </style>
 </head>
-
 <body>
 
-<div class="header">
-    <button onclick="window.location.href='index.html'" style="background: #d4af37; color: #000; border: none; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; padding: 4px 10px;">Back</button>
-    <div class="header-title-wrap">
-        <span>💬 Messages</span>
-        <span id="totalUnreadBadge" class="total-unread-badge" style="display:none;">0</span>
+<div class="product-header" id="productHeader">
+    <button type="button" class="back-btn" id="backBtn" title="Kthehu">⬅</button>
+    <img id="headerImg" src="" alt="" style="display:none;">
+    <div class="product-info">
+        <div class="brand" id="headerTitle">Duke ngarkuar...</div>
+        <div class="price" id="headerPrice"></div>
+        <a id="headerLink" class="item-link" href="#" style="display:none;">🔗 Shiko artikullin</a>
     </div>
-    <div></div>
+    <button type="button" class="delete-chat-btn" id="deleteChatBtn" title="Fshi bisedën">Fshi bisedën</button>
 </div>
 
-<div id="chatList"></div>
+<div id="chatBox"></div>
+
+<div class="chat-input-area">
+    <input type="file" id="imageInput" accept="image/*" style="display:none;">
+    <button type="button" id="attachBtn" title="Dërgo foto">📷</button>
+    <input type="text" id="messageInput" placeholder="Shkruaj një mesazh...">
+    <button type="button" id="sendBtn">Dërgo</button>
+</div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
@@ -152,6 +235,18 @@ const supabase = createClient(
 );
 
 const SITE_BASE = "https://oraswiss.com";
+const urlParams = new URLSearchParams(window.location.search);
+let conversationId = urlParams.get("conversation");
+const sellerParam = urlParams.get("seller");
+const listingParam = urlParams.get("listing");
+const offerParam = urlParams.get("offer");
+const urlParam = urlParams.get("url");
+const imgParam = urlParams.get("img");
+const titleParam = urlParams.get("title");
+const priceParam = urlParams.get("price");
+
+let currentUserId = null;
+let activeProductContext = null;
 
 function escapeHtml(val) {
     if (val === null || val === undefined) return "";
@@ -171,6 +266,17 @@ function extractProductIdFromAny(raw) {
     return null;
 }
 
+function cleanProductUrl(rawUrl, listingId) {
+    const extractedId = extractProductIdFromAny(rawUrl) || extractProductIdFromAny(listingId);
+    if (extractedId) {
+        return `${SITE_BASE}/product.html?id=${extractedId}`;
+    }
+    if (!rawUrl) return `${SITE_BASE}/index.html`;
+    const firstUrl = String(rawUrl).match(/https?:\/\/[^\s"'<>]+/i)?.[0] || "";
+    if (!firstUrl) return `${SITE_BASE}/index.html`;
+    return firstUrl.replace(/^https?:\/\/[^/]+/i, SITE_BASE);
+}
+
 function resolveImageUrl(rawImg) {
     if (!rawImg) return "";
     let val = Array.isArray(rawImg) ? rawImg[0] : rawImg;
@@ -186,208 +292,512 @@ function resolveImageUrl(rawImg) {
     return `https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/${clean}`;
 }
 
-function getUserDisplayName(profile, userId) {
-    if (profile) {
-        return (
-            profile.custom_username ||
-            profile.full_name ||
-            profile.username ||
-            profile.name ||
-            ""
-        ).trim() || (userId ? `Përdorues (${String(userId).slice(0, 6)})` : "Përdorues");
+function resolveAllImages(rawImg) {
+    let list = [];
+    if (Array.isArray(rawImg)) {
+        list = rawImg;
+    } else if (typeof rawImg === "string" && rawImg.trim()) {
+        try {
+            const parsed = JSON.parse(rawImg);
+            list = Array.isArray(parsed) ? parsed : [rawImg];
+        } catch (e) {
+            list = [rawImg];
+        }
     }
-    return userId ? `Përdorues (${String(userId).slice(0, 6)})` : "Përdorues";
+    return list
+        .filter(Boolean)
+        .map(img => resolveImageUrl(img))
+        .filter(Boolean);
 }
 
-async function loadProductDetails(listingId) {
-    const numericId = extractProductIdFromAny(listingId);
-    if (!numericId) return null;
+function buildCheckoutUrl(listingId, acceptedPrice) {
+    const safeId = extractProductIdFromAny(listingId) || extractProductIdFromAny(activeProductContext?.listing_id) || "";
+    const params = new URLSearchParams();
+    if (safeId) params.set("id", String(safeId));
+    params.set("table", "oras");
+    if (acceptedPrice) params.set("price", String(acceptedPrice));
+    params.set("return", "/index.html");
+    return `${SITE_BASE}/checkout.html?${params.toString()}`;
+}
 
+function saveAcceptedOfferForCheckout(priceVal, imagesList, titleVal, listingIdVal) {
+    try {
+        sessionStorage.setItem("oraswiss_accepted_offer", JSON.stringify({
+            listing_id: extractProductIdFromAny(listingIdVal) || activeProductContext?.listing_id || "",
+            price: String(priceVal || ""),
+            title: titleVal || activeProductContext?.title || "",
+            images: imagesList && imagesList.length ? imagesList : (activeProductContext?.product_image ? [activeProductContext.product_image] : [])
+        }));
+    } catch (e) {}
+}
+
+function getSavedProductContext() {
+    let saved = {};
+    try {
+        saved = JSON.parse(sessionStorage.getItem("oraswiss_chat_context") || "{}");
+    } catch (e) {}
+
+    const listingId = extractProductIdFromAny(listingParam) || extractProductIdFromAny(urlParam) || extractProductIdFromAny(saved.listing_id);
+    const allImgs = resolveAllImages(imgParam || (listingId === saved.listing_id ? saved.product_image : "") || "");
+    const resolvedImg = allImgs[0] || "";
+    const resolvedUrl = cleanProductUrl(urlParam || (listingId === saved.listing_id ? saved.product_url : ""), listingId);
+    const resolvedTitle = titleParam || (listingId === saved.listing_id ? saved.title : "") || "";
+    const resolvedPrice = priceParam || (listingId === saved.listing_id ? saved.price : "") || "";
+
+    return {
+        listing_id: listingId,
+        title: resolvedTitle,
+        price: resolvedPrice,
+        product_url: resolvedUrl,
+        product_image: resolvedImg,
+        all_images: allImgs
+    };
+}
+
+function renderProductHeader(ctx) {
+    const imgEl = document.getElementById("headerImg");
+    const titleEl = document.getElementById("headerTitle");
+    const priceEl = document.getElementById("headerPrice");
+    const linkEl = document.getElementById("headerLink");
+
+    if (ctx?.product_image) {
+        imgEl.src = ctx.product_image;
+        imgEl.style.display = "block";
+    } else {
+        imgEl.style.display = "none";
+    }
+
+    titleEl.innerText = ctx?.title || "Bisedë";
+    priceEl.innerText = ctx?.price ? `${ctx.price} €` : "";
+
+    if (ctx?.product_url) {
+        linkEl.href = ctx.product_url;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.style.display = "inline-block";
+    } else {
+        linkEl.style.display = "none";
+    }
+}
+
+document.getElementById("backBtn").onclick = () => {
+    window.location.href = "messages.html";
+};
+
+async function findOrCreateConversation(userId, sellerId, listingId) {
+    const numericListingId = extractProductIdFromAny(listingId);
+
+    let query = supabase
+        .from("conversations")
+        .select("*")
+        .or(`and(buyer_id.eq.${userId},seller_id.eq.${sellerId}),and(buyer_id.eq.${sellerId},seller_id.eq.${userId}),and(user_one.eq.${userId},user_two.eq.${sellerId}),and(user_one.eq.${sellerId},user_two.eq.${userId})`);
+
+    if (numericListingId) {
+        query = query.eq("listing_id", numericListingId);
+    }
+
+    const { data: existingList } = await query.order("updated_at", { ascending: false }).limit(1);
+
+    if (existingList && existingList.length > 0) {
+        return existingList[0];
+    }
+
+    const insertPayload = {
+        buyer_id: userId,
+        seller_id: sellerId,
+        user_one: userId,
+        user_two: sellerId,
+        listing_id: numericListingId,
+        updated_at: new Date().toISOString()
+    };
+
+    const { data: created, error } = await supabase
+        .from("conversations")
+        .insert(insertPayload)
+        .select()
+        .single();
+
+    if (error) {
+        console.error("Conversation create error:", error);
+        return null;
+    }
+    return created;
+}
+
+async function sendInitialOfferIfNeeded(convId, ctx) {
+    if (!offerParam || !convId || !currentUserId) return;
+
+    const offerKey = `oraswiss_offer_sent_${convId}_${ctx.listing_id || "item"}_${offerParam}`;
+    if (sessionStorage.getItem(offerKey)) return;
+
+    const cleanOffer = String(offerParam).replace(/[^\d.,]/g, "").trim() || String(offerParam).trim();
+    const cleanUrl = cleanProductUrl(ctx.product_url, ctx.listing_id);
+    const itemLabel = ctx.title ? ` për "${ctx.title}"` : "";
+    const parts = [
+        `💰 Ofertë${itemLabel}: ${cleanOffer} €`,
+        `🔗 Linku: ${cleanUrl}`
+    ];
+    if (ctx.product_image) parts.push(`🖼️ ${ctx.product_image}`);
+    const fullText = parts.join("\n");
+
+    const { error } = await supabase.from("messages").insert({
+        conversation_id: Number(convId),
+        sender_id: currentUserId,
+        message_text: fullText,
+        is_read: false
+    });
+
+    if (!error) {
+        sessionStorage.setItem(offerKey, "1");
+        await supabase
+            .from("conversations")
+            .update({
+                listing_id: ctx.listing_id || undefined,
+                last_message: `💰 Ofertë${itemLabel}: ${cleanOffer} €`,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", convId);
+    }
+}
+
+window.acceptOfferInChat = async function(offerAmount, listingIdFromMsg) {
+    const cleanPrice = String(offerAmount || "").replace(/[^\d.,]/g, "").trim();
+    if (!cleanPrice) return;
+
+    const targetListing = extractProductIdFromAny(listingIdFromMsg) || activeProductContext?.listing_id || extractProductIdFromAny(listingParam) || "";
+    const checkoutUrl = buildCheckoutUrl(targetListing, cleanPrice);
+    const productUrl = cleanProductUrl(activeProductContext?.product_url, targetListing);
+    saveAcceptedOfferForCheckout(cleanPrice, activeProductContext?.all_images || [], activeProductContext?.title || "", targetListing);
+
+    const text = [
+        `✅ Oferta u pranua: ${cleanPrice} €`,
+        `💳 Linku i pagesës (Checkout): ${checkoutUrl}`,
+        `🔗 Artikulli: ${productUrl}`
+    ].join("\n");
+
+    const { error } = await supabase.from("messages").insert({
+        conversation_id: Number(conversationId),
+        sender_id: currentUserId,
+        message_text: text,
+        is_read: false
+    });
+
+    if (error) {
+        alert("Gabim gjatë pranimit të ofertës: " + error.message);
+        return;
+    }
+
+    await supabase
+        .from("conversations")
+        .update({
+            last_message: `✅ Ofertë e pranuar: ${cleanPrice} €`,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", conversationId);
+};
+
+async function loadWatchById(watchId) {
+    const numericId = extractProductIdFromAny(watchId);
+    if (!numericId) return null;
     const { data: watch } = await supabase
         .from("oras")
         .select("id, brand, model, reference, price, image_url")
         .eq("id", numericId)
         .maybeSingle();
-
-    if (watch) return { ...watch, _table: "oras" };
-
-    const { data: strap } = await supabase
-        .from("bracelets_straps")
-        .select("id, brand, model, reference, price, image_url")
-        .eq("id", numericId)
-        .maybeSingle();
-
-    if (strap) return { ...strap, _table: "bracelets_straps" };
-
-    return null;
+    return watch || null;
 }
 
-async function loadConversations() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-    if (userError || !user) {
+async function initChat() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
         window.location.href = "login.html";
         return;
     }
+    currentUserId = user.id;
 
-    const { data: convs, error } = await supabase
-        .from("conversations")
+    let ctx = getSavedProductContext();
+    let chat = null;
+
+    if (conversationId) {
+        const { data: chats, error: chatError } = await supabase
+            .from("conversations")
+            .select("*")
+            .eq("id", conversationId);
+
+        if (chatError || !chats || chats.length === 0) {
+            window.location.href = "messages.html";
+            return;
+        }
+        chat = chats[0];
+    } else if (sellerParam) {
+        chat = await findOrCreateConversation(currentUserId, sellerParam, ctx.listing_id || listingParam);
+        if (!chat) {
+            window.location.href = "messages.html";
+            return;
+        }
+        conversationId = String(chat.id);
+    } else {
+        window.location.href = "messages.html";
+        return;
+    }
+
+    const { data: messages } = await supabase
+        .from("messages")
         .select("*")
-        .or(`user_one.eq.${user.id},user_two.eq.${user.id},buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
-        .order("updated_at", { ascending: false });
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true });
 
-    const chatList = document.getElementById("chatList");
-    const totalUnreadEl = document.getElementById("totalUnreadBadge");
-    chatList.innerHTML = "";
-
-    if (error) {
-        console.error("Supabase Error:", error);
-        chatList.innerHTML = `<div class='empty'>Gabim në ngarkimin e bisedave.</div>`;
-        return;
-    }
-
-    if (!convs || convs.length === 0) {
-        chatList.innerHTML = `<div class='empty'>Nuk ke ende mesazhe</div>`;
-        if (totalUnreadEl) totalUnreadEl.style.display = "none";
-        return;
-    }
-
-    let grandTotalUnread = 0;
-
-    for (const conv of convs) {
-        const { data: convMessages } = await supabase
-            .from("messages")
-            .select("id, sender_id, message_text, is_read, created_at")
-            .eq("conversation_id", conv.id)
-            .order("created_at", { ascending: true });
-
-        const msgs = Array.isArray(convMessages) ? convMessages : [];
-        const latestMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-
-        let msgListingId = null;
-        for (let i = msgs.length - 1; i >= 0; i--) {
-            const foundId = extractProductIdFromAny(msgs[i]?.message_text || "");
+    let lastMsgListingId = null;
+    if (Array.isArray(messages) && messages.length > 0) {
+        for (let i = messages.length - 1; i >= 0; i--) {
+            const foundId = extractProductIdFromAny(messages[i]?.message_text || "");
             if (foundId) {
-                msgListingId = foundId;
+                lastMsgListingId = foundId;
                 break;
             }
         }
-        const effectiveListingId = msgListingId || extractProductIdFromAny(conv.listing_id);
-
-        let watchImg = "";
-        let watchTitle = "Bisedë";
-        let watchPrice = 0;
-
-        if (effectiveListingId) {
-            const prod = await loadProductDetails(effectiveListingId);
-            if (prod) {
-                watchImg = resolveImageUrl(prod.image_url);
-                watchTitle = `${prod.brand || ""} ${prod.model || ""}`.trim() || "Bisedë";
-                watchPrice = prod.price || 0;
-            }
-        }
-
-        let otherUserId = "";
-        if (conv.buyer_id && String(conv.buyer_id) !== String(user.id)) {
-            otherUserId = conv.buyer_id;
-        } else if (conv.seller_id && String(conv.seller_id) !== String(user.id)) {
-            otherUserId = conv.seller_id;
-        } else if (conv.user_one && String(conv.user_one) !== String(user.id)) {
-            otherUserId = conv.user_one;
-        } else if (conv.user_two && String(conv.user_two) !== String(user.id)) {
-            otherUserId = conv.user_two;
-        }
-
-        if (!otherUserId && latestMsg && String(latestMsg.sender_id) !== String(user.id)) {
-            otherUserId = latestMsg.sender_id;
-        }
-
-        const roleLabel = String(conv.seller_id) === String(user.id) ? "Blerësi" : "Përdoruesi";
-        let otherDisplayName = "Përdorues";
-
-        if (otherUserId) {
-            const { data: profile } = await supabase
-                .from("profiles")
-                .select("*")
-                .eq("id", otherUserId)
-                .maybeSingle();
-            otherDisplayName = getUserDisplayName(profile, otherUserId);
-        }
-
-        const unreadCount = msgs.filter(m =>
-            String(m.sender_id) !== String(user.id) &&
-            (m.is_read === false || m.is_read === null || m.is_read === undefined)
-        ).length;
-
-        grandTotalUnread += unreadCount;
-
-        let rawLastMsg = latestMsg?.message_text || conv.last_message || "Kliko për të parë mesazhin...";
-        let isOfferMsg = false;
-
-        if (rawLastMsg.includes("💰") || /ofert[ëe]/i.test(rawLastMsg)) {
-            isOfferMsg = true;
-            const firstLine = rawLastMsg.split("\n")[0].trim();
-            rawLastMsg = firstLine || "💰 Ofertë";
-        } else if (rawLastMsg.includes("message-images") || rawLastMsg.includes("chat-images") || rawLastMsg.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
-            rawLastMsg = "📷 [Ka dërguar një foto]";
-        }
-
-        const productUrl = effectiveListingId ? `${SITE_BASE}/product.html?id=${effectiveListingId}` : `${SITE_BASE}/index.html`;
-        const chatUrlParams = new URLSearchParams({
-            conversation: String(conv.id)
-        });
-        if (effectiveListingId) chatUrlParams.set("listing", String(effectiveListingId));
-        if (watchTitle && watchTitle !== "Bisedë") chatUrlParams.set("title", watchTitle);
-        if (watchPrice) chatUrlParams.set("price", String(watchPrice));
-        if (productUrl) chatUrlParams.set("url", productUrl);
-        if (watchImg) chatUrlParams.set("img", watchImg);
-
-        const div = document.createElement("div");
-        div.className = "chat";
-
-        div.onclick = () => {
-            try {
-                sessionStorage.setItem("oraswiss_chat_context", JSON.stringify({
-                    listing_id: effectiveListingId,
-                    title: watchTitle,
-                    price: watchPrice,
-                    product_url: productUrl,
-                    product_image: watchImg
-                }));
-            } catch (e) {}
-            window.location.href = `chat.html?${chatUrlParams.toString()}`;
-        };
-
-        const badgeHTML = unreadCount > 0
-            ? `<div class="unread-badge">${unreadCount}</div>`
-            : "";
-
-        div.innerHTML = `
-            ${watchImg
-                ? `<img src="${escapeHtml(watchImg)}" alt="${escapeHtml(watchTitle)}">`
-                : `<div style="width:80px; height:80px; background:#ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">⌚</div>`}
-            <div class="chat-info">
-                <div class="brand">${escapeHtml(watchTitle)}</div>
-                <div>👤 ${escapeHtml(roleLabel)}: <a href="profile.html?id=${encodeURIComponent(otherUserId || "")}" class="buyer-link" onclick="event.stopPropagation()">${escapeHtml(otherDisplayName)}</a></div>
-                <div class="price">${escapeHtml(watchPrice)} €</div>
-                <div class="last-message ${isOfferMsg ? "offer-msg" : ""}">💬 "${escapeHtml(rawLastMsg)}"</div>
-            </div>
-            ${badgeHTML}
-        `;
-        chatList.appendChild(div);
     }
 
-    if (totalUnreadEl) {
-        if (grandTotalUnread > 0) {
-            totalUnreadEl.textContent = String(grandTotalUnread);
-            totalUnreadEl.style.display = "inline-flex";
-        } else {
-            totalUnreadEl.style.display = "none";
+    const effectiveListingId = ctx.listing_id || lastMsgListingId || extractProductIdFromAny(chat.listing_id);
+    if (effectiveListingId) {
+        const watch = await loadWatchById(effectiveListingId);
+        if (watch) {
+            const watchTitle = [watch.brand, watch.model, watch.reference ? `Ref. ${watch.reference}` : ""]
+                .filter(Boolean)
+                .join(" ");
+            const allWatchImgs = resolveAllImages(watch.image_url);
+            const watchImg = allWatchImgs[0] || "";
+            const watchUrl = `${SITE_BASE}/product.html?id=${effectiveListingId}`;
+
+            ctx = {
+                listing_id: effectiveListingId,
+                title: ctx.title || watchTitle || "Artikull",
+                price: ctx.price || watch.price || "",
+                product_url: cleanProductUrl(ctx.product_url, effectiveListingId) || watchUrl,
+                product_image: ctx.product_image || watchImg,
+                all_images: ctx.all_images?.length ? ctx.all_images : allWatchImgs
+            };
         }
     }
+
+    activeProductContext = ctx;
+    renderProductHeader(ctx);
+
+    await sendInitialOfferIfNeeded(conversationId, ctx);
+
+    await supabase
+        .from("messages")
+        .update({ is_read: true })
+        .eq("conversation_id", conversationId)
+        .neq("sender_id", currentUserId);
+
+    await renderMessagesList(messages || []);
+    setupRealtimeSubscription();
 }
 
-loadConversations();
+function formatMessageHtml(rawText, isMine) {
+    const text = String(rawText || "");
+
+    if (text.startsWith("http://") || text.startsWith("https://") || text.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+        return `<img src="${escapeHtml(text)}" onclick="window.open(this.src)">`;
+    }
+
+    const msgListingId = extractProductIdFromAny(text) || activeProductContext?.listing_id || extractProductIdFromAny(listingParam) || "";
+    const offerMatch = text.match(/💰\s*Ofert[ëe][^:]*:\s*([0-9]+(?:[.,][0-9]+)?)\s*€/i);
+    const acceptedMatch = text.match(/✅\s*Oferta u pranua:\s*([0-9]+(?:[.,][0-9]+)?)\s*€/i);
+
+    const lines = text.split("\n").map(line => {
+        const trimmed = line.trim();
+        const urlMatch = trimmed.match(/https?:\/\/[^\s]+/i);
+
+        if (trimmed.startsWith("🖼️") && urlMatch) {
+            const imgSrc = escapeHtml(urlMatch[0]);
+            return `<img src="${imgSrc}" onclick="window.open(this.src)">`;
+        }
+
+        const escapedLine = escapeHtml(line);
+        return escapedLine.replace(
+            /(https?:\/\/[^\s]+)/gi,
+            (match) => {
+                if (/checkout\.html/i.test(match)) {
+                    const priceFromOffer = offerMatch?.[1] || acceptedMatch?.[1] || "";
+                    const fixedCheckout = escapeHtml(buildCheckoutUrl(msgListingId, priceFromOffer));
+                    return `<a href="${fixedCheckout}" target="_blank" rel="noopener noreferrer">${fixedCheckout}</a>`;
+                }
+                const fixedProductUrl = escapeHtml(cleanProductUrl(match, msgListingId));
+                return `<a href="${fixedProductUrl}" target="_blank" rel="noopener noreferrer">${fixedProductUrl}</a>`;
+            }
+        );
+    });
+
+    let html = lines.join("<br>");
+
+    if (offerMatch) {
+        const amount = escapeHtml(offerMatch[1]);
+        const targetListing = escapeHtml(String(msgListingId));
+        html += `<div class="offer-card">
+            <div class="offer-price-tag">Oferta: ${amount} €</div>
+            <div class="offer-actions">
+                ${!isMine ? `<button type="button" class="accept-offer-btn" onclick="acceptOfferInChat('${amount}', '${targetListing}')">✅ Prano ofertën (${amount} €)</button>` : `<span style="font-size:12px;opacity:0.85;">Në pritje të pranimit nga shitësi...</span>`}
+            </div>
+        </div>`;
+    }
+
+    if (acceptedMatch) {
+        const acceptedAmount = escapeHtml(acceptedMatch[1]);
+        const checkoutHref = escapeHtml(buildCheckoutUrl(msgListingId, acceptedAmount));
+        html += `<div class="offer-card">
+            <div class="offer-price-tag">Çmimi i pranuar: ${acceptedAmount} €</div>
+            <div>
+                <a href="${checkoutHref}" class="pay-offer-btn" onclick="saveAcceptedOfferForCheckout('${acceptedAmount}', [], '', '${escapeHtml(String(msgListingId))}')">💳 Paguaj tani (${acceptedAmount} €)</a>
+            </div>
+        </div>`;
+    }
+
+    return html;
+}
+
+async function renderMessagesList(messages) {
+    const chatBox = document.getElementById("chatBox");
+    chatBox.innerHTML = "";
+    for (const msg of messages) {
+        appendMessageToUI(msg);
+    }
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function appendMessageToUI(msg) {
+    const chatBox = document.getElementById("chatBox");
+    const isMine = msg.sender_id === currentUserId;
+    const div = document.createElement("div");
+    div.className = "message " + (isMine ? "sent" : "received");
+    div.innerHTML = formatMessageHtml(msg.message_text || "", isMine);
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function setupRealtimeSubscription() {
+    supabase
+        .channel("public:messages")
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "messages",
+                filter: `conversation_id=eq.${conversationId}`
+            },
+            (payload) => {
+                appendMessageToUI(payload.new);
+                if (payload.new.sender_id !== currentUserId) {
+                    supabase
+                        .from("messages")
+                        .update({ is_read: true })
+                        .eq("id", payload.new.id);
+                }
+            }
+        )
+        .subscribe();
+}
+
+document.getElementById("deleteChatBtn").onclick = async () => {
+    if (!confirm("A jeni i sigurt që dëshironi ta fshini këtë bisedë?")) return;
+
+    await supabase.from("messages").delete().eq("conversation_id", conversationId);
+
+    const { error } = await supabase.from("conversations").delete().eq("id", conversationId);
+
+    if (error) {
+        alert("Gabim gjatë fshirjes së bisedës: " + error.message);
+        return;
+    }
+
+    window.location.href = "messages.html";
+};
+
+document.getElementById("sendBtn").onclick = async () => {
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const { error } = await supabase.from("messages").insert({
+        conversation_id: Number(conversationId),
+        sender_id: currentUserId,
+        message_text: text,
+        is_read: false
+    });
+
+    if (error) {
+        alert("Gabim: " + error.message);
+        return;
+    }
+
+    await supabase
+        .from("conversations")
+        .update({
+            last_message: text,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", conversationId);
+
+    input.value = "";
+};
+
+const attachBtn = document.getElementById("attachBtn");
+const imageInput = document.getElementById("imageInput");
+
+attachBtn.onclick = () => imageInput.click();
+
+imageInput.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fileExt = file.name.split(".").pop();
+    const fileName = `img_${Date.now()}.${fileExt}`;
+    const filePath = `chat-images/${fileName}`;
+
+    attachBtn.innerText = "⏳";
+
+    const { error: uploadError } = await supabase.storage
+        .from("oras")
+        .upload(filePath, file);
+
+    if (uploadError) {
+        alert("Gabim gjatë ngarkimit të fotos: " + uploadError.message);
+        attachBtn.innerText = "📷";
+        return;
+    }
+
+    const { data: publicURLData } = supabase.storage
+        .from("oras")
+        .getPublicUrl(filePath);
+
+    const imageUrl = publicURLData.publicUrl;
+
+    const { error: insertError } = await supabase.from("messages").insert({
+        conversation_id: Number(conversationId),
+        sender_id: currentUserId,
+        message_text: imageUrl,
+        is_read: false
+    });
+
+    await supabase
+        .from("conversations")
+        .update({
+            last_message: "📷 [Foto]",
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", conversationId);
+
+    attachBtn.innerText = "📷";
+    imageInput.value = "";
+
+    if (insertError) {
+        alert("Gabim në dërgimin e fotos: " + insertError.message);
+    }
+};
+
+initChat();
 </script>
 
 </body>

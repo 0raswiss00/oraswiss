@@ -14,10 +14,30 @@ body{
 .header{
     background:#000;
     color:white;
-    padding:18px;
-    text-align:center;
-    font-size:20px;
+    padding:10px 15px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+}
+.header-title-wrap{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:18px;
     font-weight:bold;
+}
+.total-unread-badge{
+    background:#ff3b30;
+    color:#fff;
+    border-radius:999px;
+    padding:2px 8px;
+    font-size:12px;
+    font-weight:bold;
+    line-height:1.2;
 }
 .chat{
     background:white;
@@ -39,6 +59,7 @@ body{
 }
 .chat-info{
     flex:1;
+    padding-right:42px;
 }
 .brand{
     font-weight:bold;
@@ -74,6 +95,24 @@ body{
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.unread-badge{
+    background:#ff3b30;
+    color:#ffffff;
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:12px;
+    font-weight:bold;
+    position:absolute;
+    top:12px;
+    right:12px;
+    min-width:22px;
+    height:22px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    box-shadow:0 2px 6px rgba(255,59,48,0.35);
+}
 .empty{
     text-align:center;
     margin-top:50px;
@@ -84,9 +123,12 @@ body{
 
 <body>
 
-<div class="header" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; position: relative;">
+<div class="header">
     <button onclick="window.location.href='index.html'" style="background: #d4af37; color: #000; border: none; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; padding: 4px 10px;">Back</button>
-    <span style="position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px;">💬 Messages</span>
+    <div class="header-title-wrap">
+        <span>💬 Messages</span>
+        <span id="totalUnreadBadge" class="total-unread-badge" style="display:none;">0</span>
+    </div>
     <div></div>
 </div>
 
@@ -103,7 +145,7 @@ const supabase = createClient(
 async function loadConversations() {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-    if(userError || !user){
+    if (userError || !user) {
         window.location.href = "login.html";
         return;
     }
@@ -115,6 +157,7 @@ async function loadConversations() {
         .order("updated_at", { ascending: false });
 
     const chatList = document.getElementById("chatList");
+    const totalUnreadEl = document.getElementById("totalUnreadBadge");
     chatList.innerHTML = "";
 
     if (error) {
@@ -125,8 +168,11 @@ async function loadConversations() {
 
     if (!convs || convs.length === 0) {
         chatList.innerHTML = `<div class='empty'>Nuk ke ende mesazhe</div>`;
+        if (totalUnreadEl) totalUnreadEl.style.display = "none";
         return;
     }
+
+    let grandTotalUnread = 0;
 
     for (const conv of convs) {
         let watchImg = "";
@@ -138,17 +184,19 @@ async function loadConversations() {
                 .from("oras")
                 .select("brand, model, price, image_url")
                 .eq("id", conv.listing_id)
-                .single();
+                .maybeSingle();
 
             if (watch) {
                 let imgArr = watch.image_url;
                 watchImg = Array.isArray(imgArr) ? imgArr[0] : imgArr;
-                watchTitle = `${watch.brand || ""} ${watch.model || ""}`.trim();
+                watchTitle = `${watch.brand || ""} ${watch.model || ""}`.trim() || "Bisedë";
                 watchPrice = watch.price || 0;
             }
         }
 
-        let otherUserId = (conv.buyer_id === user.id) ? conv.seller_id : (conv.user_one === user.id ? conv.user_two : conv.buyer_id);
+        let otherUserId = (conv.buyer_id === user.id)
+            ? conv.seller_id
+            : (conv.user_one === user.id ? conv.user_two : conv.buyer_id);
         let buyerName = "Përdorues";
 
         if (otherUserId) {
@@ -156,37 +204,45 @@ async function loadConversations() {
                 .from("profiles")
                 .select("full_name, username, id")
                 .eq("id", otherUserId)
-                .single();
+                .maybeSingle();
             if (profile) {
                 buyerName = profile.full_name || profile.username || "Përdorues";
             }
         }
 
-        // Llogarit numrin e mesazheve të palexuara për këtë bisedë
-        const { count: unreadCount } = await supabase
+        // Llogarit numrin e mesazheve të palexuara për këtë bisedë (përfshin edhe is_read = null)
+        const { count: unreadCount, error: countError } = await supabase
             .from("messages")
-            .select("*", { count: "exact", head: true })
+            .select("id", { count: "exact", head: true })
             .eq("conversation_id", conv.id)
-            .eq("is_read", false)
-            .neq("sender_id", user.id);
+            .neq("sender_id", user.id)
+            .or("is_read.eq.false,is_read.is.null");
+
+        if (countError) {
+            console.error("Unread count error:", countError);
+        }
+
+        const safeUnread = Number(unreadCount) || 0;
+        grandTotalUnread += safeUnread;
 
         let lastMsgText = conv.last_message || "Kliko për të parë mesazhin...";
-        if(lastMsgText.includes("message-images") || lastMsgText.match(/\.(jpeg|jpg|png|gif)$/i)){
+        if (lastMsgText.includes("message-images") || lastMsgText.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
             lastMsgText = "📷 [Ka dërguar një foto]";
         }
 
         const div = document.createElement("div");
         div.className = "chat";
-        
+
         div.onclick = () => {
             window.location.href = `chat.html?conversation=${conv.id}`;
         };
 
-        // Krijimi i badge-it të kuq nëse ka mesazhe të palexuara
-        let badgeHTML = unreadCount > 0 ? `<div style="background:#ff3b30; color:#fff; border-radius:50%; padding:2px 8px; font-size:11px; font-weight:bold; position:absolute; top:12px; right:12px; min-width:18px; text-align:center;">${unreadCount}</div>` : "";
+        const badgeHTML = safeUnread > 0
+            ? `<div class="unread-badge">${safeUnread}</div>`
+            : "";
 
         div.innerHTML = `
-            ${watchImg ? `<img src="${watchImg}">` : `<div style="width:80px; height:80px; background:#ddd; border-radius:12px; display:flex; align-items:center; justify-content:center;">⌚</div>`}
+            ${watchImg ? `<img src="${watchImg}" alt="${watchTitle}">` : `<div style="width:80px; height:80px; background:#ddd; border-radius:12px; display:flex; align-items:center; justify-content:center;">⌚</div>`}
             <div class="chat-info">
                 <div class="brand">${watchTitle}</div>
                 <div>👤 Blerësi: <a href="profile.html?id=${otherUserId}" class="buyer-link" onclick="event.stopPropagation()">${buyerName}</a></div>
@@ -196,6 +252,15 @@ async function loadConversations() {
             ${badgeHTML}
         `;
         chatList.appendChild(div);
+    }
+
+    if (totalUnreadEl) {
+        if (grandTotalUnread > 0) {
+            totalUnreadEl.textContent = String(grandTotalUnread);
+            totalUnreadEl.style.display = "inline-flex";
+        } else {
+            totalUnreadEl.style.display = "none";
+        }
     }
 }
 

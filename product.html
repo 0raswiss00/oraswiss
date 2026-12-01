@@ -743,13 +743,21 @@ async function loadProduct() {
             ["Box & Papers", formatSpecVal(data.box_papers)]
         ];
 
-        specsEl.innerHTML = specRows.map(([label, val]) => `
+        const emptyValues = new Set(["", "n/a", "na", "null", "undefined", "-"]);
+
+        const visibleSpecRows = specRows.filter(([, val]) => {
+            if (val === null || val === undefined) return false;
+            const clean = String(val).trim().toLowerCase();
+            return !emptyValues.has(clean);
+        });
+
+        specsEl.innerHTML = visibleSpecRows.map(([label, val]) => `
             <div class="info-row">
                 <span style="color:#aaa;">${escapeHtml(label)}</span>
                 <strong>${escapeHtml(val)}</strong>
             </div>
         `).join("");
-
+        
         const buyBtn = document.getElementById("buy");
         if (buyBtn) {
             const tableQuery = tableName === "bracelets_straps" ? "&table=bracelets_straps" : "&table=oras";

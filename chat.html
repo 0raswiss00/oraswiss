@@ -258,19 +258,23 @@ function escapeHtml(val) {
         .replace(/'/g, "&#39;");
 }
 
-function normalizeSiteUrl(rawUrl, listingId) {
-    const fallback = listingId
-        ? `${SITE_BASE}/product.html?id=${encodeURIComponent(listingId)}`
-        : `${SITE_BASE}/index.html`;
+function extractProductIdFromAny(raw) {
+    if (!raw) return null;
+    const match = String(raw).match(/(?:product\.html\?id=|checkout\.html\?id=|[?&]id=|listing=)(\d+)/i);
+    if (match && match[1]) return Number(match[1]);
+    if (/^\d+$/.test(String(raw).trim())) return Number(String(raw).trim());
+    return null;
+}
 
-    if (!rawUrl) return fallback;
-    const trimmed = String(rawUrl).trim();
-    if (!trimmed) return fallback;
-
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-        return trimmed.replace(/^https?:\/\/[^/]+/i, SITE_BASE);
+function cleanProductUrl(rawUrl, listingId) {
+    const extractedId = extractProductIdFromAny(rawUrl) || extractProductIdFromAny(listingId);
+    if (extractedId) {
+        return `${SITE_BASE}/product.html?id=${extractedId}`;
     }
-    return `${SITE_BASE}/${trimmed.replace(/^\/+/, "")}`;
+    if (!rawUrl) return `${SITE_BASE}/index.html`;
+    const firstUrl = String(rawUrl).match(/https?:\/\/[^\s"'<>]+/i)?.[0] || "";
+    if (!firstUrl) return `${SITE_BASE}/index.html`;
+    return firstUrl.replace(/^https?:\/\/[^/]+/i, SITE_BASE);
 }
 
 function resolveImageUrl(rawImg) {
@@ -307,7 +311,7 @@ function resolveAllImages(rawImg) {
 }
 
 function buildCheckoutUrl(listingId, acceptedPrice) {
-    const safeId = listingId || activeProductContext?.listing_id || "";
+    const safeId = extractProductIdFromAny(listingId) || extractProductIdFromAny(activeProductContext?.listing_id) || "";
     const params = new URLSearchParams();
     if (safeId) params.set("id", String(safeId));
     params.set("table", "oras");
@@ -316,10 +320,10 @@ function buildCheckoutUrl(listingId, acceptedPrice) {
     return `${SITE_BASE}/checkout.html?${params.toString()}`;
 }
 
-function saveAcceptedOfferForCheckout(priceVal, imagesList, titleVal) {
+function saveAcceptedOfferForCheckout(priceVal, imagesList, titleVal, listingIdVal) {
     try {
         sessionStorage.setItem("oraswiss_accepted_offer", JSON.stringify({
-            listing_id: activeProductContext?.listing_id || listingParam || "",
+            listing_id: extractProductIdFromAny(listingIdVal) || activeProductContext?.listing_id || "",
             price: String(priceVal || ""),
             title: titleVal || activeProductContext?.title || "",
             images: imagesList && imagesList.length ? imagesList : (activeProductContext?.product_image ? [activeProductContext.product_image] : [])
@@ -333,15 +337,15 @@ function getSavedProductContext() {
         saved = JSON.parse(sessionStorage.getItem("oraswiss_chat_context") || "{}");
     } catch (e) {}
 
-    const listingId = listingParam || saved.listing_id || "";
-    const allImgs = resolveAllImages(imgParam || saved.product_image || "");
+    const listingId = extractProductIdFromAny(listingParam) || extractProductIdFromAny(urlParam) || extractProductIdFromAny(saved.listing_id);
+    const allImgs = resolveAllImages(imgParam || (listingId === saved.listing_id ? saved.product_image : "") || "");
     const resolvedImg = allImgs[0] || "";
-    const resolvedUrl = normalizeSiteUrl(urlParam || saved.product_url || "", listingId);
-    const resolvedTitle = titleParam || saved.title || "";
-    const resolvedPrice = priceParam || saved.price || "";
+    const resolvedUrl = cleanProductUrl(urlParam || (listingId === saved.listing_id ? saved.product_url : ""), listingId);
+    const resolvedTitle = titleParam || (listingId === saved.listing_id ? saved.title : "") || "";
+    const resolvedPrice = priceParam || (listingId === saved.listing_id ? saved.price : "") || "";
 
     return {
-        listing_id: listingId ? Number(listingId) : null,
+        listing_id: listingId,
         title: resolvedTitle,
         price: resolvedPrice,
         product_url: resolvedUrl,
@@ -381,12 +385,13 @@ document.getElementById("backBtn").onclick = () => {
 };
 
 async function findOrCreateConversation(userId, sellerId, listingId) {
-    const numericListingId = listingId ? Number(listingId) : null;
+    const numericListingId = extractProductIdFromAny(listingId);
 
+    // Kërko bisedë ekzistuese mes dy përdoruesve PËR KËTË ARTIKULL TË SAKTË
     let query = supabase
         .from("conversations")
         .select("*")
-        .or(`and(buyer_id.eq.${userId},seller_id.eq.${sellerId}),and(buyer_id.eq.${sellerId},seller_id.eq.${userId})`);
+        .or(`and(buyer_id.eq.${userId},seller_id.eq.${sellerId}),and(buyer_id.eq.${sellerId},seller_id.eq.${userId}),and(user_one.eq.${userId},user_two.eq.${sellerId}),and(user_one.eq.${sellerId},user_two.eq.${userId})`);
 
     if (numericListingId) {
         query = query.eq("listing_id", numericListingId);
@@ -427,10 +432,11 @@ async function sendInitialOfferIfNeeded(convId, ctx) {
     if (sessionStorage.getItem(offerKey)) return;
 
     const cleanOffer = String(offerParam).replace(/[^\d.,]/g, "").trim() || String(offerParam).trim();
+    const cleanUrl = cleanProductUrl(ctx.product_url, ctx.listing_id);
     const itemLabel = ctx.title ? ` për "${ctx.title}"` : "";
     const parts = [
         `💰 Ofertë${itemLabel}: ${cleanOffer} €`,
-        `🔗 Linku: ${ctx.product_url}`
+        `🔗 Linku: ${cleanUrl}`
     ];
     if (ctx.product_image) parts.push(`🖼️ ${ctx.product_image}`);
     const fullText = parts.join("\n");
@@ -447,7 +453,8 @@ async function sendInitialOfferIfNeeded(convId, ctx) {
         await supabase
             .from("conversations")
             .update({
-                last_message: `💰 Ofertë: ${cleanOffer} €`,
+                listing_id: ctx.listing_id || undefined,
+                last_message: `💰 Ofertë${itemLabel}: ${cleanOffer} €`,
                 updated_at: new Date().toISOString()
             })
             .eq("id", convId);
@@ -458,15 +465,16 @@ window.acceptOfferInChat = async function(offerAmount, listingIdFromMsg) {
     const cleanPrice = String(offerAmount || "").replace(/[^\d.,]/g, "").trim();
     if (!cleanPrice) return;
 
-    const targetListing = listingIdFromMsg || activeProductContext?.listing_id || listingParam || "";
+    const targetListing = extractProductIdFromAny(listingIdFromMsg) || activeProductContext?.listing_id || extractProductIdFromAny(listingParam) || "";
     const checkoutUrl = buildCheckoutUrl(targetListing, cleanPrice);
-    saveAcceptedOfferForCheckout(cleanPrice, activeProductContext?.all_images || [], activeProductContext?.title || "");
+    const productUrl = cleanProductUrl(activeProductContext?.product_url, targetListing);
+    saveAcceptedOfferForCheckout(cleanPrice, activeProductContext?.all_images || [], activeProductContext?.title || "", targetListing);
 
     const text = [
         `✅ Oferta u pranua: ${cleanPrice} €`,
         `💳 Linku i pagesës (Checkout): ${checkoutUrl}`,
-        activeProductContext?.product_url ? `🔗 Artikulli: ${activeProductContext.product_url}` : ""
-    ].filter(Boolean).join("\n");
+        `🔗 Artikulli: ${productUrl}`
+    ].join("\n");
 
     const { error } = await supabase.from("messages").insert({
         conversation_id: Number(conversationId),
@@ -489,6 +497,17 @@ window.acceptOfferInChat = async function(offerAmount, listingIdFromMsg) {
         .eq("id", conversationId);
 };
 
+async function loadWatchById(watchId) {
+    const numericId = extractProductIdFromAny(watchId);
+    if (!numericId) return null;
+    const { data: watch } = await supabase
+        .from("oras")
+        .select("id, brand, model, reference, price, image_url")
+        .eq("id", numericId)
+        .maybeSingle();
+    return watch || null;
+}
+
 async function initChat() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -498,8 +517,8 @@ async function initChat() {
     currentUserId = user.id;
 
     let ctx = getSavedProductContext();
-
     let chat = null;
+
     if (conversationId) {
         const { data: chats, error: chatError } = await supabase
             .from("conversations")
@@ -512,7 +531,7 @@ async function initChat() {
         }
         chat = chats[0];
     } else if (sellerParam) {
-        chat = await findOrCreateConversation(currentUserId, sellerParam, listingParam);
+        chat = await findOrCreateConversation(currentUserId, sellerParam, ctx.listing_id || listingParam);
         if (!chat) {
             window.location.href = "messages.html";
             return;
@@ -523,14 +542,27 @@ async function initChat() {
         return;
     }
 
-    const effectiveListingId = chat.listing_id || ctx.listing_id;
-    if (effectiveListingId) {
-        const { data: watch } = await supabase
-            .from("oras")
-            .select("brand, model, reference, price, image_url")
-            .eq("id", effectiveListingId)
-            .maybeSingle();
+    // Merr mesazhet që të shohim nëse oferta/mesazhi ka një listing_id specifik të ndryshëm nga chat.listing_id
+    const { data: messages } = await supabase
+        .from("messages")
+        .select("*")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true });
 
+    let lastMsgListingId = null;
+    if (Array.isArray(messages) && messages.length > 0) {
+        for (let i = messages.length - 1; i >= 0; i--) {
+            const foundId = extractProductIdFromAny(messages[i]?.message_text || "");
+            if (foundId) {
+                lastMsgListingId = foundId;
+                break;
+            }
+        }
+    }
+
+    const effectiveListingId = ctx.listing_id || lastMsgListingId || extractProductIdFromAny(chat.listing_id);
+    if (effectiveListingId) {
+        const watch = await loadWatchById(effectiveListingId);
         if (watch) {
             const watchTitle = [watch.brand, watch.model, watch.reference ? `Ref. ${watch.reference}` : ""]
                 .filter(Boolean)
@@ -543,7 +575,7 @@ async function initChat() {
                 listing_id: effectiveListingId,
                 title: ctx.title || watchTitle || "Artikull",
                 price: ctx.price || watch.price || "",
-                product_url: ctx.product_url || watchUrl,
+                product_url: cleanProductUrl(ctx.product_url, effectiveListingId) || watchUrl,
                 product_image: ctx.product_image || watchImg,
                 all_images: ctx.all_images?.length ? ctx.all_images : allWatchImgs
             };
@@ -561,27 +593,8 @@ async function initChat() {
         .eq("conversation_id", conversationId)
         .neq("sender_id", currentUserId);
 
-    await loadMessages();
+    await renderMessagesList(messages || []);
     setupRealtimeSubscription();
-}
-
-async function loadMessages() {
-    const { data: messages, error } = await supabase
-        .from("messages")
-        .select("*")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true });
-
-    const chatBox = document.getElementById("chatBox");
-    chatBox.innerHTML = "";
-
-    if (error || !messages) return;
-
-    messages.forEach(msg => {
-        appendMessageToUI(msg);
-    });
-
-    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 function formatMessageHtml(rawText, isMine) {
@@ -591,12 +604,13 @@ function formatMessageHtml(rawText, isMine) {
         return `<img src="${escapeHtml(text)}" onclick="window.open(this.src)">`;
     }
 
+    const msgListingId = extractProductIdFromAny(text) || activeProductContext?.listing_id || extractProductIdFromAny(listingParam) || "";
     const offerMatch = text.match(/💰\s*Ofert[ëe][^:]*:\s*([0-9]+(?:[.,][0-9]+)?)\s*€/i);
     const acceptedMatch = text.match(/✅\s*Oferta u pranua:\s*([0-9]+(?:[.,][0-9]+)?)\s*€/i);
 
     const lines = text.split("\n").map(line => {
         const trimmed = line.trim();
-        const urlMatch = trimmed.match(/https?:\/\/[^\s]+/);
+        const urlMatch = trimmed.match(/https?:\/\/[^\s]+/i);
 
         if (trimmed.startsWith("🖼️") && urlMatch) {
             const imgSrc = escapeHtml(urlMatch[0]);
@@ -605,10 +619,15 @@ function formatMessageHtml(rawText, isMine) {
 
         const escapedLine = escapeHtml(line);
         return escapedLine.replace(
-            /(https?:\/\/[^\s]+)/g,
+            /(https?:\/\/[^\s]+)/gi,
             (match) => {
-                const fixedHref = escapeHtml(normalizeSiteUrl(match, activeProductContext?.listing_id || listingParam));
-                return `<a href="${fixedHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(match)}</a>`;
+                if (/checkout\.html/i.test(match)) {
+                    const priceFromOffer = offerMatch?.[1] || acceptedMatch?.[1] || "";
+                    const fixedCheckout = escapeHtml(buildCheckoutUrl(msgListingId, priceFromOffer));
+                    return `<a href="${fixedCheckout}" target="_blank" rel="noopener noreferrer">${fixedCheckout}</a>`;
+                }
+                const fixedProductUrl = escapeHtml(cleanProductUrl(match, msgListingId));
+                return `<a href="${fixedProductUrl}" target="_blank" rel="noopener noreferrer">${fixedProductUrl}</a>`;
             }
         );
     });
@@ -617,7 +636,7 @@ function formatMessageHtml(rawText, isMine) {
 
     if (offerMatch) {
         const amount = escapeHtml(offerMatch[1]);
-        const targetListing = escapeHtml(String(activeProductContext?.listing_id || listingParam || ""));
+        const targetListing = escapeHtml(String(msgListingId));
         html += `<div class="offer-card">
             <div class="offer-price-tag">Oferta: ${amount} €</div>
             <div class="offer-actions">
@@ -628,17 +647,25 @@ function formatMessageHtml(rawText, isMine) {
 
     if (acceptedMatch) {
         const acceptedAmount = escapeHtml(acceptedMatch[1]);
-        const targetListing = activeProductContext?.listing_id || listingParam || "";
-        const checkoutHref = escapeHtml(buildCheckoutUrl(targetListing, acceptedAmount));
+        const checkoutHref = escapeHtml(buildCheckoutUrl(msgListingId, acceptedAmount));
         html += `<div class="offer-card">
             <div class="offer-price-tag">Çmimi i pranuar: ${acceptedAmount} €</div>
             <div>
-                <a href="${checkoutHref}" class="pay-offer-btn" onclick="saveAcceptedOfferForCheckout('${acceptedAmount}', [], '')">💳 Paguaj tani (${acceptedAmount} €)</a>
+                <a href="${checkoutHref}" class="pay-offer-btn" onclick="saveAcceptedOfferForCheckout('${acceptedAmount}', [], '', '${escapeHtml(String(msgListingId))}')">💳 Paguaj tani (${acceptedAmount} €)</a>
             </div>
         </div>`;
     }
 
     return html;
+}
+
+async function renderMessagesList(messages) {
+    const chatBox = document.getElementById("chatBox");
+    chatBox.innerHTML = "";
+    for (const msg of messages) {
+        appendMessageToUI(msg);
+    }
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 function appendMessageToUI(msg) {

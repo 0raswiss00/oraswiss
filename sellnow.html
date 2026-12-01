@@ -1,11 +1,7 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <!-- Google tag (gtag.js) -->
@@ -20,107 +16,65 @@
 
 <title>Add New Watch</title>
 <style>
-
 body {
-
     background:#111;
-
     color:white;
-
     font-family:Arial, sans-serif;
-
 }
 
 form {
-
     max-width:600px;
-
     margin:30px auto;
-
     background:#1b1b1b;
-
     padding:25px;
-
     border-radius:10px;
-
 }
 
 h2 {
-
     text-align:center;
-
 }
 
 label {
-
     display:block;
-
     margin-top:12px;
-
     margin-bottom:5px;
-
     color:#ccc;
-
 }
 
 input, select, textarea {
-
     width:100%;
-
     padding:10px;
-
     background:#222;
-
     color:white;
-
     border:1px solid #444;
-
     border-radius:5px;
-
     box-sizing:border-box;
-
 }
 
 .row {
-
     display:flex;
-
     gap:15px;
-
     margin-top:10px;
-
 }
 
 .row > * {
-
     flex:1;
-
 }
 
 .radio-row {
-
     display:flex;
-
     gap:20px;
-
     margin-top:15px;
-
 }
 
 .radio-row label {
-
     display:flex;
-
     align-items:center;
-
     gap:5px;
-
 }
 
 .radio-row input {
-
     width:auto;
-
 }
 
 .checkbox-row {
@@ -137,31 +91,19 @@ input, select, textarea {
 }
 
 button {
-
     width:100%;
-
     margin-top:20px;
-
     padding:12px;
-
     background:#c9a227;
-
     color:white;
-
     border:none;
-
     border-radius:5px;
-
     font-size:16px;
-
     cursor:pointer;
-
 }
 
 button:hover {
-
     opacity:.8;
-
 }
 
 .movement-preset-box {
@@ -185,25 +127,15 @@ button:hover {
 }
 
 @media(max-width:600px){
-
     .row {
-
         flex-direction:column;
-
     }
-
 }
-
 </style>
-
 </head>
-
 <body>
 
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 5px 0; margin-bottom: 15px;">
-
-    <!-- Butoni 'Back' shkon në të majtë -->
-
     <button 
         type="button" 
         onclick="window.location.href='index.html'" 
@@ -221,40 +153,26 @@ button:hover {
         ">
         Back
     </button>
-
 </div>
 
 <div>
-
     <h2 style="margin: 0; font-size: 18px; color: #fff; text-align: center;">
-
         Add New Watch
-
     </h2>
-
     <div style="width: 80px;"></div>
-
 </div>
 
 <form id="sellForm">
 
     <label>Category</label>
     <select id="category">
-
         <option value="luxury">Luxury</option>
-
         <option value="vintage">Vintage</option>
-
         <option value="parts">Part</option>
-
         <option value="movement">Movement</option>
-
         <option value="movement_completed">Movement Completed</option>
-
         <option value="movement_incomplete">Movement Incomplete</option>
-        
         <option value="bracelets_straps">Bracelets / Straps</option>
-
     </select>
   
     <!-- Buton i shpejtë për të kaluar direkt te Movement Parts -->
@@ -265,7 +183,6 @@ button:hover {
     <div id="parts_category_box" style="display:none; margin-top:15px;">
 
         <label>Part Type</label>
-
         <select id="part_type">
             <option value="">Select Part Type</option>
             <option value="movement_part">1. Movement Part</option>
@@ -349,15 +266,12 @@ button:hover {
         </div>
 
         <div id="custom_part_box" style="display:block; margin-top:15px;">
-
             <label>Part Name</label>
-
             <input
                 id="custom_part_name"
                 type="text"
                 placeholder="Write the name of the part (e.g. Balance Staff, Gear)"
             >
-
         </div>
 
     </div>
@@ -367,9 +281,7 @@ button:hover {
     </button>
 
     <div class="row">
-
         <input id="brand" type="text" placeholder="Brand" required>
-
         <input id="model" type="text" placeholder="Model / Part" required>
 
         <label for="reference">Reference:</label>
@@ -380,8 +292,11 @@ button:hover {
 
         <label>Price (€)</label>
         <input id="price" type="number" min="0" step="1" placeholder="Price in EUR" required>
-
     </div>
+
+    <!-- Sasia për të gjitha kategoritë (default 1, si te product.html) -->
+    <label for="quantity">Quantity (Qty)</label>
+    <input id="quantity" type="number" min="1" step="1" value="1" required>
 
     <label>Condition</label>
     <select id="condition" name="condition">
@@ -572,7 +487,6 @@ button:hover {
     </label>
 
     <div class="checkbox-row" style="display:flex; flex-direction:column; gap:12px;">
-
         <label style="display:flex; flex-direction:column; gap:5px;">
             Service Status:
             <select id="serviceStatus" style="width:100%; padding:8px; border-radius:6px;">
@@ -596,7 +510,6 @@ button:hover {
                 <option value="No box, no papers">No box, no papers</option>
             </select>
         </label>
-
     </div>
 
     <label>Origin</label>
@@ -717,11 +630,23 @@ if (!user) {
     window.location.href = "register.html";
 }
 
-function syncMovementPreset() {
+function syncMovementPreset(fromMainQuantity = false) {
     const caliber = document.getElementById("preset_caliber")?.value || "";
     const partName = document.getElementById("preset_part_name")?.value || "";
-    const qty = document.getElementById("preset_qty")?.value || "1";
+    const presetQtyEl = document.getElementById("preset_qty");
+    const mainQtyEl = document.getElementById("quantity");
     const condState = document.getElementById("preset_condition_state")?.value || "Good / Working";
+
+    if (fromMainQuantity && mainQtyEl && presetQtyEl) {
+        const val = mainQtyEl.value;
+        if ([...presetQtyEl.options].some(o => o.value === val)) {
+            presetQtyEl.value = val;
+        }
+    } else if (presetQtyEl && mainQtyEl) {
+        mainQtyEl.value = presetQtyEl.value || "1";
+    }
+
+    const qty = mainQtyEl?.value || presetQtyEl?.value || "1";
 
     const caliberInput = document.getElementById("caliber");
     const customPartInput = document.getElementById("custom_part_name");
@@ -808,8 +733,10 @@ document.getElementById("quickMovementPartBtn").addEventListener("click", functi
 });
 
 ["preset_caliber", "preset_part_name", "preset_qty", "preset_condition_state"].forEach(id => {
-    document.getElementById(id)?.addEventListener("change", syncMovementPreset);
+    document.getElementById(id)?.addEventListener("change", () => syncMovementPreset(false));
 });
+
+document.getElementById("quantity")?.addEventListener("input", () => syncMovementPreset(true));
 
 document.getElementById("goBracelets").addEventListener("click", function() {
     window.location.href = "bracelets-straps.html";
@@ -851,6 +778,7 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
     }
 
     const price = parseInt(document.getElementById("price").value) || 0;
+    const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
     const partType = document.getElementById("part_type").value;
     const finalCategory = (category === "parts" && partType === "movement_part") ? "Movement Parts" : category;
 
@@ -862,6 +790,7 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
         brand: document.getElementById("brand").value,
         model: document.getElementById("model").value,
         price: price || null,
+        quantity: quantity,
         condition: document.getElementById("condition").value,
         paypal_link: document.getElementById("paypal_link").value,
         reference: document.getElementById("reference").value,

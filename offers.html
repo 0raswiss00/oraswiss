@@ -5,36 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ofertat e Marra - OraSwiss</title>
     <style>
-        body { 
-            background: #0b0b0b; 
-            color: #fff; 
-            font-family: sans-serif; 
-            margin: 0; 
-            padding-bottom: 70px; 
+        body {
+            background: #0b0b0b;
+            color: #fff;
+            font-family: sans-serif;
+            margin: 0;
+            padding-bottom: 70px;
         }
 
-        .container { 
-            max-width: 600px; 
-            margin: 20px auto; 
-            padding: 0 15px; 
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 15px;
         }
 
-        h2 { 
-            border-bottom: 1px solid #333; 
-            padding-bottom: 10px; 
+        h2 {
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
         }
 
-        .offer-card { 
-            background: #1a1a1a; 
-            padding: 12px; 
-            border-radius: 5px; 
-            border: 1px solid #333; 
-            margin-bottom: 10px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            flex-wrap: wrap; 
-            gap: 8px; 
+        .offer-card {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .offer-card img {
@@ -45,41 +45,73 @@
             object-fit: cover;
             border-radius: 8px;
             flex-shrink: 0;
+            background: #111;
         }
 
-        .bottom-nav { 
-            position: fixed; 
-            bottom: 0; 
-            left: 0; 
-            width: 100%; 
-            background: #111; 
-            display: flex; 
-            justify-content: space-around; 
-            padding: 10px 0; 
-            border-top: 1px solid #333; 
-            z-index: 1000; 
+        .buyer-line {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #ffd900;
         }
 
-        .bottom-nav-item { 
-            color: #aaa; 
-            text-decoration: none; 
-            font-size: 12px; 
-            text-align: center; 
+        .actions-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 130px;
         }
 
-        .bottom-nav-item:hover, 
-        .bottom-nav-item.active { 
-            color: #fff; 
+        .btn-action {
+            background: #2b2b2b;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
         }
 
-        .btn-chat { 
-            background: #25D366; 
-            color: #fff; 
-            border: none; 
-            padding: 8px 12px; 
-            border-radius: 6px; 
-            cursor: pointer; 
-            font-weight: bold; 
+        .btn-action:hover {
+            background: #3a3a3a;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #111;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            z-index: 1000;
+        }
+
+        .bottom-nav-item {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .bottom-nav-item:hover,
+        .bottom-nav-item.active {
+            color: #fff;
+        }
+
+        .btn-chat {
+            background: #25D366;
+            color: #000;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            text-decoration: none;
+            text-align: center;
         }
     </style>
 </head>
@@ -94,7 +126,7 @@
             margin-bottom:15px;
         ">
 
-            <button onclick="history.back()" 
+            <button onclick="history.back()"
             style="
                 background:#222;
                 color:white;
@@ -112,13 +144,12 @@
 
         </div>
 
-
         <div id="seller-offers-list" style="color:#aaa;">
             Duke ngarkuar ofertat...
         </div>
 
     </div>
-    <!-- Shiriti i poshtëm i navigimit -->
+
     <nav class="bottom-nav">
       <a href="index.html" class="bottom-nav-item">OraSwiss</a>
       <a href="profile.html" class="bottom-nav-item">Profile</a>
@@ -129,8 +160,7 @@
       <a href="sellnow.html" class="bottom-nav-item">Sell</a>
     </nav>
 
-    <!-- Supabase Logic -->
-   <script type="module">
+<script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
 
 const supabase = createClient(
@@ -138,432 +168,232 @@ const supabase = createClient(
     "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
 );
 
+function escapeHtml(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function resolveProductImage(product) {
+    let raw = Array.isArray(product?.image_url)
+        ? product.image_url[0]
+        : product?.image_url ||
+          product?.image ||
+          (Array.isArray(product?.photos) ? product.photos[0] : product?.photos) ||
+          "";
+
+    if (typeof raw === "string" && raw.trim().startsWith("[")) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed[0]) raw = parsed[0];
+        } catch (e) {}
+    }
+
+    const clean = String(raw || "").trim();
+    if (!clean || clean === "images/default.png") return "";
+    if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
+    return `https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/${clean}`;
+}
+
+function getBuyerDisplayName(profile, offer, buyerId) {
+    if (profile) {
+        return (
+            profile.custom_username ||
+            profile.full_name ||
+            profile.username ||
+            profile.name ||
+            ""
+        ).trim() || (buyerId ? `Përdorues (${String(buyerId).slice(0, 6)})` : "Blerës");
+    }
+    return (offer?.buyer_name || offer?.sender_name || "").trim() ||
+           (buyerId ? `Përdorues (${String(buyerId).slice(0, 6)})` : "Blerës");
+}
 
 async function loadSellerOffers() {
-
     const container = document.getElementById("seller-offers-list");
-
     if (!container) return;
 
-
-    const { data:{user}, error:userError } = await supabase.auth.getUser();
-
-
-    if(userError || !user){
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
         container.innerHTML = "Ju duhet të jeni të loguar.";
         return;
     }
 
-
-    const { data:offers, error } = await supabase
+    const { data: offers, error } = await supabase
         .from("offers")
         .select("*")
         .eq("seller_id", user.id)
-        .order("created_at",{ascending:false});
+        .order("created_at", { ascending: false });
 
-    const { data: watches, error: watchError } = await supabase
-        .from("oras")
-        .select("*");
-
-    console.log("WATCHES:", watches);
-    console.log("WATCH ERROR:", watchError);
-
-
-    const { data: straps, error: strapsError } = await supabase
-        .from("bracelets_straps")
-        .select("*");
-
-    const products = [
-        ...(watches || []),
-        ...(straps || [])
-    ];
-     
-    console.log("STRAPS:", straps);
-    console.log("STRAPS ERROR:", strapsError);
-
-    console.log("WATCHES:", watches);
-    console.log("WATCH ERROR:", watchError);
-
-    console.log("STRAPS:", straps);
-    console.log("STRAPS ERROR:", strapsError);
-
-    console.log("PRODUCTS:", products);
-
-
-    console.log("OFFERS:", offers);
-    console.log("ERROR:", error);
-
-
-    if(error){
-        container.innerHTML = error.message;
+    if (error) {
+        container.innerHTML = escapeHtml(error.message);
         return;
     }
 
-
-    if(!offers || offers.length === 0){
+    if (!offers || offers.length === 0) {
         container.innerHTML = "Nuk ka oferta.";
         return;
     }
 
+    const { data: watches } = await supabase.from("oras").select("*");
+    const { data: straps } = await supabase.from("bracelets_straps").select("*");
+    const products = [...(watches || []), ...(straps || [])];
 
-    let html="";
+    // Mblidh të gjitha ID-të e blerësve (duke u siguruar që nuk është ID e shitësit aktual)
+    const buyerIds = [...new Set(
+        offers
+            .map(o => o.buyer_id || o.sender_id || o.user_id)
+            .filter(id => id && String(id) !== String(user.id))
+    )];
 
-     offers.forEach(offer => {
+    let profilesMap = new Map();
+    if (buyerIds.length > 0) {
+        const { data: profilesData } = await supabase
+            .from("profiles")
+            .select("*")
+            .in("id", buyerIds);
 
-    let actionButtons = "";
-
-    console.log("KERKOJ PRODUCT ID:", offer.product_id);
-
-    console.log(
-        "PRODUKTE ME TE NJEJTIN ID:",
-        products.filter(
-            p => String(p.id) === String(offer.product_id)
-        )
-    );
-
-    console.log(
-        "TE GJITHA ID:",
-        products.map(p => p.id)
-    );
-         
-
-    const product = products.find(
-        p => String(p.id) === String(offer.product_id)
-    );
-
-
-    const productImage =
-        Array.isArray(product?.image_url)
-            ? product.image_url[0]
-            : product?.image_url ||
-              product?.image ||
-              (Array.isArray(product?.photos) ? product.photos[0] : product?.photos) ||
-              'images/default.png';
-
-
-    console.log("PRODUCT:", product);
-    console.log("PRODUCT IMAGE:", productImage);
-
-    console.log("IMAGE URL:", product?.image_url);
-
-    console.log("PRICE:", product?.price);
-
-    console.log("KEYS PRODUCT:", Object.keys(product || {}));
-         
-    console.log("KONTROLL OFERTA:", {
-        id: offer.id,
-        status: offer.status,
-        counter_offer: offer.counter_offer,
-        last_offer_by: offer.last_offer_by
-    });
-
-    console.log("PRODUCT ID NGA OFERTA:", offer.product_id);
-
-    console.log("TE GJITHA FUSHAT E PRODUKTIT:", product ? {
-        id: product.id,
-        brand: product.brand,
-        model: product.model,
-        image_url: product.image_url,
-        image: product.image,
-        photos: product.photos
-    } : "NUK U GJET PRODUKTI");
-
-    // OFERTA E RE
-    if (offer.status === "pending") {
-
-        actionButtons = `
-
-        <button class="btn-action"
-        data-id="${offer.id}"
-        data-status="accepted">
-        ✓ Prano
-        </button>
-
-
-        <button class="btn-action"
-        data-id="${offer.id}"
-        data-status="rejected">
-        ✕ Refuzo
-        </button>
-
-
-        <button class="btn-action"
-        data-id="${offer.id}"
-        data-status="countered">
-        💬 Kundërofertë
-        </button>
-
-        `;
-
-
+        if (Array.isArray(profilesData)) {
+            profilesData.forEach(p => {
+                profilesMap.set(String(p.id), p);
+            });
+        }
     }
 
+    let html = "";
 
+    offers.forEach(offer => {
+        const prodId = offer.product_id ?? offer.listing_id;
+        const product = products.find(p => String(p.id) === String(prodId));
+        const productImage = resolveProductImage(product);
 
-    // KUNDEROFERTA
-    else if (offer.status === "countered") {
+        // Blerësi është gjithmonë përdoruesi tjetër (jo vetja si shitës)
+        let buyerId = offer.buyer_id || offer.sender_id || offer.user_id || "";
+        if (String(buyerId) === String(user.id) && offer.other_user_id) {
+            buyerId = offer.other_user_id;
+        }
+        const buyerProfile = buyerId ? profilesMap.get(String(buyerId)) : null;
+        const buyerName = getBuyerDisplayName(buyerProfile, offer, buyerId);
 
+        const productTitle = [product?.brand, product?.model].filter(Boolean).join(" ") || "Artikull";
+        const productUrl = prodId ? `https://oraswiss.com/product.html?id=${encodeURIComponent(prodId)}` : "https://oraswiss.com/index.html";
+        const offerAmount = offer.counter_offer && offer.status === "countered" && offer.last_offer_by === "buyer"
+            ? offer.counter_offer
+            : offer.offered_price;
 
-        if (offer.last_offer_by === "buyer") {
+        const chatParams = new URLSearchParams();
+        if (buyerId) chatParams.set("buyer", String(buyerId));
+        if (user.id) chatParams.set("seller", String(user.id));
+        if (prodId) chatParams.set("listing", String(prodId));
+        if (offerAmount) chatParams.set("offer", String(offerAmount));
+        chatParams.set("title", productTitle);
+        if (product?.price) chatParams.set("price", String(product.price));
+        chatParams.set("url", productUrl);
+        if (productImage) chatParams.set("img", productImage);
 
+        let actionButtons = "";
 
+        if (offer.status === "pending") {
             actionButtons = `
-
-            <p style="color:#f39c12;font-weight:bold">
-            Kundëroferta e blerësit: ${offer.counter_offer} € u dërgua.
-            </p>
-
-
-            <button class="btn-action"
-            data-id="${offer.id}"
-            data-status="accepted">
-            ✓ Prano
-            </button>
-
-
-            <button class="btn-action"
-            data-id="${offer.id}"
-            data-status="rejected">
-            ✕ Refuzo
-            </button>
-
-
-            <button class="btn-action"
-            data-id="${offer.id}"
-            data-status="countered">
-            💬 Kundërofertë
-            </button>
-
+                <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="accepted">✓ Prano</button>
+                <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="rejected">✕ Refuzo</button>
+                <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="countered">💬 Kundërofertë</button>
             `;
-
-
-        } else {
-
-
-            actionButtons = `
-
-            <p style="color:#f39c12;font-weight:bold">
-            Kundëroferta juaj: ${offer.counter_offer} € u dërgua.
-            </p>
-
-            `;
-
+        } else if (offer.status === "countered") {
+            if (offer.last_offer_by === "buyer") {
+                actionButtons = `
+                    <p style="color:#f39c12;font-weight:bold;margin:0 0 6px 0;">Kundëroferta e blerësit: ${escapeHtml(offer.counter_offer)} €</p>
+                    <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="accepted">✓ Prano</button>
+                    <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="rejected">✕ Refuzo</button>
+                    <button type="button" class="btn-action" data-id="${escapeHtml(offer.id)}" data-status="countered">💬 Kundërofertë</button>
+                `;
+            } else {
+                actionButtons = `
+                    <p style="color:#f39c12;font-weight:bold;margin:0;">Kundëroferta juaj: ${escapeHtml(offer.counter_offer)} € u dërgua.</p>
+                `;
+            }
+        } else if (offer.status === "accepted") {
+            actionButtons = `<span style="color:#2ecc71;font-weight:bold;">✓ Oferta u pranua</span>`;
+        } else if (offer.status === "rejected") {
+            actionButtons = `<span style="color:#e74c3c;font-weight:bold;">✕ Oferta u refuzua</span>`;
         }
 
+        html += `
+        <div class="offer-card">
+            <div>
+                <a href="product.html?id=${escapeHtml(prodId || "")}" style="text-decoration:none;color:white;">
+                    ${productImage ? `<img src="${escapeHtml(productImage)}" alt="${escapeHtml(productTitle)}">` : ""}
+                    <h3 style="margin:8px 0 4px 0;">${escapeHtml(productTitle)}</h3>
+                </a>
+                <p class="buyer-line">👤 <b>Blerësi:</b> ${escapeHtml(buyerName)}</p>
+                <p style="margin:4px 0;"><b>Çmimi:</b> ${escapeHtml(product?.price ?? "N/A")} €</p>
+                <p style="margin:4px 0;"><b>Oferta:</b> ${escapeHtml(offer.offered_price)} €</p>
+                <p style="margin:4px 0;"><b>Statusi:</b> ${escapeHtml(offer.status)}</p>
+            </div>
 
-    }
-
-
-
-    // PRANUAR
-    else if (offer.status === "accepted") {
-
-
-        actionButtons = `
-
-        <span style="color:#2ecc71;font-weight:bold">
-        ✓ Oferta u pranua
-        </span>
-
+            <div class="actions-col">
+                ${actionButtons}
+                <a href="chat.html?${chatParams.toString()}" class="btn-chat">💬 Hap Bisedën</a>
+            </div>
+        </div>
         `;
+    });
 
+    container.innerHTML = html;
 
-    }
-
-
-
-    // REFUZUAR
-    else if (offer.status === "rejected") {
-
-
-        actionButtons = `
-
-        <span style="color:#e74c3c;font-weight:bold">
-        ✕ Oferta u refuzua
-        </span>
-
-        `;
-
-    }
-
-    console.log("FOTO:", 
-        product?.image_url,
-        product?.image,
-        product?.photos
-    );
-
-    html += `
-
-    <div class="offer-card">
-
-       <div>
-
-           <a href="product.html?id=${offer.product_id}" 
-           style="text-decoration:none;color:white;">
-
-               <img
-               src="${productImage}"
-               style="
-               width:100px;
-               height:100px;
-               max-width:100px;
-               max-height:100px;
-               object-fit:cover;
-               border-radius:8px;
-               display:block;
-               ">
-
-               <h3>
-               ${product?.brand || ""}
-               ${product?.model || ""}
-               </h3>
-
-           </a>
-
-           <p>
-           <b>Çmimi:</b>
-           ${product?.price ?? "N/A"} €
-           </p>
-
-           <p>
-           <b>Oferta:</b>
-           ${offer.offered_price} €
-           </p>
-
-           <p>
-           <b>Statusi:</b>
-           ${offer.status}
-           </p>
-
-       </div>
-
-       <div>
-       ${actionButtons}
-       </div>
-
-   </div>
-
-   `;
-
-
-}); // <-- KJO ËSHTË KLLAPA E MBYLLJES SË forEach
-
-
-
-container.innerHTML = html;
-
-
-
-document.querySelectorAll(".btn-action").forEach(btn => {
-
-
-    btn.onclick = async () => {
-
-
-        await updateOfferStatus(
-            btn.dataset.id,
-            btn.dataset.status
-        );
-
-
-    };
-
-
-});
-
-    
+    document.querySelectorAll(".btn-action").forEach(btn => {
+        btn.onclick = async () => {
+            await updateOfferStatus(btn.dataset.id, btn.dataset.status);
+        };
+    });
 }
 
+async function updateOfferStatus(id, status) {
+    let updateData = {};
 
+    if (status === "countered") {
+        const amount = prompt("Shkruaj kundërofertën (€):");
+        if (!amount) return;
 
-
-async function updateOfferStatus(id,status){
-
-
-    let updateData={};
-
-
-
-    if(status==="countered"){
-
-
-        const amount=prompt("Shkruaj kundërofertën (€):");
-
-
-        if(!amount) return;
-
-
-        const price=Number(amount);
-
-
-        if(isNaN(price)){
+        const price = Number(amount);
+        if (isNaN(price)) {
             alert("Çmim gabim");
             return;
         }
 
-
-
-        updateData={
-
-            status:"countered",
-            counter_offer:price,
-            last_offer_by:"seller"
-
+        updateData = {
+            status: "countered",
+            counter_offer: price,
+            last_offer_by: "seller"
         };
-
-
-
     } else {
-
-
-        updateData={
-
-            status:status
-
+        updateData = {
+            status: status
         };
-
-
     }
 
+    const { error } = await supabase
+        .from("offers")
+        .update(updateData)
+        .eq("id", id)
+        .select();
 
-
-    const {data,error}=await supabase
-    .from("offers")
-    .update(updateData)
-    .eq("id",id)
-    .select();
-
-
-
-    console.log("UPDATE:",data,error);
-
-
-
-    if(error){
-
+    if (error) {
         alert(error.message);
         return;
-
     }
 
-
-
     loadSellerOffers();
-
-
-
 }
 
-
-
-
-document.addEventListener("DOMContentLoaded",()=>{
-
+document.addEventListener("DOMContentLoaded", () => {
     loadSellerOffers();
-
 });
+</script>
 
-</script> 
-        
 </body>
 </html>

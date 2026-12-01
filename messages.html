@@ -56,9 +56,12 @@ body{
     height:80px;
     border-radius:12px;
     object-fit:cover;
+    background:#111;
+    flex-shrink:0;
 }
 .chat-info{
     flex:1;
+    min-width:0;
     padding-right:42px;
 }
 .brand{
@@ -94,6 +97,12 @@ body{
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+.last-message.offer-msg{
+    background:#fffbe6;
+    border-left-color:#f59e0b;
+    color:#78350f;
+    font-weight:bold;
 }
 .unread-badge{
     background:#ff3b30;
@@ -142,6 +151,77 @@ const supabase = createClient(
     "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
 );
 
+const SITE_BASE = "https://oraswiss.com";
+
+function escapeHtml(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function extractProductIdFromAny(raw) {
+    if (!raw) return null;
+    const match = String(raw).match(/(?:product\.html\?id=|checkout\.html\?id=|[?&]id=|listing=)(\d+)/i);
+    if (match && match[1]) return Number(match[1]);
+    if (/^\d+$/.test(String(raw).trim())) return Number(String(raw).trim());
+    return null;
+}
+
+function resolveImageUrl(rawImg) {
+    if (!rawImg) return "";
+    let val = Array.isArray(rawImg) ? rawImg[0] : rawImg;
+    if (typeof val === "string" && val.trim().startsWith("[")) {
+        try {
+            const parsed = JSON.parse(val);
+            if (Array.isArray(parsed) && parsed[0]) val = parsed[0];
+        } catch (e) {}
+    }
+    const clean = String(val || "").trim();
+    if (!clean) return "";
+    if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
+    return `https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/${clean}`;
+}
+
+function getUserDisplayName(profile, userId) {
+    if (profile) {
+        return (
+            profile.custom_username ||
+            profile.full_name ||
+            profile.username ||
+            profile.name ||
+            ""
+        ).trim() || (userId ? `Përdorues (${String(userId).slice(0, 6)})` : "Përdorues");
+    }
+    return userId ? `Përdorues (${String(userId).slice(0, 6)})` : "Përdorues";
+}
+
+async function loadProductDetails(listingId) {
+    const numericId = extractProductIdFromAny(listingId);
+    if (!numericId) return null;
+
+    const { data: watch } = await supabase
+        .from("oras")
+        .select("id, brand, model, reference, price, image_url")
+        .eq("id", numericId)
+        .maybeSingle();
+
+    if (watch) return { ...watch, _table: "oras" };
+
+    const { data: strap } = await supabase
+        .from("bracelets_straps")
+        .select("id, brand, model, reference, price, image_url")
+        .eq("id", numericId)
+        .maybeSingle();
+
+    if (strap) return { ...strap, _table: "bracelets_straps" };
+
+    return null;
+}
+
 async function loadConversations() {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
@@ -175,79 +255,124 @@ async function loadConversations() {
     let grandTotalUnread = 0;
 
     for (const conv of convs) {
+        const { data: convMessages } = await supabase
+            .from("messages")
+            .select("id, sender_id, message_text, is_read, created_at")
+            .eq("conversation_id", conv.id)
+            .order("created_at", { ascending: true });
+
+        const msgs = Array.isArray(convMessages) ? convMessages : [];
+        const latestMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+
+        // Gjej artikullin e saktë të lidhur me këtë bisedë / mesazh
+        let msgListingId = null;
+        for (let i = msgs.length - 1; i >= 0; i--) {
+            const foundId = extractProductIdFromAny(msgs[i]?.message_text || "");
+            if (foundId) {
+                msgListingId = foundId;
+                break;
+            }
+        }
+        const effectiveListingId = msgListingId || extractProductIdFromAny(conv.listing_id);
+
         let watchImg = "";
         let watchTitle = "Bisedë";
         let watchPrice = 0;
 
-        if (conv.listing_id) {
-            const { data: watch } = await supabase
-                .from("oras")
-                .select("brand, model, price, image_url")
-                .eq("id", conv.listing_id)
-                .maybeSingle();
-
-            if (watch) {
-                let imgArr = watch.image_url;
-                watchImg = Array.isArray(imgArr) ? imgArr[0] : imgArr;
-                watchTitle = `${watch.brand || ""} ${watch.model || ""}`.trim() || "Bisedë";
-                watchPrice = watch.price || 0;
+        if (effectiveListingId) {
+            const prod = await loadProductDetails(effectiveListingId);
+            if (prod) {
+                watchImg = resolveImageUrl(prod.image_url);
+                watchTitle = `${prod.brand || ""} ${prod.model || ""}`.trim() || "Bisedë";
+                watchPrice = prod.price || 0;
             }
         }
 
-        let otherUserId = (conv.buyer_id === user.id)
-            ? conv.seller_id
-            : (conv.user_one === user.id ? conv.user_two : conv.buyer_id);
-        let buyerName = "Përdorues";
+        // Përcakto saktë blerësin / bashkëbiseduesin (kurrë vetja e përdoruesit aktual)
+        let otherUserId = "";
+        if (conv.buyer_id && String(conv.buyer_id) !== String(user.id)) {
+            otherUserId = conv.buyer_id;
+        } else if (conv.seller_id && String(conv.seller_id) !== String(user.id)) {
+            otherUserId = conv.seller_id;
+        } else if (conv.user_one && String(conv.user_one) !== String(user.id)) {
+            otherUserId = conv.user_one;
+        } else if (conv.user_two && String(conv.user_two) !== String(user.id)) {
+            otherUserId = conv.user_two;
+        }
+
+        if (!otherUserId && latestMsg && String(latestMsg.sender_id) !== String(user.id)) {
+            otherUserId = latestMsg.sender_id;
+        }
+
+        const roleLabel = String(conv.seller_id) === String(user.id) ? "Blerësi" : "Përdoruesi";
+        let otherDisplayName = "Përdorues";
 
         if (otherUserId) {
             const { data: profile } = await supabase
                 .from("profiles")
-                .select("full_name, username, id")
+                .select("*")
                 .eq("id", otherUserId)
                 .maybeSingle();
-            if (profile) {
-                buyerName = profile.full_name || profile.username || "Përdorues";
-            }
+            otherDisplayName = getUserDisplayName(profile, otherUserId);
         }
 
-        // Llogarit numrin e mesazheve të palexuara për këtë bisedë (përfshin edhe is_read = null)
-        const { count: unreadCount, error: countError } = await supabase
-            .from("messages")
-            .select("id", { count: "exact", head: true })
-            .eq("conversation_id", conv.id)
-            .neq("sender_id", user.id)
-            .or("is_read.eq.false,is_read.is.null");
+        const unreadCount = msgs.filter(m =>
+            String(m.sender_id) !== String(user.id) &&
+            (m.is_read === false || m.is_read === null || m.is_read === undefined)
+        ).length;
 
-        if (countError) {
-            console.error("Unread count error:", countError);
+        grandTotalUnread += unreadCount;
+
+        let rawLastMsg = latestMsg?.message_text || conv.last_message || "Kliko për të parë mesazhin...";
+        let isOfferMsg = false;
+
+        if (rawLastMsg.includes("💰") || /ofert[ëe]/i.test(rawLastMsg)) {
+            isOfferMsg = true;
+            const firstLine = rawLastMsg.split("\n")[0].trim();
+            rawLastMsg = firstLine || "💰 Ofertë";
+        } else if (rawLastMsg.includes("message-images") || rawLastMsg.includes("chat-images") || rawLastMsg.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+            rawLastMsg = "📷 [Ka dërguar një foto]";
         }
 
-        const safeUnread = Number(unreadCount) || 0;
-        grandTotalUnread += safeUnread;
-
-        let lastMsgText = conv.last_message || "Kliko për të parë mesazhin...";
-        if (lastMsgText.includes("message-images") || lastMsgText.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
-            lastMsgText = "📷 [Ka dërguar një foto]";
-        }
+        const productUrl = effectiveListingId ? `${SITE_BASE}/product.html?id=${effectiveListingId}` : `${SITE_BASE}/index.html`;
+        const chatUrlParams = new URLSearchParams({
+            conversation: String(conv.id)
+        });
+        if (effectiveListingId) chatUrlParams.set("listing", String(effectiveListingId));
+        if (watchTitle && watchTitle !== "Bisedë") chatUrlParams.set("title", watchTitle);
+        if (watchPrice) chatUrlParams.set("price", String(watchPrice));
+        if (productUrl) chatUrlParams.set("url", productUrl);
+        if (watchImg) chatUrlParams.set("img", watchImg);
 
         const div = document.createElement("div");
         div.className = "chat";
 
         div.onclick = () => {
-            window.location.href = `chat.html?conversation=${conv.id}`;
+            try {
+                sessionStorage.setItem("oraswiss_chat_context", JSON.stringify({
+                    listing_id: effectiveListingId,
+                    title: watchTitle,
+                    price: watchPrice,
+                    product_url: productUrl,
+                    product_image: watchImg
+                }));
+            } catch (e) {}
+            window.location.href = `chat.html?${chatUrlParams.toString()}`;
         };
 
-        const badgeHTML = safeUnread > 0
-            ? `<div class="unread-badge">${safeUnread}</div>`
+        const badgeHTML = unreadCount > 0
+            ? `<div class="unread-badge">${unreadCount}</div>`
             : "";
 
         div.innerHTML = `
-            ${watchImg ? `<img src="${watchImg}" alt="${watchTitle}">` : `<div style="width:80px; height:80px; background:#ddd; border-radius:12px; display:flex; align-items:center; justify-content:center;">⌚</div>`}
+            ${watchImg
+                ? `<img src="${escapeHtml(watchImg)}" alt="${escapeHtml(watchTitle)}">`
+                : `<div style="width:80px; height:80px; background:#ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">⌚</div>`}
             <div class="chat-info">
-                <div class="brand">${watchTitle}</div>
-                <div>👤 Blerësi: <a href="profile.html?id=${otherUserId}" class="buyer-link" onclick="event.stopPropagation()">${buyerName}</a></div>
-                <div class="price">${watchPrice} €</div>
-                <div class="last-message">💬 "${lastMsgText}"</div>
+                <div class="brand">${escapeHtml(watchTitle)}</div>
+                <div>👤 ${escapeHtml(roleLabel)}: <a href="profile.html?id=${encodeURIComponent(otherUserId || "")}" class="buyer-link" onclick="event.stopPropagation()">${escapeHtml(otherDisplayName)}</a></div>
+                <div class="price">${escapeHtml(watchPrice)} €</div>
+                <div class="last-message ${isOfferMsg ? "offer-msg" : ""}">💬 "${escapeHtml(rawLastMsg)}"</div>
             </div>
             ${badgeHTML}
         `;

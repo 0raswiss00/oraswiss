@@ -494,8 +494,15 @@
         const { data, error } = await window.supabaseClient
             .from('oras')
             .select('*')
-            .in('category', ['Movement Parts', 'parts', 'Part', 'Parts']);
-
+            .in('category', [
+                'Movement Parts',
+                'parts',
+                'Part',
+                'Parts',
+                'movement',
+                'movement_completed',
+                'movement_incomplete'
+            ]);
         if (error) {
             container.innerHTML = "<p style='color:red;'>Error loading items: " + error.message + "</p>";
             return;

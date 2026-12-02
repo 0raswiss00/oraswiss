@@ -763,7 +763,15 @@
   async function loadCategory(cat, containerId) {
     let query = supabase.from("oras").select("*");
     if (cat === "parts") {
-      query = query.in("category", ["parts", "Movement Parts", "Part", "Parts"]);
+      query = query.in("category", [
+        "parts",
+        "Movement Parts",
+        "Part",
+        "Parts",
+        "movement",
+        "movement_completed",
+        "movement_incomplete"
+      ]);
     } else {
       query = query.eq("category", cat);
     }

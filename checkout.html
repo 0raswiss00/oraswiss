@@ -254,8 +254,10 @@
 
     function getProductPageUrl() {
         if (!productId) return `${window.location.origin}/index.html`;
-        const tableParam = tableName === "bracelets_straps" ? "&category=bracelets_straps" : "";
-        return `${window.location.origin}/product.html?id=${productId}${tableParam}`;
+        if (tableName === "bracelets_straps") {
+            return `${window.location.origin}/product-bracelets-straps.html?id=${productId}`;
+        }
+        return `${window.location.origin}/product.html?id=${productId}`;
     }
 
     function resolveImageUrl(rawImageUrl) {
@@ -328,7 +330,8 @@
                 const serialValue = data.serial_number || data.serial || "";
                 const rawPrice = data.price ?? data.price_eur ?? data.cmimi ?? "";
                 const priceText = rawPrice !== "" ? `${rawPrice} ${data.currency || "EUR"}` : "";
-                const imgUrl = resolveImageUrl(data.image_url);
+                const rawImgSource = data.image_url || data.images || "";
+                const imgUrl = resolveImageUrl(rawImgSource);
 
                 summaryEl.innerHTML = `
                     ${imgUrl ? `<img src="${imgUrl}" alt="${title}" class="product-thumb">` : ""}

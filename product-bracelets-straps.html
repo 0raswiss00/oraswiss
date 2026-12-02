@@ -54,7 +54,7 @@
     </script>
 
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -564,7 +564,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                     ${data.price ? data.price + " €" : "Contact for price"}
                 </div>
 
-                <button id="buy-bracelet-btn" class="btn-main btn-buy" style="width:100%;">🛒 BUY NOW (PayPal)</button>
+                <button id="buy-bracelet-btn" class="btn-main btn-buy" style="width:100%;">🛒 BUY NOW</button>
                 <button id="suggest-price-btn" class="btn-main" style="width:100%;margin-top:10px;background:#2196F3;color:#fff;">Suggest Price</button>
                 <button id="send-request-btn" class="btn-main btn-request" style="width:100%;">Send Request / Inquiry</button>
                 ${detailModifyBtn}
@@ -592,14 +592,10 @@ document.addEventListener("DOMContentLoaded", async function() {
 
         const buyBtn = document.getElementById("buy-bracelet-btn");
         if (buyBtn) {
-            buyBtn.onclick = async function(e) {
+            buyBtn.onclick = function(e) {
                 e.preventDefault();
-                await startPaypalCheckout(
-                    buyBtn,
-                    activeProductId,
-                    data.price,
-                    (data.brand || "Strap") + " " + (data.model || "")
-                );
+                const currentReturn = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.href = `checkout.html?id=${activeProductId}&table=bracelets_straps&return=${currentReturn}`;
             };
         }
 

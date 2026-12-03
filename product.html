@@ -66,8 +66,13 @@
             const rawSeoId = seoUrlParams.get('id') || '';
             const cleanSeoMatch = rawSeoId.match(/\d+/);
             const seoProductId = cleanSeoMatch ? Number(cleanSeoMatch[0]) : null;
-            if (!seoProductId || !Number.isSafeInteger(seoProductId) || seoProductId <= 0) return;
-
+            if (!seoProductId || !Number.isSafeInteger(seoProductId) || seoProductId <= 0) {
+                const robotsMeta = document.createElement('meta');
+                robotsMeta.name = 'robots';
+                robotsMeta.content = 'noindex, follow';
+                document.head.appendChild(robotsMeta);
+                return;
+            }
             const cleanCanonicalUrl = `${window.location.origin}${window.location.pathname}?id=${seoProductId}`;
             const canonicalEl = document.getElementById('canonicalUrl');
             if (canonicalEl) canonicalEl.setAttribute('href', cleanCanonicalUrl);

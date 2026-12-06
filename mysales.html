@@ -53,7 +53,6 @@
             color: gold;
         }
 
-        /* Rrjeta: 2 në celular, 4 horizontalisht në kompjuter */
         #salesList {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -190,7 +189,6 @@
             padding: 10px 0;
         }
 
-        /* Modal / Panel kur klikohet Modify */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -266,6 +264,34 @@
             font-size: 14px;
         }
 
+        .toggle-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .toggle-chip.active {
+            background: gold;
+            color: #000;
+        }
+
+        .gold-subbox {
+            background: #161510;
+            border: 1px solid #6b5916;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
         .promo-box {
             background: #161409;
             border: 1px solid gold;
@@ -334,7 +360,6 @@
             font-size: 12px;
         }
 
-        /* Bottom Nav & My OraSwiss Menu nga index.html */
         .bottom-nav {
             position: fixed !important;
             bottom: 20px !important;
@@ -446,11 +471,10 @@
 
 <div id="salesList"><div class="status-msg">Duke ngarkuar...</div></div>
 
-<!-- Modal për Modify + Butonin e Promovimit -->
 <div id="modifyModal" class="modal-backdrop">
     <div class="modal-box">
         <div class="modal-header">
-            <h3>✏️ Modifiko Artikullin</h3>
+            <h3 id="modifyModalTitle">✏️ Modifiko Artikullin</h3>
             <button type="button" class="close-btn" onclick="closeModifyModal()">✕</button>
         </div>
 
@@ -465,6 +489,224 @@
                 <input type="text" id="editModel">
             </div>
 
+            <!-- Fushat e Bracelet / Leather -->
+            <div id="braceletFieldsWrap" style="display:none;">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="editBraceletType">
+                        <option value="Bracelet">Bracelet</option>
+                        <option value="Strap">Strap</option>
+                        <option value="Watch Buckle">Buckle</option>
+                        <option value="Pin Buckle">Pin Buckle</option>
+                        <option value="Watch Clasp">Clasp</option>
+                        <option value="Link Beacelet">Link Beacelet</option>
+                        <option value="Strap Buckle">Strap Buckle</option>
+                        <option value="Watch Strap Clasp">Strap Clasp</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Material</label>
+                    <select id="editBraceletMaterial">
+                        <option value="Stainless Steel">Stainless Steel</option>
+                        <option value="Titanium">Titanium</option>
+                        <option value="Gold">Gold</option>
+                        <option value="White Gold">White Gold</option>
+                        <option value="Rose Gold">Rose Gold</option>
+                        <option value="Platinum">Platinum</option>
+                        <option value="Ceramic">Ceramic</option>
+                        <option value="Carbon">Carbon</option>
+                        <option value="Silver">Silver</option>
+                        <option value="Two-Tone">Two-Tone</option>
+                        <option value="Leather">Leather</option>
+                        <option value="Crocodile">Crocodile</option>
+                        <option value="Alligator">Alligator</option>
+                        <option value="Snake">Snake</option>
+                        <option value="Rubber">Rubber</option>
+                        <option value="NATO">NATO</option>
+                        <option value="Textile">Textile</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="modalGoldPurityGroup">
+                    <button type="button" id="modalTogglePurityBtn" class="toggle-chip" onclick="toggleModalGoldPurity()">
+                        + Zgjidh Gold Purity
+                    </button>
+                    <div id="modalGoldPurityField" style="display:none;">
+                        <label>Gold Purity</label>
+                        <select id="editGoldPurity">
+                            <option value="">Select</option>
+                            <option value="18K">18K</option>
+                            <option value="14K">14K</option>
+                            <option value="22K">22K</option>
+                            <option value="24K">24K</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="modalGoldSteelBox" class="gold-subbox" style="display:none;">
+                    <div class="form-group">
+                        <label>Gold</label>
+                        <input type="text" id="editModalGold" placeholder="p.sh. 18K / 12g">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Steel</label>
+                        <input type="text" id="editModalSteel" placeholder="p.sh. 316L / 25g">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Color</label>
+                    <select id="editColor">
+                        <option value="Silver">Silver</option>
+                        <option value="Black">Black</option>
+                        <option value="Gold">Gold</option>
+                        <option value="Rose Gold">Rose Gold</option>
+                        <option value="Two-Tone">Two-Tone</option>
+                        <option value="Brown">Brown</option>
+                        <option value="Blue">Blue</option>
+                        <option value="Orange">Orange</option>
+                        <option value="Cherry">Cherry</option>
+                        <option value="White">White</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Lug Width (mm)</label>
+                    <input type="text" id="editLugWidth" placeholder="p.sh. 20mm">
+                </div>
+
+                <div class="form-group">
+                    <label>Clasp / Buckle Width (mm)</label>
+                    <input type="text" id="editClaspWidth" placeholder="p.sh. 18mm">
+                </div>
+
+                <div class="form-group">
+                    <label>Length (mm)</label>
+                    <input type="text" id="editLength" placeholder="p.sh. 120/75mm">
+                </div>
+
+                <div class="form-group">
+                    <label>Thickness (mm)</label>
+                    <input type="text" id="editThickness" placeholder="p.sh. 3.5mm">
+                </div>
+            </div>
+
+            <!-- Fushat e Watches -->
+            <div id="watchFieldsWrap">
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input type="text" id="editSerialNumber" placeholder="p.sh. 340XXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>Movement</label>
+                    <input type="text" id="editMovement" placeholder="Automatic / Manual / Quartz">
+                </div>
+
+                <div class="form-group">
+                    <label>Caliber</label>
+                    <input type="text" id="editCaliber" placeholder="p.sh. C 79350">
+                </div>
+
+                <div class="form-group">
+                    <label>Bezel</label>
+                    <select id="editBezel">
+                        <option value="">-- Select Bezel --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                        <option value="Gold color bezel">Gold color bezel</option>
+                        <option value="Platinum bezel">Platinum bezel</option>
+                        <option value="Silver bezel">Silver bezel</option>
+                        <option value="Ceramic bezel">Ceramic bezel</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <input type="text" id="editFrequency" placeholder="p.sh. 28800 vph / 4 Hz">
+                </div>
+
+                <div class="form-group">
+                    <label>Material</label>
+                    <input type="text" id="editMaterial" placeholder="Stainless steel, Gold...">
+                </div>
+
+                <div class="form-group">
+                    <label>Case Size</label>
+                    <input type="text" id="editCaseSize" placeholder="p.sh. 40.92">
+                </div>
+
+                <div class="form-group">
+                    <label>Movement Size</label>
+                    <input type="text" id="editMovementSize" placeholder="p.sh. 18mm">
+                </div>
+
+                <div class="form-group">
+                    <label>Function</label>
+                    <input type="text" id="editFunction" placeholder="Chronograph, Date...">
+                </div>
+
+                <div class="form-group">
+                    <label>Service</label>
+                    <select id="editService">
+                        <option value="">Zgjidh...</option>
+                        <option value="true">Yes (Serviced)</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Service Date</label>
+                    <input type="date" id="editServiceDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Origin</label>
+                    <input type="text" id="editOrigin" placeholder="Switzerland">
+                </div>
+
+                <div class="form-group">
+                    <label>Work Status</label>
+                    <input type="text" id="editWorkStatus" placeholder="Working / Not Working">
+                </div>
+
+                <div class="form-group">
+                    <label>Bracelet</label>
+                    <input type="text" id="editBracelet" placeholder="Leather, Bracelet...">
+                </div>
+
+                <div class="form-group">
+                    <label>Glass</label>
+                    <input type="text" id="editGlass" placeholder="Sapphire, Mineral...">
+                </div>
+
+                <div class="form-group">
+                    <label>Warranty</label>
+                    <input type="text" id="editWarranty" placeholder="Warranty / No Warranty">
+                </div>
+
+                <div class="form-group">
+                    <label>Warranty Months</label>
+                    <input type="number" id="editWarrantyMonths" placeholder="p.sh. 12">
+                </div>
+
+                <div class="form-group">
+                    <label>Box &amp; Papers</label>
+                    <select id="editBoxPapers">
+                        <option value="">-- Select --</option>
+                        <option value="Box / Papers">Box / Papers</option>
+                        <option value="Box only">Box only</option>
+                        <option value="Papers only">Papers only</option>
+                        <option value="No box, no papers">No box, no papers</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fusha të përbashkëta -->
             <div class="form-group">
                 <label>Çmimi (€)</label>
                 <input type="number" step="0.01" id="editPrice">
@@ -476,106 +718,8 @@
             </div>
 
             <div class="form-group">
-                <label>Serial Number</label>
-                <input type="text" id="editSerialNumber" placeholder="p.sh. 340XXXX">
-            </div>
-
-            <div class="form-group">
-                <label>Movement</label>
-                <input type="text" id="editMovement" placeholder="Automatic / Manual / Quartz">
-            </div>
-
-            <div class="form-group">
-                <label>Caliber</label>
-                <input type="text" id="editCaliber" placeholder="p.sh. C 79350">
-            </div>
-
-            <div class="form-group">
-                <label>Bezel</label>
-                <select id="editBezel">
-                    <option value="">-- Select Bezel --</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Gold color bezel">Gold color bezel</option>
-                    <option value="Platinum bezel">Platinum bezel</option>
-                    <option value="Silver bezel">Silver bezel</option>
-                    <option value="Ceramic bezel">Ceramic bezel</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Frequency</label>
-                <input type="text" id="editFrequency" placeholder="p.sh. 28800 vph / 4 Hz">
-            </div>
-
-            <div class="form-group">
-                <label>Material</label>
-                <input type="text" id="editMaterial" placeholder="Stainless steel, Gold...">
-            </div>
-
-            <div class="form-group">
-                <label>Case Size</label>
-                <input type="text" id="editCaseSize" placeholder="p.sh. 40.92">
-            </div>
-
-            <div class="form-group">
-                <label>Movement Size</label>
-                <input type="text" id="editMovementSize" placeholder="p.sh. 18mm">
-            </div>
-
-            <div class="form-group">
                 <label>Year</label>
                 <input type="number" id="editYear" placeholder="p.sh. 2000">
-            </div>
-
-            <div class="form-group">
-                <label>Function</label>
-                <input type="text" id="editFunction" placeholder="Chronograph, Date...">
-            </div>
-
-            <div class="form-group">
-                <label>Service</label>
-                <select id="editService">
-                    <option value="">Zgjidh...</option>
-                    <option value="true">Yes (Serviced)</option>
-                    <option value="false">No</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Service Date</label>
-                <input type="date" id="editServiceDate">
-            </div>
-
-            <div class="form-group">
-                <label>Origin</label>
-                <input type="text" id="editOrigin" placeholder="Switzerland">
-            </div>
-
-            <div class="form-group">
-                <label>Work Status</label>
-                <input type="text" id="editWorkStatus" placeholder="Working / Not Working">
-            </div>
-
-            <div class="form-group">
-                <label>Bracelet</label>
-                <input type="text" id="editBracelet" placeholder="Leather, Bracelet...">
-            </div>
-
-            <div class="form-group">
-                <label>Glass</label>
-                <input type="text" id="editGlass" placeholder="Sapphire, Mineral...">
-            </div>
-
-            <div class="form-group">
-                <label>Warranty</label>
-                <input type="text" id="editWarranty" placeholder="Warranty / No Warranty">
-            </div>
-
-            <div class="form-group">
-                <label>Warranty Months</label>
-                <input type="number" id="editWarrantyMonths" placeholder="p.sh. 12">
             </div>
 
             <div class="form-group">
@@ -589,23 +733,13 @@
             </div>
 
             <div class="form-group">
-                <label>Box &amp; Papers</label>
-                <select id="editBoxPapers">
-                    <option value="">-- Select --</option>
-                    <option value="Box / Papers">Box / Papers</option>
-                    <option value="Box only">Box only</option>
-                    <option value="Papers only">Papers only</option>
-                    <option value="No box, no papers">No box, no papers</option>
-                </select>
-            </div>
-
-            <div class="form-group">
                 <label>Condition (Gjendja)</label>
                 <select id="editCondition">
                     <option value="">Zgjidh gjendjen...</option>
+                    <option value="New">New</option>
+                    <option value="Used">Used (Good / Working)</option>
                     <option value="Used Good">Used Good (Good / Working)</option>
                     <option value="Used Very Good">Used Very Good (Good / Working)</option>
-                    <option value="Used">Used (Good / Working)</option>
                     <option value="Used not Good">Used not Good (Damaged / Not Working)</option>
                     <option value="Used For Repair & Spares">Used For Repair &amp; Spares (Damaged / Not Working)</option>
                 </select>
@@ -616,7 +750,6 @@
                 <textarea id="editDescription" rows="3"></textarea>
             </div>
 
-            <!-- Blloku i Promovimit -->
             <div class="promo-box">
                 <div class="promo-title">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
                 <div class="promo-desc">
@@ -635,7 +768,6 @@
     </div>
 </div>
 
-<!-- Menuja e fshehur që hapet nga butoni My OraSwiss -->
 <div id="myOraSwissMenu">
   <div class="menu-item-row" onclick="location.href='buy.html'">
     <div class="menu-item-left"><span>🛒</span> Buy</div>
@@ -707,6 +839,7 @@
     let loadedItems = [];
     let activeEditItem = null;
     let draftIsDeal = false;
+    let modalPurityActive = false;
 
     function escapeHtml(value) {
         if (value === null || value === undefined) return "";
@@ -717,6 +850,38 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
     }
+
+    function isGoldMat(val) {
+        const v = String(val || "").toLowerCase();
+        return v.includes("gold") || v.includes("two-tone");
+    }
+
+    function syncModalGoldUI() {
+        const btn = document.getElementById("modalTogglePurityBtn");
+        const field = document.getElementById("modalGoldPurityField");
+        const sel = document.getElementById("editGoldPurity");
+        if (btn && field) {
+            btn.classList.toggle("active", modalPurityActive);
+            btn.textContent = modalPurityActive ? "✓ Gold Purity (Aktiv)" : "+ Zgjidh Gold Purity";
+            field.style.display = modalPurityActive ? "block" : "none";
+            if (!modalPurityActive && sel) sel.value = "";
+        }
+
+        const matVal = document.getElementById("editBraceletMaterial")?.value || "";
+        const steelBox = document.getElementById("modalGoldSteelBox");
+        if (steelBox) {
+            steelBox.style.display = isGoldMat(matVal) ? "block" : "none";
+        }
+    }
+
+    function toggleModalGoldPurity() {
+        modalPurityActive = !modalPurityActive;
+        syncModalGoldUI();
+    }
+
+    window.toggleModalGoldPurity = toggleModalGoldPurity;
+
+    document.getElementById("editBraceletMaterial").addEventListener("change", syncModalGoldUI);
 
     window.closeOraSwissMenu = function() {
         const menu = document.getElementById("myOraSwissMenu");
@@ -926,44 +1091,85 @@
         const promos = getPromotedDeals();
         draftIsDeal = Boolean(promos[itemKey] || item.is_deal);
 
+        const isBracelet = item.type === "bracelet";
+        const watchWrap = document.getElementById("watchFieldsWrap");
+        const braceletWrap = document.getElementById("braceletFieldsWrap");
+        const modalTitle = document.getElementById("modifyModalTitle");
+        const purityGroup = document.getElementById("modalGoldPurityGroup");
+
         document.getElementById("editBrand").value = item.brand || "";
         document.getElementById("editModel").value = item.model || "";
         document.getElementById("editPrice").value = item.price ?? "";
         document.getElementById("editReference").value = item.reference || "";
-        document.getElementById("editSerialNumber").value = item.serial_number || "";
-        document.getElementById("editMovement").value = item.movement || "";
-        document.getElementById("editCaliber").value = item.caliber || "";
-        document.getElementById("editBezel").value = item.bezel || "";
-        document.getElementById("editFrequency").value = item.frekuen || "";
-        document.getElementById("editMaterial").value = item.material || item.case_material || "";
-        document.getElementById("editCaseSize").value = item.case_size || "";
-        document.getElementById("editMovementSize").value = item.movement_size || "";
         document.getElementById("editYear").value = item.year ?? "";
-        document.getElementById("editFunction").value = item.function || "";
-
-        if (item.service === true || item.service === "true") {
-            document.getElementById("editService").value = "true";
-        } else if (item.service === false || item.service === "false") {
-            document.getElementById("editService").value = "false";
-        } else {
-            document.getElementById("editService").value = "";
-        }
-
-        document.getElementById("editServiceDate").value = item.service_date || "";
-        document.getElementById("editOrigin").value = item.origin || "";
-        document.getElementById("editWorkStatus").value = item.work_status || "";
-        document.getElementById("editBracelet").value = item.bracelet || "";
-        document.getElementById("editGlass").value = item.glass || "";
-        document.getElementById("editWarranty").value = item.warranty || "";
-        document.getElementById("editWarrantyMonths").value = item.warranty_months ?? "";
         document.getElementById("editShippingProvider").value = item.shipping_provider || "";
         document.getElementById("editShippingDays").value = item.shipping_days || item.shipping_time || "";
-        document.getElementById("editBoxPapers").value = item.box_papers || "";
         document.getElementById("editCondition").value = item.condition || "";
         document.getElementById("editDescription").value = item.description || "";
 
+        if (isBracelet) {
+            watchWrap.style.display = "none";
+            braceletWrap.style.display = "block";
+
+            const rawType = (item.type_item || item.type_label || item.type || "").toLowerCase();
+            const rawMat = (item.material || "").toLowerCase();
+            const isLeather =
+                (item.bracelet_type || "").toLowerCase() === "strap" ||
+                rawType.includes("strap") ||
+                ["leather", "crocodile", "alligator", "snake", "rubber", "nato", "textile"].some(m => rawMat.includes(m));
+
+            modalTitle.textContent = isLeather ? "✏️ Modifiko Leather / Strap" : "✏️ Modifiko Bracelet";
+            purityGroup.style.display = isLeather ? "none" : "block";
+
+            document.getElementById("editBraceletType").value = item.type || (isLeather ? "Strap" : "Bracelet");
+            document.getElementById("editBraceletMaterial").value = item.material || (isLeather ? "Leather" : "Stainless Steel");
+            document.getElementById("editColor").value = item.color || "Silver";
+            document.getElementById("editLugWidth").value = item.lug_width || "";
+            document.getElementById("editClaspWidth").value = item.clasp_width || "";
+            document.getElementById("editLength").value = item.length || "";
+            document.getElementById("editThickness").value = item.thickness || "";
+            document.getElementById("editGoldPurity").value = item.gold_purity || "";
+            document.getElementById("editModalGold").value = item.gold || item.gold_weight || "";
+            document.getElementById("editModalSteel").value = item.steel || item.steel_weight || "";
+
+            modalPurityActive = Boolean(!isLeather && item.gold_purity);
+            syncModalGoldUI();
+        } else {
+            braceletWrap.style.display = "none";
+            watchWrap.style.display = "block";
+            modalTitle.textContent = "✏️ Modifiko Artikullin";
+
+            document.getElementById("editSerialNumber").value = item.serial_number || "";
+            document.getElementById("editMovement").value = item.movement || "";
+            document.getElementById("editCaliber").value = item.caliber || "";
+            document.getElementById("editBezel").value = item.bezel || "";
+            document.getElementById("editFrequency").value = item.frekuen || item.frequency || "";
+            document.getElementById("editMaterial").value = item.material || item.case_material || "";
+            document.getElementById("editCaseSize").value = item.case_size || "";
+            document.getElementById("editMovementSize").value = item.movement_size || "";
+            document.getElementById("editFunction").value = item.function || "";
+
+            if (item.service === true || item.service === "true") {
+                document.getElementById("editService").value = "true";
+            } else if (item.service === false || item.service === "false") {
+                document.getElementById("editService").value = "false";
+            } else {
+                document.getElementById("editService").value = "";
+            }
+
+            document.getElementById("editServiceDate").value = item.service_date || "";
+            document.getElementById("editOrigin").value = item.origin || "";
+            document.getElementById("editWorkStatus").value = item.work_status || "";
+            document.getElementById("editBracelet").value = item.bracelet || "";
+            document.getElementById("editGlass").value = item.glass || "";
+            document.getElementById("editWarranty").value = item.warranty || "";
+            document.getElementById("editWarrantyMonths").value = item.warranty_months ?? "";
+            document.getElementById("editBoxPapers").value = item.box_papers || "";
+        }
+
+        const targetTable = isBracelet ? "bracelets_straps" : "oras";
         document.getElementById("openEditPageBtn").onclick = function () {
-            window.location.href = `edit.html?id=${Number(item.id) || 0}&type=${encodeURIComponent(item.type)}`;
+            window.location.href = `edit.html?id=${Number(item.id) || 0}&table=${encodeURIComponent(targetTable)}`;
         };
 
         updatePromoButtonUI();
@@ -983,50 +1189,83 @@
         e.preventDefault();
         if (!activeEditItem) return;
 
-        const tableName = activeEditItem.type === "bracelet" ? "bracelets_straps" : "oras";
+        const isBracelet = activeEditItem.type === "bracelet";
+        const tableName = isBracelet ? "bracelets_straps" : "oras";
 
         const yearRaw = document.getElementById("editYear").value.trim();
         const yearVal = yearRaw !== "" && Number.isInteger(Number(yearRaw)) ? Number(yearRaw) : null;
 
-        const warrantyMonthsRaw = document.getElementById("editWarrantyMonths").value.trim();
-        const warrantyMonthsVal = warrantyMonthsRaw !== "" && Number.isInteger(Number(warrantyMonthsRaw)) ? Number(warrantyMonthsRaw) : null;
+        let updates = {};
 
-        const serviceRaw = document.getElementById("editService").value;
-        const serviceVal = serviceRaw === "true" ? true : (serviceRaw === "false" ? false : null);
+        if (isBracelet) {
+            const matVal = document.getElementById("editBraceletMaterial").value;
+            const purityVal = modalPurityActive ? document.getElementById("editGoldPurity").value : "";
+            const goldVal = document.getElementById("editModalGold").value.trim();
+            const steelVal = document.getElementById("editModalSteel").value.trim();
 
-        const serviceDateRaw = document.getElementById("editServiceDate").value.trim();
+            updates = {
+                brand: document.getElementById("editBrand").value.trim(),
+                model: document.getElementById("editModel").value.trim(),
+                price: document.getElementById("editPrice").value ? parseFloat(document.getElementById("editPrice").value) : null,
+                reference: document.getElementById("editReference").value.trim(),
+                year: yearVal,
+                type: document.getElementById("editBraceletType").value,
+                material: matVal,
+                gold_purity: purityVal,
+                color: document.getElementById("editColor").value,
+                lug_width: document.getElementById("editLugWidth").value.trim(),
+                clasp_width: document.getElementById("editClaspWidth").value.trim(),
+                length: document.getElementById("editLength").value.trim(),
+                thickness: document.getElementById("editThickness").value.trim(),
+                shipping_provider: document.getElementById("editShippingProvider").value.trim(),
+                shipping_days: document.getElementById("editShippingDays").value.trim(),
+                condition: document.getElementById("editCondition").value.trim() || null,
+                description: document.getElementById("editDescription").value.trim()
+            };
 
-        const updates = {
-            brand: document.getElementById("editBrand").value.trim(),
-            model: document.getElementById("editModel").value.trim(),
-            price: document.getElementById("editPrice").value ? parseFloat(document.getElementById("editPrice").value) : null,
-            reference: document.getElementById("editReference").value.trim(),
-            serial_number: document.getElementById("editSerialNumber").value.trim(),
-            movement: document.getElementById("editMovement").value.trim(),
-            caliber: document.getElementById("editCaliber").value.trim(),
-            frekuen: document.getElementById("editFrequency").value.trim(),
-            material: document.getElementById("editMaterial").value.trim(),
-            case_size: document.getElementById("editCaseSize").value.trim(),
-            movement_size: document.getElementById("editMovementSize").value.trim(),
-            year: yearVal,
-            function: document.getElementById("editFunction").value.trim(),
-            service: serviceVal,
-            service_date: serviceDateRaw || null,
-            origin: document.getElementById("editOrigin").value.trim(),
-            work_status: document.getElementById("editWorkStatus").value.trim(),
-            bracelet: document.getElementById("editBracelet").value.trim(),
-            glass: document.getElementById("editGlass").value.trim(),
-            warranty: document.getElementById("editWarranty").value.trim(),
-            warranty_months: warrantyMonthsVal,
-            shipping_provider: document.getElementById("editShippingProvider").value.trim(),
-            shipping_days: document.getElementById("editShippingDays").value.trim(),
-            box_papers: document.getElementById("editBoxPapers").value.trim(),
-            condition: document.getElementById("editCondition").value.trim() || null,
-            description: document.getElementById("editDescription").value.trim()
-        };
+            if ("gold" in activeEditItem) updates.gold = goldVal;
+            else if ("gold_weight" in activeEditItem) updates.gold_weight = goldVal;
 
-        if (activeEditItem.type !== "bracelet") {
-            updates.bezel = document.getElementById("editBezel").value.trim() || null;
+            if ("steel" in activeEditItem) updates.steel = steelVal;
+            else if ("steel_weight" in activeEditItem) updates.steel_weight = steelVal;
+        } else {
+            const warrantyMonthsRaw = document.getElementById("editWarrantyMonths").value.trim();
+            const warrantyMonthsVal = warrantyMonthsRaw !== "" && Number.isInteger(Number(warrantyMonthsRaw)) ? Number(warrantyMonthsRaw) : null;
+
+            const serviceRaw = document.getElementById("editService").value;
+            const serviceVal = serviceRaw === "true" ? true : (serviceRaw === "false" ? false : null);
+
+            const serviceDateRaw = document.getElementById("editServiceDate").value.trim();
+
+            updates = {
+                brand: document.getElementById("editBrand").value.trim(),
+                model: document.getElementById("editModel").value.trim(),
+                price: document.getElementById("editPrice").value ? parseFloat(document.getElementById("editPrice").value) : null,
+                reference: document.getElementById("editReference").value.trim(),
+                serial_number: document.getElementById("editSerialNumber").value.trim(),
+                movement: document.getElementById("editMovement").value.trim(),
+                caliber: document.getElementById("editCaliber").value.trim(),
+                bezel: document.getElementById("editBezel").value.trim() || null,
+                frekuen: document.getElementById("editFrequency").value.trim(),
+                material: document.getElementById("editMaterial").value.trim(),
+                case_size: document.getElementById("editCaseSize").value.trim(),
+                movement_size: document.getElementById("editMovementSize").value.trim(),
+                year: yearVal,
+                function: document.getElementById("editFunction").value.trim(),
+                service: serviceVal,
+                service_date: serviceDateRaw || null,
+                origin: document.getElementById("editOrigin").value.trim(),
+                work_status: document.getElementById("editWorkStatus").value.trim(),
+                bracelet: document.getElementById("editBracelet").value.trim(),
+                glass: document.getElementById("editGlass").value.trim(),
+                warranty: document.getElementById("editWarranty").value.trim(),
+                warranty_months: warrantyMonthsVal,
+                shipping_provider: document.getElementById("editShippingProvider").value.trim(),
+                shipping_days: document.getElementById("editShippingDays").value.trim(),
+                box_papers: document.getElementById("editBoxPapers").value.trim(),
+                condition: document.getElementById("editCondition").value.trim() || null,
+                description: document.getElementById("editDescription").value.trim()
+            };
         }
 
         const { error } = await myOraSwissClient

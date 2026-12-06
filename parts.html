@@ -143,6 +143,20 @@
             }
         }
 
+        .card-brand {
+            margin: 8px 0 2px 0;
+            font-size: 15px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .card-model {
+            font-size: 13px;
+            color: #ddd;
+            font-weight: bold;
+            margin: 0 0 3px 0;
+        }
+
         .badges-row {
             display: flex;
             flex-wrap: wrap;
@@ -320,17 +334,11 @@
     <div class="filter-section-label">Filter by Movement Caliber:</div>
     <div class="caliber-bar" id="caliber-filters">
         <button type="button" class="filter-chip active" data-caliber="all">All Calibers</button>
-        <button type="button" class="filter-chip" data-caliber="3155">Rolex 3155</button>
         <button type="button" class="filter-chip" data-caliber="3135">Rolex 3135</button>
-        <button type="button" class="filter-chip" data-caliber="3130">Rolex 3130</button>
-        <button type="button" class="filter-chip" data-caliber="3185">Rolex Gmt 3185</button>
-        <button type="button" class="filter-chip" data-caliber=2030">Rolex 2030</button>
         <button type="button" class="filter-chip" data-caliber="valjoux 22">Valjoux 22</button>
         <button type="button" class="filter-chip" data-caliber="801">Omega Cal. 801</button>
         <button type="button" class="filter-chip" data-caliber="2892">ETA 2892-A2</button>
         <button type="button" class="filter-chip" data-caliber="7750">Valjoux 7750</button>
-        <button type="button" class="filter-chip" data-caliber="7753">Valjoux 7753</button>
-        <button type="button" class="filter-chip" data-caliber="7756">Valjoux 7756</button>
         <button type="button" class="filter-chip" data-caliber="565">Omega Cal. 565</button>
         <button type="button" class="filter-chip" data-caliber="1570">Rolex 1570</button>
         <button type="button" class="filter-chip" data-caliber="30l">Longines 30L</button>
@@ -520,9 +528,28 @@
     })();
 
     async function checkAuthUser() {
-        if (!window.supabaseClient) return;
-        const { data } = await window.supabaseClient.auth.getSession();
-        currentUserId = data?.session?.user?.id || null;
+        const client = getAuthClient();
+        if (!client) return;
+        try {
+            const { data: sessionData } = await client.auth.getSession();
+            currentUserId = sessionData?.session?.user?.id || null;
+            if (!currentUserId) {
+                const { data: userData } = await client.auth.getUser();
+                currentUserId = userData?.user?.id || null;
+            }
+        } catch (e) {
+            console.error("Auth check error:", e);
+        }
+    }
+
+    const authClientInstance = getAuthClient();
+    if (authClientInstance?.auth?.onAuthStateChange) {
+        authClientInstance.auth.onAuthStateChange((_event, session) => {
+            currentUserId = session?.user?.id || null;
+            if (allOrasData.length > 0) {
+                applyAllFilters();
+            }
+        });
     }
 
     async function loadOras() {
@@ -646,7 +673,11 @@
                 : '';
 
             // Shfaqet vetëm kur përdoruesi është i loguar
-            const canModify = Boolean(currentUserId && ora.user_id && ora.user_id === currentUserId);
+            const canModify = Boolean(
+                currentUserId &&
+                ora.user_id &&
+                String(ora.user_id).trim() === String(currentUserId).trim()
+            );
             const modifyButton = canModify
                 ? `<button type="button" class="btn-main btn-edit" style="width:100%;"
                        onclick="event.stopPropagation(); window.location.href='edit.html?id=${ora.id}';">
@@ -658,7 +689,8 @@
             <div class="card" onclick="window.location.href='product.html?id=${ora.id}'">
                 <div>
                     <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(ora.brand || 'Movement Part')}">
-                    <h3 style="margin: 8px 0 3px 0; font-size: 15px; color: #fff;">${escapeHtml(ora.brand || '')} ${escapeHtml(ora.model || '')}</h3>
+                    <div class="card-brand">${escapeHtml(ora.brand || '')}</div>
+                    <div class="card-model">${escapeHtml(ora.model || '')}</div>
                     <div style="font-size: 12px; color: #aaa;">${ora.caliber ? 'Cal: ' + escapeHtml(ora.caliber) : (ora.reference ? 'Ref: ' + escapeHtml(ora.reference) : '')}</div>
                     
                     <div class="badges-row">

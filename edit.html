@@ -77,6 +77,10 @@
             margin-bottom: 12px;
         }
 
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
         label {
             display: block;
             margin-bottom: 5px;
@@ -97,6 +101,43 @@
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: gold;
+        }
+
+        .toggle-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #222;
+            color: gold;
+            border: 1px solid #5c4b14;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .toggle-chip.active {
+            background: gold;
+            color: #000;
+            border-color: gold;
+        }
+
+        .gold-subbox {
+            grid-column: 1 / -1;
+            background: #161510;
+            border: 1px solid #6b5916;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 8px;
+        }
+
+        .gold-subbox-title {
+            color: gold;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 10px;
         }
 
         .promo-box {
@@ -260,6 +301,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     let promoSelected = Boolean(item.is_featured);
+    let goldPurityVisible = Boolean(item.gold_purity);
 
     if (!isBraceletStrapTable) {
         renderWatchForm(item);
@@ -312,6 +354,38 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <button type="submit" class="save-btn">Ruaj Ndryshimet</button>
+        `;
+    }
+
+    function goldAndPurityBlockHtml(data) {
+        const showGoldDetails = isGoldMaterial(data.material);
+        return `
+            <div class="field-group">
+                <button type="button" id="toggle-gold-purity-btn" class="toggle-chip ${goldPurityVisible ? "active" : ""}">
+                    ${goldPurityVisible ? "✓ Gold Purity (Aktiv)" : "+ Zgjidh Gold Purity"}
+                </button>
+                <div id="gold-purity-wrap" style="display:${goldPurityVisible ? "block" : "none"};">
+                    <label for="gold_purity">Gold Purity</label>
+                    <select id="gold_purity">
+                        <option value="">Select</option>
+                        ${["18K", "14K", "22K", "24K"].map(k => `<option value="${k}" ${data.gold_purity === k ? "selected" : ""}>${k}</option>`).join("")}
+                    </select>
+                </div>
+            </div>
+
+            <div id="gold-composition-box" class="gold-subbox" style="display:${showGoldDetails ? "block" : "none"};">
+                <div class="gold-subbox-title">Detaje Gold & Steel</div>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label for="gold_detail">Gold</label>
+                        <input id="gold_detail" type="text" value="${escapeHtml(data.gold || data.gold_weight || "")}" placeholder="p.sh. 18K / 12g">
+                    </div>
+                    <div class="field-group">
+                        <label for="steel_detail">Steel</label>
+                        <input id="steel_detail" type="text" value="${escapeHtml(data.steel || data.steel_weight || "")}" placeholder="p.sh. 316L / 25g">
+                    </div>
+                </div>
+            </div>
         `;
     }
 
@@ -370,13 +444,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="material">Material</label>
                         <select id="material">${buildOptions(materials, data.material)}</select>
                     </div>
-                    <div class="field-group">
-                        <label for="gold_purity">Gold Purity</label>
-                        <select id="gold_purity">
-                            <option value="">Select</option>
-                            ${["18K", "14K", "22K", "24K"].map(k => `<option value="${k}" ${data.gold_purity === k ? "selected" : ""}>${k}</option>`).join("")}
-                        </select>
-                    </div>
+
+                    ${goldAndPurityBlockHtml(data)}
+
                     <div class="field-group">
                         <label for="color">Color</label>
                         <select id="color">${buildOptions(colors, data.color)}</select>
@@ -410,7 +480,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const types = ["Strap", "Strap Buckle", "Watch Strap Clasp", "Bracelet"];
         const materials = [
             "Leather", "Crocodile", "Alligator", "Snake",
-            "Rubber", "NATO", "Textile", "Other"
+            "Rubber", "NATO", "Textile", "Gold", "Two-Tone", "Other"
         ];
         const colors = [
             "Black", "Brown", "Blue", "Orange", "Cherry",
@@ -458,6 +528,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="material">Material</label>
                         <select id="material">${buildOptions(materials, data.material || "Leather")}</select>
                     </div>
+
+                    ${goldAndPurityBlockHtml(data)}
+
                     <div class="field-group">
                         <label for="color">Color</label>
                         <select id="color">${buildOptions(colors, data.color)}</select>
@@ -564,6 +637,31 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function bindFormEvents(mode) {
+        const togglePurityBtn = document.getElementById("toggle-gold-purity-btn");
+        const purityWrap = document.getElementById("gold-purity-wrap");
+        const materialSelect = document.getElementById("material");
+        const goldCompBox = document.getElementById("gold-composition-box");
+
+        if (togglePurityBtn && purityWrap) {
+            togglePurityBtn.addEventListener("click", function () {
+                goldPurityVisible = !goldPurityVisible;
+                togglePurityBtn.classList.toggle("active", goldPurityVisible);
+                togglePurityBtn.textContent = goldPurityVisible ? "✓ Gold Purity (Aktiv)" : "+ Zgjidh Gold Purity";
+                purityWrap.style.display = goldPurityVisible ? "block" : "none";
+                if (!goldPurityVisible) {
+                    const puritySelect = document.getElementById("gold_purity");
+                    if (puritySelect) puritySelect.value = "";
+                }
+            });
+        }
+
+        if (materialSelect && goldCompBox) {
+            materialSelect.addEventListener("change", function () {
+                const showGold = isGoldMaterial(materialSelect.value);
+                goldCompBox.style.display = showGold ? "block" : "none";
+            });
+        }
+
         const promoBtn = document.getElementById("promo-toggle-btn");
         if (promoBtn) {
             promoBtn.addEventListener("click", function () {
@@ -581,7 +679,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             let payload = {};
 
-            if (mode === "bracelet") {
+            if (mode === "bracelet" || mode === "leather") {
+                const purityEl = document.getElementById("gold_purity");
+                const goldEl = document.getElementById("gold_detail");
+                const steelEl = document.getElementById("steel_detail");
+
                 payload = {
                     brand: document.getElementById("brand").value.trim(),
                     model: document.getElementById("model").value.trim(),
@@ -591,7 +693,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     type: document.getElementById("type").value,
                     condition: document.getElementById("condition").value,
                     material: document.getElementById("material").value,
-                    gold_purity: document.getElementById("gold_purity").value,
+                    gold_purity: goldPurityVisible && purityEl ? purityEl.value : "",
                     color: document.getElementById("color").value,
                     lug_width: document.getElementById("lug_width").value.trim(),
                     clasp_width: document.getElementById("clasp_width").value.trim(),
@@ -601,25 +703,18 @@ document.addEventListener("DOMContentLoaded", async function () {
                     shipping_days: document.getElementById("shipping_days").value,
                     description: document.getElementById("description").value
                 };
-            } else if (mode === "leather") {
-                payload = {
-                    brand: document.getElementById("brand").value.trim(),
-                    model: document.getElementById("model").value.trim(),
-                    reference: document.getElementById("reference").value.trim(),
-                    year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
-                    price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
-                    type: document.getElementById("type").value,
-                    condition: document.getElementById("condition").value,
-                    material: document.getElementById("material").value,
-                    color: document.getElementById("color").value,
-                    lug_width: document.getElementById("lug_width").value.trim(),
-                    clasp_width: document.getElementById("clasp_width").value.trim(),
-                    length: document.getElementById("length").value.trim(),
-                    thickness: document.getElementById("thickness").value.trim(),
-                    shipping_provider: document.getElementById("shipping_provider").value,
-                    shipping_days: document.getElementById("shipping_days").value,
-                    description: document.getElementById("description").value
-                };
+
+                if (goldEl && ("gold" in item)) {
+                    payload.gold = goldEl.value.trim();
+                } else if (goldEl && ("gold_weight" in item)) {
+                    payload.gold_weight = goldEl.value.trim();
+                }
+
+                if (steelEl && ("steel" in item)) {
+                    payload.steel = steelEl.value.trim();
+                } else if (steelEl && ("steel_weight" in item)) {
+                    payload.steel_weight = steelEl.value.trim();
+                }
             } else {
                 payload = {
                     brand: document.getElementById("brand").value.trim(),
@@ -668,6 +763,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ? `product-bracelets-straps.html?id=${itemId}`
                 : "mysales.html";
         });
+    }
+
+    function isGoldMaterial(val) {
+        const v = String(val || "").toLowerCase();
+        return v.includes("gold") || v.includes("two-tone");
     }
 
     function buildOptions(list, selectedValue) {

@@ -259,7 +259,7 @@
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
-        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; }
+        .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; }
         .info-row:last-child { border-bottom: none; }
 
         .top-actions {
@@ -283,6 +283,34 @@
             background: #222;
         }
 
+        .owner-modify-bar {
+            max-width: 900px;
+            margin: 18px auto 0 auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .owner-modify-btn {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .owner-modify-btn:hover {
+            background: #292512;
+            border-color: gold;
+        }
+
         .buy-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #090909; border-top: 1px solid #333; padding: 10px; display: flex; gap: 8px; z-index: 999; max-width: 900px; margin-left: 50%; transform: translateX(-50%); }
         .buy-btn { flex: 1; padding: 15px; border-radius: 10px; text-align: center; text-decoration: none; font-weight: bold; cursor: pointer; }
         .email-btn { background: #1a73e8; color: white; }
@@ -292,7 +320,7 @@
         .oraswiss-seller-wrapper {
             display: block;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            margin: 30px auto;
+            margin: 20px auto 30px auto;
             max-width: 900px;
             width: 100%;
             padding: 0 20px;
@@ -474,6 +502,12 @@
     </div>
 </div>
 
+<div class="owner-modify-bar" id="ownerModifyBar">
+    <button type="button" class="owner-modify-btn" id="ownerModifyBtn">
+        ✏️ Modify Listing
+    </button>
+</div>
+
 <div class="buy-bar">
     <a class="buy-btn email-btn" id="email-contact" href="mailto:adicla899@gmail.com">✉️ adicla899@gmail.com</a>
     <a class="buy-btn offer" id="offer" onclick="openOfferModal()">💰 Suggest Price</a>
@@ -580,6 +614,15 @@ function hasMeaningfulValue(val) {
     if (val === null || val === undefined) return false;
     const clean = String(val).trim().toLowerCase();
     return !["", "n/a", "na", "null", "undefined", "-", "no", "false"].includes(clean);
+}
+
+function formatDaysLabel(val) {
+    if (!hasMeaningfulValue(val)) return "";
+    const str = String(val).trim();
+    if (/^\d+(?:\s*-\s*\d+)?$/.test(str)) {
+        return `${str} days`;
+    }
+    return str;
 }
 
 function resolveProductImages(rawImageUrl) {
@@ -793,16 +836,11 @@ async function loadProduct() {
             serviceText = "No";
         }
 
-        const provider = (data.shipping_provider || "").trim();
-        const shipDays = (data.shipping_days || data.shipping_time || "").trim();
-        let shippingCourierText = "N/A";
-        if (provider && shipDays) {
-            shippingCourierText = `${provider} (${shipDays})`;
-        } else if (provider) {
-            shippingCourierText = provider;
-        } else if (shipDays) {
-            shippingCourierText = shipDays;
-        }
+        const provider = (data.shipping_provider || data.courier || "").trim();
+        const shipDaysRaw = data.shipping_days || data.shipping_time || data.delivery_time || "";
+        const shipDays = formatDaysLabel(shipDaysRaw);
+        const dispatchRaw = data.dispatch_days || data.handling_days || data.courier_dispatch_days || data.handover_days || "";
+        const dispatchDays = formatDaysLabel(dispatchRaw);
 
         const rawFreq = data.frekuen ?? data.frequency ?? "";
         const freqText = isParts
@@ -851,7 +889,9 @@ async function loadProduct() {
         specRows.push(
             ["Warranty", formatSpecVal(data.warranty)],
             ["Warranty Months", formatSpecVal(data.warranty_months)],
-            ["Shipping & Courier", shippingCourierText],
+            ["Courier", provider ? provider : "N/A"],
+            ["Delivery Time", shipDays ? shipDays : "N/A"],
+            ["Dispatch to Courier (After Payment)", dispatchDays ? dispatchDays : "N/A"],
             ["Box & Papers", formatSpecVal(data.box_papers)]
         );
 
@@ -882,6 +922,21 @@ async function loadProduct() {
         let sellerCountryCode = data.seller_country || "";
         let sellerAvatarUrl = "";
         let sellerJoinedDate = data.created_at;
+
+        const ownerBar = document.getElementById("ownerModifyBar");
+        const ownerBtn = document.getElementById("ownerModifyBtn");
+        if (ownerBar && ownerBtn && sellerUserId) {
+            const { data: { user: loggedUser } } = await supabaseClient.auth.getUser();
+            if (loggedUser && loggedUser.id === sellerUserId) {
+                ownerBar.style.display = "block";
+                ownerBtn.onclick = () => {
+                    const targetTable = tableName === "bracelets_straps" ? "bracelets_straps" : "oras";
+                    window.location.href = `edit.html?id=${productId}&table=${encodeURIComponent(targetTable)}`;
+                };
+            } else {
+                ownerBar.style.display = "none";
+            }
+        }
 
         if (sellerUserId) {
             const { data: profileData } = await supabaseClient

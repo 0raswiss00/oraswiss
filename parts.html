@@ -425,6 +425,32 @@
         return window.supabaseClient || window.myOraSwissClient || null;
     }
 
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function getConditionStatus(ora) {
+        const rawCond = String(ora?.condition || "").trim();
+        const condLower = rawCond.toLowerCase();
+        const isDamaged =
+            condLower.includes("damaged") ||
+            condLower.includes("broken") ||
+            condLower.includes("not working") ||
+            condLower.includes("not good") ||
+            condLower.includes("repair") ||
+            condLower.includes("demtuar");
+
+        return {
+            label: rawCond || "Good / Working",
+            isDamaged
+        };
+    }
+
     window.closeOraSwissMenu = function() {
         const menu = document.getElementById("myOraSwissMenu");
         if (menu) menu.classList.remove("active");
@@ -516,7 +542,7 @@
                 'movement_incomplete'
             ]);
         if (error) {
-            container.innerHTML = "<p style='color:red;'>Error loading items: " + error.message + "</p>";
+            container.innerHTML = "<p style='color:red;'>Error loading items: " + escapeHtml(error.message) + "</p>";
             return;
         }
 
@@ -549,11 +575,12 @@
             const matchesCaliber = selectedCaliber === "all" || fullText.includes(selectedCaliber);
             const matchesPartType = partType === "all" || fullText.includes(partType);
 
+            const { isDamaged } = getConditionStatus(ora);
             let matchesCondition = true;
             if (condition === "damaged") {
-                matchesCondition = fullText.includes("damaged") || fullText.includes("broken") || fullText.includes("repair") || fullText.includes("demtuar");
+                matchesCondition = isDamaged;
             } else if (condition === "good") {
-                matchesCondition = !fullText.includes("damaged") && !fullText.includes("broken") && !fullText.includes("demtuar");
+                matchesCondition = !isDamaged;
             }
 
             return matchesSearch && matchesCaliber && matchesPartType && matchesCondition;
@@ -599,12 +626,11 @@
             }
 
             const qty = ora.quantity || 1;
-            const descLower = ((ora.condition || "") + " " + (ora.description || "")).toLowerCase();
-            const isDamaged = descLower.includes("damaged") || descLower.includes("broken") || descLower.includes("demtuar");
+            const { label: condLabel, isDamaged } = getConditionStatus(ora);
 
             const conditionBadge = isDamaged
-                ? `<span class="badge badge-damaged">Damaged / For Repair</span>`
-                : `<span class="badge badge-good">Good / Working</span>`;
+                ? `<span class="badge badge-damaged">${escapeHtml(condLabel)}</span>`
+                : `<span class="badge badge-good">${escapeHtml(condLabel)}</span>`;
 
             const currentReturn = encodeURIComponent(window.location.pathname + window.location.search);
             const buyNowButton = ora.price
@@ -625,16 +651,16 @@
             cardsHtml += `
             <div class="card" onclick="window.location.href='product.html?id=${ora.id}'">
                 <div>
-                    <img src="${imgUrl}" alt="${ora.brand || 'Movement Part'}">
-                    <h3 style="margin: 8px 0 3px 0; font-size: 15px; color: #fff;">${ora.brand || ''} ${ora.model || ''}</h3>
-                    <div style="font-size: 12px; color: #aaa;">${ora.caliber ? 'Cal: ' + ora.caliber : (ora.reference ? 'Ref: ' + ora.reference : '')}</div>
+                    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(ora.brand || 'Movement Part')}">
+                    <h3 style="margin: 8px 0 3px 0; font-size: 15px; color: #fff;">${escapeHtml(ora.brand || '')} ${escapeHtml(ora.model || '')}</h3>
+                    <div style="font-size: 12px; color: #aaa;">${ora.caliber ? 'Cal: ' + escapeHtml(ora.caliber) : (ora.reference ? 'Ref: ' + escapeHtml(ora.reference) : '')}</div>
                     
                     <div class="badges-row">
-                        <span class="badge badge-qty">Qty: ${qty} pcs</span>
+                        <span class="badge badge-qty">Qty: ${escapeHtml(qty)} pcs</span>
                         ${conditionBadge}
                     </div>
 
-                    <div class="price">${ora.price ? ora.price + ' €' : 'Contact for price'}</div>
+                    <div class="price">${ora.price ? escapeHtml(ora.price) + ' €' : 'Contact for price'}</div>
                 </div>
 
                 <div>

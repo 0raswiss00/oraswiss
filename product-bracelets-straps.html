@@ -527,6 +527,18 @@ document.addEventListener("DOMContentLoaded", async function() {
             ? `<button type="button" class="btn-main btn-edit" style="width:100%;" onclick="window.location.href='edit.html?id=${activeProductId}&table=bracelets_straps';">✏️ Modify</button>`
             : '';
 
+        const hasGoldPurity = Boolean(data.gold_purity && String(data.gold_purity).trim() !== "" && String(data.gold_purity).trim() !== "/");
+        const goldVal = data.gold || data.gold_weight || "";
+        const steelVal = data.steel || data.steel_weight || "";
+        const hasGoldDetail = Boolean(goldVal && String(goldVal).trim() !== "");
+        const hasSteelDetail = Boolean(steelVal && String(steelVal).trim() !== "");
+
+        const optionalGoldRows = [
+            hasGoldPurity ? `<div>Gold Purity: <span>${data.gold_purity}</span></div>` : '',
+            hasGoldDetail ? `<div>Gold: <span>${goldVal}</span></div>` : '',
+            hasSteelDetail ? `<div>Steel: <span>${steelVal}</span></div>` : ''
+        ].join("");
+
         container.innerHTML = `
             <div style="max-width:600px;margin:0 auto;background:#111;padding:20px;border-radius:10px;border:1px solid #333;">
                 <div class="gallery-container">
@@ -540,12 +552,13 @@ document.addEventListener("DOMContentLoaded", async function() {
 
                 <div class="specs-grid">
                     <div>Type: <span>${data.type || "/"}</span></div>
+                    <div>Model: <span>${data.model || "/"}</span></div>
                     <div>Condition: <span>${data.condition || "/"}</span></div>
                     <div>Material: <span>${data.material || "/"}</span></div>
+                    ${optionalGoldRows}
                     <div>Color: <span>${data.color || "/"}</span></div>
                     <div>Reference: <span>${data.reference || "/"}</span></div>
                     <div>Year: <span>${data.year || "/"}</span></div>
-                    <div>Gold Purity: <span>${data.gold_purity || "/"}</span></div>
                     <div>Lug Width: <span>${data.lug_width || "/"}</span></div>
                     <div>Clasp Width: <span>${data.clasp_width || "/"}</span></div>
                     <div>Length: <span>${data.length || "/"}</span></div>

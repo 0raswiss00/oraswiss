@@ -103,6 +103,14 @@
             }
         }
 
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+            margin-bottom: 2px;
+        }
+
         .deal-badge {
             display: inline-block;
             background: gold;
@@ -111,8 +119,18 @@
             font-weight: bold;
             padding: 2px 7px;
             border-radius: 4px;
-            margin-top: 8px;
-            margin-bottom: 2px;
+            width: fit-content;
+        }
+
+        .cat-badge {
+            display: inline-block;
+            background: #1f1f1f;
+            color: #e5e7eb;
+            border: 1px solid #444;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 4px;
             width: fit-content;
         }
 
@@ -594,8 +612,17 @@
                 </div>
             </div>
 
-            <!-- Fushat e Watches -->
+            <!-- Fushat e Watches (Luxury / Vintage / Movement Parts) -->
             <div id="watchFieldsWrap">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="editWatchCategory">
+                        <option value="luxury">Luxury</option>
+                        <option value="vintage">Vintage</option>
+                        <option value="parts">Movement Parts</option>
+                    </select>
+                </div>
+
                 <div class="form-group">
                     <label>Serial Number</label>
                     <input type="text" id="editSerialNumber" placeholder="p.sh. 340XXXX">
@@ -674,12 +701,12 @@
                     <input type="text" id="editWorkStatus" placeholder="Working / Not Working">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="editBraceletGroup">
                     <label>Bracelet</label>
                     <input type="text" id="editBracelet" placeholder="Leather, Bracelet...">
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="editGlassGroup">
                     <label>Glass</label>
                     <input type="text" id="editGlass" placeholder="Sapphire, Mineral...">
                 </div>
@@ -851,6 +878,45 @@
             .replace(/'/g, "&#39;");
     }
 
+    function normalizeWatchCategory(rawCat) {
+        const raw = String(rawCat || "luxury").trim().toLowerCase();
+        if (["parts", "movement parts", "movement_parts", "part"].includes(raw)) {
+            return { key: "parts", label: "Movement Parts" };
+        }
+        if (raw === "vintage") {
+            return { key: "vintage", label: "Vintage" };
+        }
+        return { key: "luxury", label: "Luxury" };
+    }
+
+    function hasMeaningfulValue(val) {
+        if (val === null || val === undefined) return false;
+        const clean = String(val).trim().toLowerCase();
+        return !["", "n/a", "na", "null", "undefined", "-", "no", "false"].includes(clean);
+    }
+
+    function syncWatchCategoryFields(item) {
+        const catSelect = document.getElementById("editWatchCategory");
+        const braceletGroup = document.getElementById("editBraceletGroup");
+        const glassGroup = document.getElementById("editGlassGroup");
+        const freqInput = document.getElementById("editFrequency");
+
+        if (!catSelect || !braceletGroup || !glassGroup) return;
+
+        const isParts = catSelect.value === "parts";
+        const hasBracelet = hasMeaningfulValue(item?.bracelet);
+        const hasGlass = hasMeaningfulValue(item?.glass);
+
+        braceletGroup.style.display = (!isParts || hasBracelet) ? "block" : "none";
+        glassGroup.style.display = (!isParts || hasGlass) ? "block" : "none";
+
+        if (freqInput) {
+            freqInput.placeholder = isParts
+                ? "Lëre bosh për: Nuk e di"
+                : "p.sh. 28800 vph / 4 Hz";
+        }
+    }
+
     function isGoldMat(val) {
         const v = String(val || "").toLowerCase();
         return v.includes("gold") || v.includes("two-tone");
@@ -882,6 +948,9 @@
     window.toggleModalGoldPurity = toggleModalGoldPurity;
 
     document.getElementById("editBraceletMaterial").addEventListener("change", syncModalGoldUI);
+    document.getElementById("editWatchCategory").addEventListener("change", function () {
+        syncWatchCategoryFields(activeEditItem);
+    });
 
     window.closeOraSwissMenu = function() {
         const menu = document.getElementById("myOraSwissMenu");
@@ -995,7 +1064,7 @@
     }
 
     function isMovementPartItem(item) {
-        return ["parts", "movement parts", "part"].includes((item.category || "").toLowerCase());
+        return normalizeWatchCategory(null, item.category).key === "parts";
     }
 
     function getItemCodeLine(item) {
@@ -1024,11 +1093,21 @@
             const safeId = Number(item.id) || 0;
             const itemKey = `${item.type}_${safeId}`;
             const isPromoted = Boolean(promos[itemKey] || item.is_deal);
-            const detailUrl = `${item.type === "bracelet" ? "product-bracelets-straps.html" : "product.html"}?id=${safeId}`;
+            const watchCat = item.type === "bracelet" ? null : normalizeWatchCategory(null, item.category);
+            const detailUrl = item.type === "bracelet"
+                ? `product-bracelets-straps.html?id=${safeId}`
+                : `product.html?id=${safeId}&category=${encodeURIComponent(watchCat.key)}`;
             const imgUrl = escapeHtml(resolveImageUrl(item.image_url));
             const titleText = escapeHtml(`${item.brand || ""} ${item.model || ""}`.trim() || "Artikull");
             const codeLine = escapeHtml(getItemCodeLine(item));
             const priceText = item.price ? `${escapeHtml(item.price)} €` : "Contact for price";
+
+            const badgesHtml = (isPromoted || watchCat)
+                ? `<div class="badges-row">
+                    ${isPromoted ? `<span class="deal-badge">👑 FEATURED (30d)</span>` : ""}
+                    ${watchCat ? `<span class="cat-badge">${escapeHtml(watchCat.label)}</span>` : ""}
+                   </div>`
+                : "";
 
             return `
                 <div class="sale-item">
@@ -1036,7 +1115,7 @@
                         <a href="${detailUrl}">
                             <img src="${imgUrl}" alt="${titleText}">
                         </a>
-                        ${isPromoted ? `<span class="deal-badge">👑 FEATURED (30d)</span>` : ""}
+                        ${badgesHtml}
                         <div class="item-info">
                             <a href="${detailUrl}" class="item-title">
                                 ${titleText}
@@ -1137,7 +1216,10 @@
         } else {
             braceletWrap.style.display = "none";
             watchWrap.style.display = "block";
-            modalTitle.textContent = "✏️ Modifiko Artikullin";
+
+            const watchCat = normalizeWatchCategory(null, item.category);
+            document.getElementById("editWatchCategory").value = watchCat.key;
+            modalTitle.textContent = `✏️ Modifiko ${watchCat.label}`;
 
             document.getElementById("editSerialNumber").value = item.serial_number || "";
             document.getElementById("editMovement").value = item.movement || "";
@@ -1165,6 +1247,8 @@
             document.getElementById("editWarranty").value = item.warranty || "";
             document.getElementById("editWarrantyMonths").value = item.warranty_months ?? "";
             document.getElementById("editBoxPapers").value = item.box_papers || "";
+
+            syncWatchCategoryFields(item);
         }
 
         const targetTable = isBracelet ? "bracelets_straps" : "oras";
@@ -1236,8 +1320,12 @@
             const serviceVal = serviceRaw === "true" ? true : (serviceRaw === "false" ? false : null);
 
             const serviceDateRaw = document.getElementById("editServiceDate").value.trim();
+            const selectedCat = document.getElementById("editWatchCategory").value || "luxury";
+            const freqRaw = document.getElementById("editFrequency").value.trim();
+            const finalFreq = (selectedCat === "parts" && !freqRaw) ? "Nuk e di" : freqRaw;
 
             updates = {
+                category: selectedCat,
                 brand: document.getElementById("editBrand").value.trim(),
                 model: document.getElementById("editModel").value.trim(),
                 price: document.getElementById("editPrice").value ? parseFloat(document.getElementById("editPrice").value) : null,
@@ -1246,7 +1334,7 @@
                 movement: document.getElementById("editMovement").value.trim(),
                 caliber: document.getElementById("editCaliber").value.trim(),
                 bezel: document.getElementById("editBezel").value.trim() || null,
-                frekuen: document.getElementById("editFrequency").value.trim(),
+                frekuen: finalFreq,
                 material: document.getElementById("editMaterial").value.trim(),
                 case_size: document.getElementById("editCaseSize").value.trim(),
                 movement_size: document.getElementById("editMovementSize").value.trim(),
@@ -1283,6 +1371,7 @@
         savePromotedDeal(itemKey, draftIsDeal, {
             id: activeEditItem.id,
             type: activeEditItem.type,
+            category: activeEditItem.category || null,
             brand: activeEditItem.brand,
             model: activeEditItem.model,
             price: activeEditItem.price,

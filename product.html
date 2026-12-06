@@ -837,10 +837,15 @@ async function loadProduct() {
         }
 
         const provider = (data.shipping_provider || data.courier || "").trim();
-        const shipDaysRaw = data.shipping_days || data.shipping_time || data.delivery_time || "";
-        const shipDays = formatDaysLabel(shipDaysRaw);
-        const dispatchRaw = data.dispatch_days || data.handling_days || data.courier_dispatch_days || data.handover_days || "";
-        const dispatchDays = formatDaysLabel(dispatchRaw);
+        const arrivalTimeRaw = (data.shipping_time || data.delivery_time || "").trim();
+        const shippingRegionRaw = (data.shipping_region || "").trim();
+        const arrivalCombined = [arrivalTimeRaw, shippingRegionRaw ? `(${shippingRegionRaw})` : ""]
+            .filter(Boolean)
+            .join(" ");
+        const arrivalText = formatDaysLabel(arrivalCombined);
+
+        const dispatchRaw = data.shipping_days || data.dispatch_days || data.handling_days || "";
+        const dispatchText = formatDaysLabel(dispatchRaw);
 
         const rawFreq = data.frekuen ?? data.frequency ?? "";
         const freqText = isParts
@@ -861,6 +866,7 @@ async function loadProduct() {
         const specRows = [
             ["Category", watchCat.label],
             ["Quantity", String(qtyValue)],
+            ["Condition", formatSpecVal(data.condition)],
             ["Reference", formatSpecVal(data.reference)],
             ["Serial Number", formatSpecVal(data.serial_number || data.serial)],
             ["Movement", formatSpecVal(data.movement)],
@@ -889,12 +895,12 @@ async function loadProduct() {
         specRows.push(
             ["Warranty", formatSpecVal(data.warranty)],
             ["Warranty Months", formatSpecVal(data.warranty_months)],
-            ["Courier", provider ? provider : "N/A"],
-            ["Delivery Time", shipDays ? shipDays : "N/A"],
-            ["Dispatch to Courier (After Payment)", dispatchDays ? dispatchDays : "N/A"],
+            ["Shipping Service Type", provider ? provider : "N/A"],
+            ["Arrival / Shipping Time", arrivalText ? arrivalText : "N/A"],
+            ["Dispatch After Payment", dispatchText ? dispatchText : "N/A"],
             ["Box & Papers", formatSpecVal(data.box_papers)]
         );
-
+        
         const emptyValues = new Set(["", "n/a", "na", "null", "undefined", "-"]);
 
         const visibleSpecRows = specRows.filter(([label, val]) => {

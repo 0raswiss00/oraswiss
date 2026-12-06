@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         ["leather", "crocodile", "alligator", "snake", "rubber", "nato", "textile"].some(m => rawMat.includes(m));
 
     if (!isBraceletStrapTable) {
-        tableBadge.textContent = "Kategoria: Watches";
+        tableBadge.textContent = item.category ? `Kategoria: ${item.category}` : "Kategoria: Watches";
     } else if (isLeatherMode) {
         tableBadge.textContent = "Kategoria: Leather / Strap";
     } else {
@@ -435,17 +435,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="condition">Condition</label>
-                        <select id="condition" name="condition">
-                            <option value="" ${!data.condition ? "selected" : ""}>Select the state...</option>
-                            ${data.condition && !["", "Used", "Used Good", "Used Very Good", "Used not Good", "Used For Repair & Spares"].includes(data.condition)
-                                ? `<option value="${String(data.condition).replace(/"/g, "&quot;")}" selected>${String(data.condition).replace(/</g, "&lt;").replace(/>/g, "&gt;")}</option>`
-                                : ""}
-                            <option value="Used" ${data.condition === "Used" ? "selected" : ""}>Used</option>
-                            <option value="Used Good" ${data.condition === "Used Good" ? "selected" : ""}>Used Good</option>
-                            <option value="Used Very Good" ${data.condition === "Used Very Good" ? "selected" : ""}>Used Very Good</option>
-                            <option value="Used not Good" ${data.condition === "Used not Good" ? "selected" : ""}>Used not Good</option>
-                            <option value="Used For Repair & Spares" ${data.condition === "Used For Repair & Spares" ? "selected" : ""}>Used For Repair &amp; Spares</option>
-                        </select>
+                        <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
                     <div class="field-group">
                         <label for="material">Material</label>
@@ -526,10 +516,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="condition">Condition</label>
-                        <select id="condition">
-                            <option value="New" ${data.condition === "New" ? "selected" : ""}>New</option>
-                            <option value="Used" ${data.condition === "Used" ? "selected" : ""}>Used</option>
-                        </select>
+                        <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
                     <div class="field-group">
                         <label for="material">Material</label>
@@ -568,6 +555,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function renderWatchForm(data) {
+        const categories = ["Luxury", "Vintage", "Movement", "Parts", "Movement Parts", "Service"];
+        const showMovSize = shouldShowMovementSize(data);
+
         container.innerHTML = `
             <h2>Modifiko Artikullin</h2>
             <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
@@ -581,6 +571,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <div class="field-group">
                         <label for="model">Model</label>
                         <input id="model" type="text" value="${escapeHtml(data.model || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option value="">Zgjidh kategorinë...</option>
+                            ${data.category && !categories.includes(data.category)
+                                ? `<option value="${escapeHtml(data.category)}" selected>${escapeHtml(data.category)}</option>`
+                                : ""}
+                            ${buildOptions(categories, data.category || "")}
+                        </select>
                     </div>
                     <div class="field-group">
                         <label for="price">Çmimi (€)</label>
@@ -611,8 +611,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <input id="bezel" type="text" value="${escapeHtml(data.bezel || "")}">
                     </div>
                     <div class="field-group">
-                        <label for="frequency">Frequency</label>
-                        <input id="frequency" type="text" value="${escapeHtml(data.frequency || "")}">
+                        <label for="frekuen">Frekuenca (vph / Hz)</label>
+                        <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 28,800 vph">
                     </div>
                     <div class="field-group">
                         <label for="material">Material</label>
@@ -622,9 +622,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="case_size">Case Size</label>
                         <input id="case_size" type="text" value="${escapeHtml(data.case_size || "")}">
                     </div>
-                    <div class="field-group">
+                    <div class="field-group" id="movement-size-wrap" style="display:${showMovSize ? "block" : "none"};">
                         <label for="movement_size">Movement Size</label>
-                        <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}">
+                        <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}" placeholder="p.sh. 25.6 mm">
                     </div>
                     <div class="field-group">
                         <label for="function">Function</label>
@@ -632,7 +632,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="condition">Condition</label>
-                        <input id="condition" type="text" value="${escapeHtml(data.condition || "")}">
+                        <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
                 </div>
 
@@ -662,11 +662,34 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
         }
 
-        if (materialSelect && goldCompBox) {
+        if (materialSelect && goldCompBox && materialSelect.tagName === "SELECT") {
             materialSelect.addEventListener("change", function () {
                 const showGold = isGoldMaterial(materialSelect.value);
                 goldCompBox.style.display = showGold ? "block" : "none";
             });
+        }
+
+        const catSelect = document.getElementById("category");
+        const movInput = document.getElementById("movement");
+        const movSizeWrap = document.getElementById("movement-size-wrap");
+
+        function updateMovementSizeField() {
+            if (!movSizeWrap) return;
+            const cVal = catSelect ? catSelect.value : "";
+            const mVal = movInput ? movInput.value : "";
+            movSizeWrap.style.display = shouldShowMovementSize(item, cVal, "", mVal) ? "block" : "none";
+        }
+
+        if (catSelect) {
+            catSelect.addEventListener("change", function () {
+                updateMovementSizeField();
+                if (tableBadge && catSelect.value) {
+                    tableBadge.textContent = `Kategoria: ${catSelect.value}`;
+                }
+            });
+        }
+        if (movInput) {
+            movInput.addEventListener("input", updateMovementSizeField);
         }
 
         const promoBtn = document.getElementById("promo-toggle-btn");
@@ -723,6 +746,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                     payload.steel_weight = steelEl.value.trim();
                 }
             } else {
+                const selectedCategory = document.getElementById("category")?.value || "";
+                const movSizeEl = document.getElementById("movement_size");
+
                 payload = {
                     brand: document.getElementById("brand").value.trim(),
                     model: document.getElementById("model").value.trim(),
@@ -733,16 +759,20 @@ document.addEventListener("DOMContentLoaded", async function () {
                     movement: document.getElementById("movement").value.trim(),
                     caliber: document.getElementById("caliber").value.trim(),
                     bezel: document.getElementById("bezel").value.trim(),
-                    frequency: document.getElementById("frequency").value.trim(),
+                    frekuen: document.getElementById("frekuen").value.trim(),
                     material: document.getElementById("material").value.trim(),
                     case_size: document.getElementById("case_size").value.trim(),
-                    movement_size: document.getElementById("movement_size").value.trim(),
+                    movement_size: movSizeEl ? movSizeEl.value.trim() : (item.movement_size || ""),
                     function: document.getElementById("function").value.trim(),
                     condition: document.getElementById("condition").value.trim(),
                     shipping_provider: document.getElementById("shipping_provider").value,
                     shipping_days: document.getElementById("shipping_days").value,
                     description: document.getElementById("description").value
                 };
+
+                if (selectedCategory && ("category" in item)) {
+                    payload.category = selectedCategory;
+                }
             }
 
             if ("is_featured" in item) {
@@ -770,6 +800,37 @@ document.addEventListener("DOMContentLoaded", async function () {
                 ? `product-bracelets-straps.html?id=${itemId}`
                 : "mysales.html";
         });
+    }
+
+    function shouldShowMovementSize(data, catVal = "", typeVal = "", movementVal = "") {
+        const combined = `${catVal || data.category || ""} ${typeVal || data.type || ""} ${movementVal || data.movement || ""}`.toLowerCase();
+        const hasExistingSize = Boolean(String(data.movement_size || "").trim());
+        const matchesCategoryOrType =
+            combined.includes("part") ||
+            combined.includes("move") ||
+            combined.includes("moven");
+        return matchesCategoryOrType || hasExistingSize;
+    }
+
+    function buildConditionOptions(currentVal) {
+        const options = [
+            "New",
+            "Unworn",
+            "Mint",
+            "Very Good",
+            "Good",
+            "Fair",
+            "Used",
+            "Used Good",
+            "Used Very Good",
+            "Used not Good",
+            "Used For Repair & Spares",
+            "For Parts / Not Working"
+        ];
+        const val = (currentVal || "").trim();
+        const list = val && !options.includes(val) ? [val, ...options] : options;
+        return `<option value="" ${!val ? "selected" : ""}>Zgjidh gjendjen...</option>` +
+            list.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("");
     }
 
     function isGoldMaterial(val) {

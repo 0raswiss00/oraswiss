@@ -757,12 +757,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="box_papers">Box &amp; Papers</label>
-                        <select id="box_papers">
-                            ${buildBoxPapersOptions(data.box_papers)}
-                        </select>
-                    </div>                
+                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
+                    </div>
                 </div>
-                
+
                 ${photosAndShippingAndPromoHtml(data)}
             </form>
         `;
@@ -908,6 +906,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 } else {
                     const selectedCategory = document.getElementById("category")?.value || "";
                     const movSizeEl = document.getElementById("movement_size");
+                    const boxPapersEl = document.getElementById("box_papers");
 
                     payload = {
                         brand: document.getElementById("brand").value.trim(),
@@ -925,6 +924,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         movement_size: movSizeEl ? movSizeEl.value.trim() : (item.movement_size || ""),
                         function: document.getElementById("function").value.trim(),
                         condition: document.getElementById("condition").value.trim(),
+                        box_papers: boxPapersEl ? boxPapersEl.value : (item.box_papers || ""),
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,
@@ -987,6 +987,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             rawType.includes("move");
 
         return isPartsOrMovement || hasExistingSize;
+    }
+
+    function buildBoxPapersOptions(currentVal) {
+        const options = [
+            "Box / Papers",
+            "Box only",
+            "Papers only",
+            "No box, no papers"
+        ];
+        const val = String(currentVal || "").trim();
+        const list = val && !options.includes(val) ? [val, ...options] : options;
+        return `<option value="" ${!val ? "selected" : ""}>Zgjidh Box &amp; Papers...</option>` +
+            list.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("");
     }
 
     function buildConditionOptions(currentVal) {

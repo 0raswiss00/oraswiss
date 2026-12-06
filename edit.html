@@ -435,9 +435,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="condition">Condition</label>
-                        <select id="condition">
-                            <option value="New" ${data.condition === "New" ? "selected" : ""}>New</option>
+                        <select id="condition" name="condition">
+                            <option value="" ${!data.condition ? "selected" : ""}>Select the state...</option>
+                            ${data.condition && !["", "Used", "Used Good", "Used Very Good", "Used not Good", "Used For Repair & Spares"].includes(data.condition)
+                                ? `<option value="${String(data.condition).replace(/"/g, "&quot;")}" selected>${String(data.condition).replace(/</g, "&lt;").replace(/>/g, "&gt;")}</option>`
+                                : ""}
                             <option value="Used" ${data.condition === "Used" ? "selected" : ""}>Used</option>
+                            <option value="Used Good" ${data.condition === "Used Good" ? "selected" : ""}>Used Good</option>
+                            <option value="Used Very Good" ${data.condition === "Used Very Good" ? "selected" : ""}>Used Very Good</option>
+                            <option value="Used not Good" ${data.condition === "Used not Good" ? "selected" : ""}>Used not Good</option>
+                            <option value="Used For Repair & Spares" ${data.condition === "Used For Repair & Spares" ? "selected" : ""}>Used For Repair &amp; Spares</option>
                         </select>
                     </div>
                     <div class="field-group">

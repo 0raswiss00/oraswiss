@@ -126,6 +126,18 @@ button:hover {
     border-radius:6px;
 }
 
+.btn-toggle-mov-size {
+    width:auto;
+    margin-top:8px;
+    padding:7px 12px;
+    font-size:12px;
+    font-weight:bold;
+    background:#222;
+    color:#ffd900;
+    border:1px solid #555;
+    border-radius:6px;
+}
+
 @media(max-width:600px){
     .row {
         flex-direction:column;
@@ -248,7 +260,6 @@ button:hover {
 
             <select id="preset_part_name">
                 <option value="">-- Choose Part Name --</option>
-martello azzeramento
                 <optgroup label="Current Presets">
                     <option value="Complete Movement">Complete Movement</option>
                     <option value="Balance Staff">Balance Staff</option>
@@ -259,7 +270,7 @@ martello azzeramento
                     <option value="Barrel">Barrel</option>
                     <option value="Second Pinion">Second Pinion</option>
                     <option value="Minut Pinion Bridge">Minut Pinion Bridge</option>
-                  <option value="Minut Pinion Friction-Sprong">Minut Pinion Friction-Sprong</option>
+                    <option value="Minut Pinion Friction-Sprong">Minut Pinion Friction-Sprong</option>
                     <option value="Cannon Pinion">Cannon Pinion</option>
                     <option value="Sliding Pinion">Sliding Pinion</option>
                     <option value="Winding Pinion">Winding Pinion</option>
@@ -314,8 +325,6 @@ martello azzeramento
                     <option value="Vertical Clutch">Vertical Clutch</option>
                     <option value="Chronograph Runner Wheel">Chronograph Runner Wheel</option>
                     <option value="Chronograph Seconds Wheel">Chronograph Seconds Wheel</option>
-                    <option value="Hour Wheel">12-Hour Wheel</option>
-                    <option value="Hour Wheel">12-Hour Wheel</option>
                     <option value="30-Minute Counter Wheel">30-Minute Counter Wheel</option>
                     <option value="12-Hour Counter Wheel">12-Hour Counter Wheel</option>
                     <option value="Hammer / Reset Lever">Hammer / Reset Lever</option>
@@ -350,8 +359,8 @@ martello azzeramento
                     <select id="preset_qty">
                         <option value="1">1 pc</option>
                         <option value="2">2 pcs</option>
-                        <option value="5">3 pcs</option>
-                        <option value="2">4 pcs</option>
+                        <option value="3">3 pcs</option>
+                        <option value="4">4 pcs</option>
                         <option value="5">5 pcs</option>
                         <option value="10">10 pcs</option>
                     </select>
@@ -403,11 +412,18 @@ martello azzeramento
     <label>Condition</label>
     <select id="condition" name="condition">
         <option value="">Select the state...</option>
+        <option value="New">New</option>
+        <option value="Unworn">Unworn</option>
+        <option value="Mint">Mint</option>
+        <option value="Very Good">Very Good</option>
+        <option value="Good">Good</option>
+        <option value="Fair">Fair</option>
         <option value="Used">Used</option>
         <option value="Used Good">Used Good</option>
         <option value="Used Very Good">Used Very Good</option>
         <option value="Used not Good">Used not Good</option>
         <option value="Used For Repair & Spares">Used For Repair &amp; Spares</option>
+        <option value="For Parts / Not Working">For Parts / Not Working</option>
     </select>
 
     <label for="bezel">Bezel:</label>
@@ -478,7 +494,12 @@ martello azzeramento
         <input id="case_size" type="text" placeholder="Example: 40mm or No Case">
     </div>
 
-    <div id="movement_size_box" style="display:none; margin-bottom:15px;">
+    <!-- Shfaqet vetëm kur zgjidhet me klikim ose te kategoritë Parts / Movement -->
+    <button type="button" id="toggleMovementSizeBtn" class="btn-toggle-mov-size" style="display:none;">
+        + Movement Size
+    </button>
+
+    <div id="movement_size_box" style="display:none; margin-top:10px; margin-bottom:15px;">
         <label style="display:block; margin-bottom:5px;">Movement Size:</label>
         <input id="movement_size" type="text" placeholder="Example: 18mm">
     </div>
@@ -733,6 +754,53 @@ if (!user) {
     window.location.href = "register.html";
 }
 
+let movementSizeClickedOpen = false;
+
+function isPartsOrMovementCategory(categoryValue) {
+    return ["parts", "movement", "movement_completed", "movement_incomplete"].includes(categoryValue);
+}
+
+function refreshMovementSizeUI(category) {
+    const toggleBtn = document.getElementById("toggleMovementSizeBtn");
+    const movementBox = document.getElementById("movement_size_box");
+    const movementInput = document.getElementById("movement_size");
+
+    // Te luxury dhe vintage nuk shfaqet fare vetë dhe as me butonin automatik
+    if (category === "luxury" || category === "vintage") {
+        if (toggleBtn) toggleBtn.style.display = "none";
+        if (movementBox) movementBox.style.display = "none";
+        if (movementInput && !movementSizeClickedOpen) movementInput.value = "";
+        return;
+    }
+
+    if (isPartsOrMovementCategory(category)) {
+        if (toggleBtn) toggleBtn.style.display = "none";
+        if (movementBox) movementBox.style.display = "block";
+        return;
+    }
+
+    // Për kategori të tjera, shfaqet butoni me klikim nëse do të shtohet
+    if (toggleBtn) toggleBtn.style.display = "inline-block";
+    if (movementBox) {
+        movementBox.style.display = movementSizeClickedOpen ? "block" : "none";
+    }
+}
+
+document.getElementById("toggleMovementSizeBtn")?.addEventListener("click", function () {
+    const category = document.getElementById("category").value;
+    if (category === "luxury" || category === "vintage") return;
+
+    movementSizeClickedOpen = !movementSizeClickedOpen;
+    const movementBox = document.getElementById("movement_size_box");
+    const movementInput = document.getElementById("movement_size");
+    if (movementBox) {
+        movementBox.style.display = movementSizeClickedOpen ? "block" : "none";
+    }
+    if (!movementSizeClickedOpen && movementInput) {
+        movementInput.value = "";
+    }
+});
+
 function syncMovementPreset(fromMainQuantity = false) {
     const caliber = document.getElementById("preset_caliber")?.value || "";
     const partName = document.getElementById("preset_part_name")?.value || "";
@@ -793,14 +861,12 @@ function updateMovementPresetVisibility() {
 function updateCategoryFields() {
     const category = document.getElementById("category").value;
     const caseBox = document.getElementById("case_size_box");
-    const movementBox = document.getElementById("movement_size_box");
     const watchFields = document.getElementById("watch_fields");
     const partsBox = document.getElementById("parts_category_box");
     const goBraceletsBtn = document.getElementById("goBracelets");
     const quickMpBtn = document.getElementById("quickMovementPartBtn");
 
     caseBox.style.display = "none";
-    movementBox.style.display = "none";
     watchFields.style.display = "none";
     partsBox.style.display = "none";
     goBraceletsBtn.style.display = "none";
@@ -813,7 +879,6 @@ function updateCategoryFields() {
 
     if (category === "parts") {
         partsBox.style.display = "block";
-        movementBox.style.display = "block";
         quickMpBtn.style.display = "inline-block";
     }
 
@@ -821,6 +886,7 @@ function updateCategoryFields() {
         goBraceletsBtn.style.display = "block";
     }
 
+    refreshMovementSizeUI(category);
     updateMovementPresetVisibility();
 }
 
@@ -885,6 +951,10 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
     const partType = document.getElementById("part_type").value;
     const finalCategory = (category === "parts" && partType === "movement_part") ? "Movement Parts" : category;
 
+    const movementBoxVisible = document.getElementById("movement_size_box")?.style.display !== "none";
+    const rawMovementSize = document.getElementById("movement_size")?.value.trim() || "";
+    const movementSizeValue = movementBoxVisible && rawMovementSize ? rawMovementSize : "";
+
     const oraData = {
         user_id: user.id,
         category: finalCategory,
@@ -906,7 +976,7 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
             : null,
         material: document.getElementById("material").value,
         case_size: document.getElementById("case_size").value,
-        movement_size: document.getElementById("movement_size").value,
+        movement_size: movementSizeValue,
         water_resistance: document.getElementById("water_resistance").value,
         year: parseInt(document.getElementById("year").value) || null,
         movement: document.getElementById("movement").value,

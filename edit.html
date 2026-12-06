@@ -1,1106 +1,690 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sq">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifiko Orën</title>
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-9BL3F6D1QB');
-    </script>
+    <title>Modifiko Artikullin - Ora Swiss</title>
+    <link rel="icon" href="data:,">
 
     <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #000;
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #111;
             color: #fff;
-            padding: 20px;
+            padding: 20px 12px 90px 12px;
         }
 
-        form {
-            max-width: 600px;
+        .top-bar {
+            max-width: 650px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .back-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .back-btn:hover { opacity: 0.85; }
+
+        .form-card {
+            max-width: 650px;
             margin: 0 auto;
-            background: #111;
-            padding: 20px;
-            border-radius: 10px;
+            background: #1b1b1b;
+            padding: 24px;
+            border-radius: 12px;
             border: 1px solid #333;
         }
 
         h2 {
+            margin: 0 0 8px 0;
             text-align: center;
-            margin-bottom: 20px;
             color: gold;
         }
 
-        input,
-        select,
-        textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px;
-            margin-bottom: 10px;
-            background: #222;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 5px;
+        .item-meta {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 20px;
         }
 
-        textarea {
-            min-height: 120px;
-            resize: vertical;
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .field-group {
+            margin-bottom: 12px;
         }
 
         label {
             display: block;
-            margin: 12px 0 6px;
+            margin-bottom: 5px;
             color: #ccc;
             font-size: 13px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background: #222;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: gold;
         }
 
         .promo-box {
-            background: #161409;
-            border: 1px solid gold;
-            border-radius: 8px;
-            padding: 14px;
-            margin: 16px 0;
+            background: #141414;
+            border: 1px solid #5c4b14;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 18px;
         }
 
-        .promo-title {
-            font-size: 14px;
+        .promo-header {
             font-weight: bold;
             color: gold;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            font-size: 15px;
         }
 
         .promo-desc {
-            font-size: 12px;
-            color: #ccc;
-            margin-bottom: 10px;
+            color: #bbb;
+            font-size: 13px;
+            margin-bottom: 12px;
             line-height: 1.4;
         }
 
-        .btn-promo {
-            width: 100%;
-            padding: 12px;
-            background: gold;
-            color: #000;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
+        .promo-btn {
+            background: #262212;
+            color: gold;
+            border: 1px solid gold;
+            padding: 10px 14px;
             border-radius: 6px;
-            font-size: 13px;
-        }
-
-        .btn-promo.active-featured {
-            background: #064e3b;
-            color: #34d399;
-            border: 1px solid #10b981;
-        }
-
-        button {
+            cursor: pointer;
+            font-weight: bold;
             width: 100%;
-            padding: 15px;
+        }
+
+        .promo-btn.active {
             background: gold;
             color: #000;
+        }
+
+        .save-btn {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: #c9a227;
+            color: #fff;
             border: none;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        #deleteBtn {
-            background: #ff4d4d;
-            color: white;
-            margin-top: 10px;
-        }
-
-        #gallery-container {
-            max-width: 600px;
-            margin: 20px auto;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .image-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .product-image {
-            width: 100px;
-            height: 100px;
-            object-fit: cover;
             border-radius: 8px;
-            cursor: pointer;
-            border: 1px solid #444;
-        }
-
-        .delete-image {
-            position: absolute;
-            top: 2px;
-            right: 5px;
-            background: rgba(255, 0, 0, 0.85);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
             cursor: pointer;
             font-size: 16px;
             font-weight: bold;
-            line-height: 1;
-            padding: 0;
         }
 
-        .info {
-            max-width: 600px;
-            margin: 10px auto;
-            color: #aaa;
-            font-size: 13px;
+        .save-btn:hover { background: #b58f1c; }
+
+        .status-msg {
             text-align: center;
+            padding: 30px;
+            color: #ccc;
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
         }
     </style>
-</head>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script src="db-connect.js"></script>
+</head>
 <body>
 
-<a href="mysales.html"
-   style="color:#ccc;text-align:center;display:block;margin-top:10px;text-decoration:none;">
-    ← Back to My Sales
-</a>
-
-<form id="editForm">
-
-    <h2>Modifiko Produktin</h2>
-
-    <!-- ========================= -->
-    <!-- BAZAT -->
-    <!-- ========================= -->
-
-    <label for="brand">Brand</label>
-    <input type="text" id="brand" placeholder="Brand" required>
-
-    <label for="model">Model</label>
-    <input type="text" id="model" placeholder="Model" required>
-
-    <label for="price">Price (€)</label>
-    <input type="number" id="price" placeholder="Price">
-
-    <label for="reference" id="label_reference">Reference (Ref.)</label>
-    <input type="text" id="reference" placeholder="Reference (Ref.)">
-
-    <label for="caliber" id="label_caliber">Caliber (Cal.)</label>
-    <input type="text" id="caliber" placeholder="Caliber (Cal.)">
-
-    <label for="bezel" id="label_bezel">Bezel</label>
-    <select id="bezel">
-        <option value="">-- Select Bezel --</option>
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-        <option value="Gold color bezel">Gold color bezel</option>
-        <option value="Platinum bezel">Platinum bezel</option>
-        <option value="Silver bezel">Silver bezel</option>
-        <option value="Ceramic bezel">Ceramic bezel</option>
-        <option value="Other">Other</option>
-    </select>
-
-    <label for="condition" id="label_condition">Condition (Gjendja)</label>
-    <select id="condition">
-        <option value="">Zgjidh gjendjen...</option>
-        <option value="Used">Used</option>
-        <option value="Used Good">Used Good</option>
-        <option value="Used Very Good">Used Very Good</option>
-        <option value="Used not Good">Used not Good</option>
-        <option value="Used For Repair & Spares">
-            Used For Repair & Spares
-        </option>
-    </select>
-
-    <input type="text" id="serial_number" placeholder="Serial Number">
-
-    <input type="text" id="category" placeholder="Category">
-
-    <input type="text" id="material" placeholder="Material">
-
-    <input type="text" id="movement" placeholder="Movement">
-
-    <div id="parts_edit_box" style="display:none;">
-
-        <label for="part_type">Part Type</label>
-
-        <select id="part_type">
-            <option value="">Select Part Type</option>
-            <option value="movement_part">1. Movement Part</option>
-            <option value="watch_case">2. Watch Case</option>
-            <option value="balance">3. Balance</option>
-            <option value="barrel">4. Barrel</option>
-            <option value="crown">5. Crown</option>
-            <option value="dial">6. Dial</option>
-            <option value="hands">7. Hands</option>
-            <option value="bracelet">8. Bracelet</option>
-            <option value="crystal">9. Crystal</option>
-            <option value="other">10. Other / Custom Part</option>
-        </select>
-
-        <label for="custom_part_name">Part Name</label>
-
-        <input
-            type="text"
-            id="custom_part_name"
-            placeholder="Write the name of the part"
-        >
-
-    </div>
-
-    <input type="text" id="movement_size" placeholder="Movement Size">
-
-    <input type="text" id="case_size" placeholder="Case Size">
-
-    <input type="text" id="size" placeholder="Size">
-
-    <input type="text" id="ref_type" placeholder="Reference Type">
-
-    <!-- ========================= -->
-    <!-- WATCH -->
-    <!-- ========================= -->
-
-    <input type="text" id="gender" placeholder="Gender">
-
-    <input type="text" id="dial_color" placeholder="Dial Color">
-
-    <input type="text" id="water_resistance" placeholder="Water Resistance">
-
-    <input type="text" id="water_resistant" placeholder="Water Resistant">
-
-    <input type="text" id="crown" placeholder="Crown">
-
-    <input type="text" id="jewels" placeholder="Jewels">
-
-    <input type="text" id="glass" placeholder="Glass">
-
-    <input type="text" id="base_plate" placeholder="Base Plate">
-
-    <input type="text" id="frekuen" placeholder="Frequency">
-
-    <!-- ========================= -->
-    <!-- BRACELET / DIMENSIONS -->
-    <!-- ========================= -->
-
-    <input type="text" id="type" placeholder="Type">
-
-    <input type="text" id="length" placeholder="Length">
-
-    <input type="text" id="thickness" placeholder="Thickness">
-
-    <input type="text" id="lug_width" placeholder="Lug Width">
-
-    <input
-        type="number"
-        step="0.01"
-        id="net_weight"
-        placeholder="Net Weight"
-    >
-
-    <!-- ========================= -->
-    <!-- YEAR -->
-    <!-- ========================= -->
-
-    <input
-        type="number"
-        id="year"
-        placeholder="Year"
-    >
-
-    <!-- ========================= -->
-    <!-- SHIPPING -->
-    <!-- ========================= -->
-
-    <input
-        type="text"
-        id="shipping_region"
-        placeholder="Shipping Region"
-    >
-
-    <input
-        type="text"
-        id="shipping_time"
-        placeholder="Shipping Time"
-    >
-
-    <input
-        type="text"
-        id="shipping_provider"
-        placeholder="Shipping Provider"
-    >
-
-    <input
-        type="text"
-        id="shipping_days"
-        placeholder="Shipping Days"
-    >
-
-    <input
-        type="text"
-        id="country"
-        placeholder="Country"
-    >
-
-    <input
-        type="text"
-        id="seller_country"
-        placeholder="Seller Country"
-    >
-
-    <input
-        type="text"
-        id="tracing_number"
-        placeholder="Tracing Number"
-    >
-
-    <!-- ========================= -->
-    <!-- WARRANTY -->
-    <!-- ========================= -->
-
-    <input
-        type="number"
-        id="warranty_months"
-        placeholder="Warranty Months"
-    >
-
-    <!-- ========================= -->
-    <!-- SERVICE -->
-    <!-- ========================= -->
-
-    <label for="service">
-        Service
-    </label>
-
-    <select id="service">
-        <option value="">Zgjidh...</option>
-        <option value="true">Yes</option>
-        <option value="false">Not</option>
-    </select>
-
-    <!-- ========================= -->
-    <!-- BOX / PAPERS -->
-    <!-- ========================= -->
-
-    <label style="display:flex; flex-direction:column; gap:5px;">
-        Box & Papers Status:
-        <select id="box_papers" style="width:100%; padding:8px; border-radius:6px;">
-            <option value="Box / Papers">Box / Papers</option>
-            <option value="Box only">Box only</option>
-            <option value="Papers only">Papers only</option>
-            <option value="No box, no papers">No box, no papers</option>
-        </select>
-    </label>
-
-    <!-- ========================= -->
-    <!-- PAYPAL -->
-    <!-- ========================= -->
-
-    <input
-        type="text"
-        id="paypal_link"
-        placeholder="PayPal Link"
-    >
-
-    <!-- ========================= -->
-    <!-- STATUS -->
-    <!-- ========================= -->
-
-    <input
-        type="text"
-        id="status"
-        placeholder="Status"
-    >
-
-    <!-- ========================= -->
-    <!-- DESCRIPTION -->
-    <!-- ========================= -->
-
-    <textarea
-        id="description"
-        placeholder="Description"
-    ></textarea>
-
-    <!-- ========================= -->
-    <!-- PROMOVIMI (FEATURED) -->
-    <!-- ========================= -->
-
-    <div class="promo-box">
-        <div class="promo-title">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
-        <div class="promo-desc">
-            Shfaq artikullin lart në faqen kryesore si Featured për 30 ditë (pa e hequr nga kategoria e vet). Falas tani, gati për pagesë në të ardhmen.
-        </div>
-        <button type="button" id="promoToggleBtn" class="btn-promo">
-            🚀 Promovo Lart (30 ditë)
-        </button>
-    </div>
-
-    <!-- ========================= -->
-    <!-- IMAGES -->
-    <!-- ========================= -->
-
-    <label for="image_input">
-        Shto ose ndrysho fotot:
-    </label>
-
-    <input
-        type="file"
-        id="image_input"
-        multiple
-        accept="image/*"
-    >
-
-    <button type="submit">
-        Ruaj Ndryshimet
-    </button>
-
-    <button
-        type="button"
-        id="deleteBtn"
-    >
-        Fshi Produktin
-    </button>
-
-</form>
-
-<div class="info">
-    Kliko një foto ekzistuese për ta bërë foto kryesore.
+<div class="top-bar">
+    <button type="button" class="back-btn" onclick="history.back()">← Kthehu</button>
+    <span style="color:#888; font-size:12px;" id="table-badge"></span>
 </div>
 
-<div id="gallery-container"></div>
+<div class="form-card" id="edit-container">
+    <div class="status-msg">Duke ngarkuar të dhënat e artikullit...</div>
+</div>
 
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const container = document.getElementById("edit-container");
+    const tableBadge = document.getElementById("table-badge");
 
-<script type="module">
-
-import {
-    createClient
-} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-
-const supabase = createClient(
-    "https://gnwsrmelmeqduhhmfmoa.supabase.co",
-    "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
-);
-
-
-// =====================================
-// PARAMETRAT
-// =====================================
-
-const urlParams =
-    new URLSearchParams(window.location.search);
-
-const id =
-    urlParams.get("id");
-
-const type =
-    urlParams.get("type") || "watch";
-
-
-const tableName =
-    type === "bracelet"
-        ? "bracelets_straps"
-        : "oras";
-
-
-if (!id) {
-
-    alert("ID e produktit mungon.");
-
-    throw new Error("Product ID missing");
-}
-
-
-window.produktData = {
-    image_url: []
-};
-
-const PROMO_STORAGE_KEY = "oraswiss_promoted_deals_v1";
-const PROMO_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-const promoKey = `${type}_${id}`;
-let isFeaturedDraft = false;
-
-function getPromotedDeals() {
-    try {
-        return JSON.parse(localStorage.getItem(PROMO_STORAGE_KEY) || "{}");
-    } catch (e) {
-        return {};
-    }
-}
-
-function savePromotedDeal(enabled, itemSnapshot = null) {
-    const current = getPromotedDeals();
-    if (enabled) {
-        const promotedAt = Date.now();
-        const expiresAt = promotedAt + PROMO_DURATION_MS;
-        current[promoKey] = {
-            promotedAt,
-            expiresAt,
-            data: itemSnapshot
-        };
-    } else {
-        delete current[promoKey];
-    }
-    localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(current));
-}
-
-async function handlePaidPromotion() {
-    return true;
-}
-
-function updatePromoButtonUI() {
-    const btn = document.getElementById("promoToggleBtn");
-    if (!btn) return;
-    if (isFeaturedDraft) {
-        btn.className = "btn-promo active-featured";
-        btn.textContent = "✅ Aktiv si Featured - 30 ditë (Kliko për ta hequr)";
-    } else {
-        btn.className = "btn-promo";
-        btn.textContent = "🚀 Promovo Lart (30 ditë)";
-    }
-}
-
-document.getElementById("promoToggleBtn").addEventListener("click", async () => {
-    if (!isFeaturedDraft) {
-        const ok = await handlePaidPromotion();
-        if (!ok) return;
-    }
-    isFeaturedDraft = !isFeaturedDraft;
-    updatePromoButtonUI();
-});
-
-
-// =====================================
-// HELPER
-// =====================================
-
-function setValue(id, value) {
-
-    const element =
-        document.getElementById(id);
-
-    if (!element) return;
-
-    element.value =
-        value === null ||
-        value === undefined
-            ? ""
-            : value;
-}
-
-
-function getValue(id) {
-
-    const element =
-        document.getElementById(id);
-
-    if (!element) return "";
-
-    return element.value.trim();
-}
-
-
-function getNullableNumber(id) {
-
-    const value =
-        getValue(id);
-
-    if (value === "") {
-        return null;
-    }
-
-    const number =
-        Number(value);
-
-    return Number.isFinite(number)
-        ? number
-        : null;
-}
-
-
-function getNullableBigInt(value) {
-    if (value === null || value === undefined || value === "") {
-        return null;
-    }
-    const num = Number(value);
-    if (!Number.isInteger(num)) {
-        return null;
-    }
-    return num;
-}
-
-
-function hideEmptyFields(product) {
-
-    const fieldIds = [
-        "serial_number",
-        "category",
-        "material",
-        "movement",
-        "movement_size",
-        "case_size",
-        "size",
-        "ref_type",
-        "gender",
-        "dial_color",
-        "water_resistance",
-        "water_resistant",
-        "crown",
-        "jewels",
-        "glass",
-        "base_plate",
-        "frekuen",
-        "type",
-        "length",
-        "thickness",
-        "lug_width",
-        "net_weight",
-        "year",
-        "shipping_region",
-        "shipping_time",
-        "shipping_provider",
-        "shipping_days",
-        "country",
-        "seller_country",
-        "tracing_number",
-        "warranty_months",
-        "service",
-        "box_papers",
-        "paypal_link",
-        "status",
-        "description"
-    ];
-
-    fieldIds.forEach(fieldId => {
-
-        const element = document.getElementById(fieldId);
-
-        if (!element) return;
-
-        const value = product[fieldId];
-
-        const empty =
-            value === null ||
-            value === undefined ||
-            value === "" ||
-            (typeof value === "string" && value.trim() === "");
-
-        if (empty) {
-            element.style.display = "none";
-
-            const label = document.querySelector(`label[for="${fieldId}"]`);
-
-            if (label) {
-                label.style.display = "none";
-            }
-        }
-    });
-}
-
-
-// =====================================
-// MERR PRODUKTIN
-// =====================================
-
-async function fetchProduct() {
-
-    const {
-        data: product,
-        error
-    } = await supabase
-        .from(tableName)
-        .select("*")
-        .eq("id", id)
-        .single();
-
-
-    if (error) {
-
-        console.error("FETCH ERROR:", error);
-
-        alert(
-            "Gabim gjatë marrjes së produktit:\n" +
-            error.message
-        );
-
+    if (!window.supabaseClient) {
+        container.innerHTML = `<div class="error-msg">Gabim: Klienti i Supabase nuk u gjet. Kontrolloni db-connect.js.</div>`;
         return;
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("id");
+    let tableName = params.get("table") || "oras";
 
-    console.log("PRODUCT:", product);
-
-
-    window.produktData =
-        product || {};
-
-
-// =====================================
-// MBUSH FUSHAT
-// =====================================
-
-    setValue("brand", product.brand);
-    setValue("model", product.model);
-    setValue("price", product.price);
-
-    setValue("category", product.category);
-
-    setValue("reference", product.reference);
-    setValue("caliber", product.caliber);
-    setValue("bezel", product.bezel);
-    setValue("serial_number", product.serial_number);
-
-    setValue("condition", product.condition);
-
-    setValue("material", product.material);
-
-    setValue("movement", product.movement);
-
-    setValue("part_type", product.part_type);
-    setValue("custom_part_name", product.custom_part_name);
-
-    setValue("movement_size", product.movement_size);
-    setValue("case_size", product.case_size);
-    setValue("size", product.size);
-    setValue("ref_type", product.ref_type);
-
-    setValue("gender", product.gender);
-    setValue("dial_color", product.dial_color);
-
-    setValue("water_resistance", product.water_resistance);
-    setValue("water_resistant", product.water_resistant);
-
-    setValue("crown", product.crown);
-    setValue("jewels", product.jewels);
-    setValue("glass", product.glass);
-    setValue("base_plate", product.base_plate);
-    setValue("frekuen", product.frekuen);
-
-    setValue("type", product.type);
-    setValue("length", product.length);
-    setValue("thickness", product.thickness);
-    setValue("lug_width", product.lug_width);
-
-    setValue("net_weight", product.net_weight);
-
-    setValue("year", product.year);
-
-    setValue("shipping_region", product.shipping_region);
-    setValue("shipping_time", product.shipping_time);
-    setValue("shipping_provider", product.shipping_provider);
-    setValue("shipping_days", product.shipping_days);
-
-    setValue("country", product.country);
-    setValue("seller_country", product.seller_country);
-    setValue("tracing_number", product.tracing_number);
-
-    setValue("warranty_months", product.warranty_months);
-
-    if (product.service === true) {
-        setValue("service", "true");
-    } else if (product.service === false) {
-        setValue("service", "false");
-    } else {
-        setValue("service", "");
+    if (!itemId) {
+        container.innerHTML = `<div class="error-msg">Mungon ID e artikullit në URL (?id=...).</div>`;
+        return;
     }
 
-    setValue("box_papers", product.box_papers);
-    setValue("paypal_link", product.paypal_link);
-    setValue("status", product.status);
-    setValue("description", product.description);
-
-    const isMovementPart = ["parts", "movement parts", "part"].includes((product.category || "").toLowerCase());
-    if (isMovementPart) {
-        document.getElementById("parts_edit_box").style.display = "block";
-        document.getElementById("label_caliber").style.color = "gold";
-    } else {
-        document.getElementById("label_reference").style.color = "gold";
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) {
+        alert("Duhet të jeni të identifikuar për të modifikuar artikullin.");
+        window.location.href = "login.html";
+        return;
     }
 
-    const existingPromos = getPromotedDeals();
-    isFeaturedDraft = Boolean(existingPromos[promoKey]);
-    updatePromoButtonUI();
+    let { data: item, error } = await window.supabaseClient
+        .from(tableName)
+        .select("*")
+        .eq("id", itemId)
+        .single();
 
-    hideEmptyFields(product);
+    if ((error || !item) && !params.get("table")) {
+        const fallback = await window.supabaseClient
+            .from("bracelets_straps")
+            .select("*")
+            .eq("id", itemId)
+            .single();
+        if (!fallback.error && fallback.data) {
+            item = fallback.data;
+            tableName = "bracelets_straps";
+            error = null;
+        }
+    }
 
-// =====================================
-// FOTOT
-// =====================================
+    if (error || !item) {
+        console.error("FETCH ERROR:", error);
+        container.innerHTML = `
+            <div class="error-msg">
+                Artikulli me ID <strong>${escapeHtml(itemId)}</strong> nuk u gjet në tabelën <strong>${escapeHtml(tableName)}</strong>.
+            </div>
+        `;
+        return;
+    }
 
-    let images = [];
+    if (item.user_id && item.user_id !== user.id) {
+        container.innerHTML = `<div class="error-msg">Nuk keni të drejtë të modifikoni këtë artikull.</div>`;
+        return;
+    }
 
-    if (Array.isArray(product.image_url)) {
-        images = [...product.image_url];
-    } else if (typeof product.image_url === "string") {
-        try {
-            const parsed = JSON.parse(product.image_url);
-            if (Array.isArray(parsed)) {
-                images = parsed;
+    const isBraceletStrapTable =
+        tableName === "bracelets_straps" ||
+        item.category === "bracelets_straps" ||
+        item.category === "Bracelets / Straps";
+
+    const rawType = (item.type || "").toLowerCase();
+    const rawMat = (item.material || "").toLowerCase();
+
+    const isLeatherMode =
+        rawType.includes("strap") ||
+        ["leather", "crocodile", "alligator", "snake", "rubber", "nato", "textile"].some(m => rawMat.includes(m));
+
+    if (!isBraceletStrapTable) {
+        tableBadge.textContent = "Kategoria: Watches";
+    } else if (isLeatherMode) {
+        tableBadge.textContent = "Kategoria: Leather / Strap";
+    } else {
+        tableBadge.textContent = "Kategoria: Bracelet";
+    }
+
+    let promoSelected = Boolean(item.is_featured);
+
+    if (!isBraceletStrapTable) {
+        renderWatchForm(item);
+    } else if (isLeatherMode) {
+        renderLeatherForm(item);
+    } else {
+        renderBraceletForm(item);
+    }
+
+    function commonShippingAndPromoHtml(data) {
+        return `
+            <div class="grid-2">
+                <div class="field-group">
+                    <label for="shipping_provider">Lloji i Shërbimit Postar</label>
+                    <select id="shipping_provider">
+                        <option value="">Zgjidh shërbimin postar...</option>
+                        <option value="Standard" ${data.shipping_provider === "Standard" ? "selected" : ""}>Posta Standarde (Lokale)</option>
+                        <option value="Express" ${data.shipping_provider === "Express" ? "selected" : ""}>Posta Express</option>
+                        <option value="DHL" ${data.shipping_provider === "DHL" ? "selected" : ""}>DHL Express</option>
+                        <option value="FedEx" ${data.shipping_provider === "FedEx" ? "selected" : ""}>FedEx</option>
+                        <option value="Custom" ${data.shipping_provider === "Custom" ? "selected" : ""}>Korrier Privat / Tjetër</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="shipping_days">Koha e Dërgesës (Pas Blerjes)</label>
+                    <select id="shipping_days">
+                        <option value="">Zgjidh kohën e dërgesës...</option>
+                        <option value="DHL: 4 deri 7 ditë" ${data.shipping_days === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 deri 7 ditë</option>
+                        <option value="Standard: 7 deri 15 ditë" ${data.shipping_days === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 deri 15 ditë</option>
+                        <option value="Ekonomike: 25 deri 30 ditë" ${data.shipping_days === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Ekonomike: 25 deri 30 ditë</option>
+                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${data.shipping_days === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Dërgesë e shpejtë (1-2 ditë)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="description">Description</label>
+                <textarea id="description" rows="4" placeholder="Përshkrimi i artikullit...">${escapeHtml(data.description || "")}</textarea>
+            </div>
+
+            <div class="promo-box">
+                <div class="promo-header">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
+                <div class="promo-desc">
+                    Aktivizo promovimin për 30 ditë nga dita e sotme që artikulli të dalë lart te Featured (pa e hequr nga kategoria e vet).
+                </div>
+                <button type="button" id="promo-toggle-btn" class="promo-btn ${promoSelected ? "active" : ""}">
+                    ${promoSelected ? "✅ Promovimi 30-ditor Aktivizuar" : "🚀 Promovo Lart (30 ditë)"}
+                </button>
+            </div>
+
+            <button type="submit" class="save-btn">Ruaj Ndryshimet</button>
+        `;
+    }
+
+    function renderBraceletForm(data) {
+        const types = [
+            "Bracelet", "Watch Buckle", "Pin Buckle",
+            "Watch Clasp", "Link Beacelet", "Strap Buckle", "Watch Strap Clasp", "Strap"
+        ];
+        const materials = [
+            "Stainless Steel", "Titanium", "Gold", "White Gold", "Rose Gold",
+            "Platinum", "Ceramic", "Carbon", "Silver", "Two-Tone", "Other"
+        ];
+        const colors = [
+            "Silver", "Black", "Gold", "Rose Gold", "Two-Tone",
+            "Brown", "Blue", "Orange", "Cherry", "White", "Other"
+        ];
+
+        container.innerHTML = `
+            <h2>Modifiko Bracelet</h2>
+            <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
+
+            <form id="edit-form">
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label for="brand">Brand</label>
+                        <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="model">Model</label>
+                        <input id="model" type="text" value="${escapeHtml(data.model || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="reference">Reference</label>
+                        <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="year">Year</label>
+                        <input id="year" type="number" value="${data.year ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="price">Çmimi (€)</label>
+                        <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="type">Type</label>
+                        <select id="type">${buildOptions(types, data.type)}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="condition">Condition</label>
+                        <select id="condition">
+                            <option value="New" ${data.condition === "New" ? "selected" : ""}>New</option>
+                            <option value="Used" ${data.condition === "Used" ? "selected" : ""}>Used</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="material">Material</label>
+                        <select id="material">${buildOptions(materials, data.material)}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="gold_purity">Gold Purity</label>
+                        <select id="gold_purity">
+                            <option value="">Select</option>
+                            ${["18K", "14K", "22K", "24K"].map(k => `<option value="${k}" ${data.gold_purity === k ? "selected" : ""}>${k}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="color">Color</label>
+                        <select id="color">${buildOptions(colors, data.color)}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="lug_width">Lug Width (mm)</label>
+                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="p.sh. 20mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="clasp_width">Clasp / Buckle Width (mm)</label>
+                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="p.sh. 18mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="length">Length (mm)</label>
+                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="p.sh. 120/75mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="thickness">Thickness (mm)</label>
+                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="p.sh. 3.5mm">
+                    </div>
+                </div>
+
+                ${commonShippingAndPromoHtml(data)}
+            </form>
+        `;
+
+        bindFormEvents("bracelet");
+    }
+
+    function renderLeatherForm(data) {
+        const types = ["Strap", "Strap Buckle", "Watch Strap Clasp", "Bracelet"];
+        const materials = [
+            "Leather", "Crocodile", "Alligator", "Snake",
+            "Rubber", "NATO", "Textile", "Other"
+        ];
+        const colors = [
+            "Black", "Brown", "Blue", "Orange", "Cherry",
+            "White", "Silver", "Gold", "Rose Gold", "Other"
+        ];
+
+        container.innerHTML = `
+            <h2>Modifiko Leather / Strap</h2>
+            <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
+
+            <form id="edit-form">
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label for="brand">Brand</label>
+                        <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="model">Model</label>
+                        <input id="model" type="text" value="${escapeHtml(data.model || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="reference">Reference</label>
+                        <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="year">Year</label>
+                        <input id="year" type="number" value="${data.year ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="price">Çmimi (€)</label>
+                        <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="type">Type</label>
+                        <select id="type">${buildOptions(types, data.type || "Strap")}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="condition">Condition</label>
+                        <select id="condition">
+                            <option value="New" ${data.condition === "New" ? "selected" : ""}>New</option>
+                            <option value="Used" ${data.condition === "Used" ? "selected" : ""}>Used</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="material">Material</label>
+                        <select id="material">${buildOptions(materials, data.material || "Leather")}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="color">Color</label>
+                        <select id="color">${buildOptions(colors, data.color)}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="lug_width">Lug Width (mm)</label>
+                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="p.sh. 20mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="clasp_width">Buckle / Clasp Width (mm)</label>
+                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="p.sh. 18mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="length">Length (mm)</label>
+                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="p.sh. 115/75mm">
+                    </div>
+                    <div class="field-group">
+                        <label for="thickness">Thickness (mm)</label>
+                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="p.sh. 3.5mm">
+                    </div>
+                </div>
+
+                ${commonShippingAndPromoHtml(data)}
+            </form>
+        `;
+
+        bindFormEvents("leather");
+    }
+
+    function renderWatchForm(data) {
+        container.innerHTML = `
+            <h2>Modifiko Artikullin</h2>
+            <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
+
+            <form id="edit-form">
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label for="brand">Brand</label>
+                        <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="model">Model</label>
+                        <input id="model" type="text" value="${escapeHtml(data.model || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="price">Çmimi (€)</label>
+                        <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="reference">Reference</label>
+                        <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="serial_number">Serial Number</label>
+                        <input id="serial_number" type="text" value="${escapeHtml(data.serial_number || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="year">Year</label>
+                        <input id="year" type="number" value="${data.year ?? ""}">
+                    </div>
+                    <div class="field-group">
+                        <label for="movement">Movement</label>
+                        <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="caliber">Caliber</label>
+                        <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="bezel">Bezel</label>
+                        <input id="bezel" type="text" value="${escapeHtml(data.bezel || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="frequency">Frequency</label>
+                        <input id="frequency" type="text" value="${escapeHtml(data.frequency || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="material">Material</label>
+                        <input id="material" type="text" value="${escapeHtml(data.material || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="case_size">Case Size</label>
+                        <input id="case_size" type="text" value="${escapeHtml(data.case_size || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="movement_size">Movement Size</label>
+                        <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="function">Function</label>
+                        <input id="function" type="text" value="${escapeHtml(data.function || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="condition">Condition</label>
+                        <input id="condition" type="text" value="${escapeHtml(data.condition || "")}">
+                    </div>
+                </div>
+
+                ${commonShippingAndPromoHtml(data)}
+            </form>
+        `;
+
+        bindFormEvents("watch");
+    }
+
+    function bindFormEvents(mode) {
+        const promoBtn = document.getElementById("promo-toggle-btn");
+        if (promoBtn) {
+            promoBtn.addEventListener("click", function () {
+                promoSelected = !promoSelected;
+                promoBtn.classList.toggle("active", promoSelected);
+                promoBtn.textContent = promoSelected
+                    ? "✅ Promovimi 30-ditor Aktivizuar"
+                    : "🚀 Promovo Lart (30 ditë)";
+            });
+        }
+
+        const editForm = document.getElementById("edit-form");
+        editForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            let payload = {};
+
+            if (mode === "bracelet") {
+                payload = {
+                    brand: document.getElementById("brand").value.trim(),
+                    model: document.getElementById("model").value.trim(),
+                    reference: document.getElementById("reference").value.trim(),
+                    year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
+                    price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
+                    type: document.getElementById("type").value,
+                    condition: document.getElementById("condition").value,
+                    material: document.getElementById("material").value,
+                    gold_purity: document.getElementById("gold_purity").value,
+                    color: document.getElementById("color").value,
+                    lug_width: document.getElementById("lug_width").value.trim(),
+                    clasp_width: document.getElementById("clasp_width").value.trim(),
+                    length: document.getElementById("length").value.trim(),
+                    thickness: document.getElementById("thickness").value.trim(),
+                    shipping_provider: document.getElementById("shipping_provider").value,
+                    shipping_days: document.getElementById("shipping_days").value,
+                    description: document.getElementById("description").value
+                };
+            } else if (mode === "leather") {
+                payload = {
+                    brand: document.getElementById("brand").value.trim(),
+                    model: document.getElementById("model").value.trim(),
+                    reference: document.getElementById("reference").value.trim(),
+                    year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
+                    price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
+                    type: document.getElementById("type").value,
+                    condition: document.getElementById("condition").value,
+                    material: document.getElementById("material").value,
+                    color: document.getElementById("color").value,
+                    lug_width: document.getElementById("lug_width").value.trim(),
+                    clasp_width: document.getElementById("clasp_width").value.trim(),
+                    length: document.getElementById("length").value.trim(),
+                    thickness: document.getElementById("thickness").value.trim(),
+                    shipping_provider: document.getElementById("shipping_provider").value,
+                    shipping_days: document.getElementById("shipping_days").value,
+                    description: document.getElementById("description").value
+                };
             } else {
-                images = [product.image_url];
+                payload = {
+                    brand: document.getElementById("brand").value.trim(),
+                    model: document.getElementById("model").value.trim(),
+                    price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
+                    reference: document.getElementById("reference").value.trim(),
+                    serial_number: document.getElementById("serial_number").value.trim(),
+                    year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
+                    movement: document.getElementById("movement").value.trim(),
+                    caliber: document.getElementById("caliber").value.trim(),
+                    bezel: document.getElementById("bezel").value.trim(),
+                    frequency: document.getElementById("frequency").value.trim(),
+                    material: document.getElementById("material").value.trim(),
+                    case_size: document.getElementById("case_size").value.trim(),
+                    movement_size: document.getElementById("movement_size").value.trim(),
+                    function: document.getElementById("function").value.trim(),
+                    condition: document.getElementById("condition").value.trim(),
+                    shipping_provider: document.getElementById("shipping_provider").value,
+                    shipping_days: document.getElementById("shipping_days").value,
+                    description: document.getElementById("description").value
+                };
             }
-        } catch {
-            images = product.image_url
-                .split(",")
-                .map(x => x.trim())
-                .filter(Boolean);
-        }
+
+            if ("is_featured" in item) {
+                payload.is_featured = promoSelected;
+            }
+            if ("featured_until" in item) {
+                const until = new Date();
+                until.setDate(until.getDate() + 30);
+                payload.featured_until = promoSelected ? until.toISOString() : null;
+            }
+
+            const { error: updateError } = await window.supabaseClient
+                .from(tableName)
+                .update(payload)
+                .eq("id", itemId);
+
+            if (updateError) {
+                console.error("UPDATE ERROR:", updateError);
+                alert("Gabim gjatë ruajtjes: " + updateError.message);
+                return;
+            }
+
+            alert("✅ Ndryshimet u ruajtën me sukses!");
+            window.location.href = isBraceletStrapTable
+                ? `product-bracelets-straps.html?id=${itemId}`
+                : "mysales.html";
+        });
     }
 
-    window.produktData.image_url = images;
-    showImages(images);
-}
+    function buildOptions(list, selectedValue) {
+        return list.map(opt => {
+            const sel = opt === selectedValue ? "selected" : "";
+            return `<option value="${escapeHtml(opt)}" ${sel}>${escapeHtml(opt)}</option>`;
+        }).join("");
+    }
 
-
-// =====================================
-// SHFAQ FOTOT
-// =====================================
-
-function showImages(images) {
-
-    const gallery = document.getElementById("gallery-container");
-    if (!gallery) return;
-
-    gallery.innerHTML = "";
-
-    images.forEach((url, index) => {
-
-        const wrapper = document.createElement("div");
-        wrapper.className = "image-wrapper";
-
-        const img = document.createElement("img");
-        img.src = url;
-        img.className = "product-image";
-        img.title = "Kliko për ta bërë foto kryesore";
-
-        img.onclick = () => {
-            const moved = images.splice(index, 1)[0];
-            images.unshift(moved);
-            window.produktData.image_url = images;
-            showImages(images);
-        };
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.innerHTML = "×";
-        deleteBtn.type = "button";
-        deleteBtn.className = "delete-image";
-
-        deleteBtn.onclick = (e) => {
-            e.stopPropagation();
-            images.splice(index, 1);
-            window.produktData.image_url = images;
-            showImages(images);
-        };
-
-        wrapper.appendChild(img);
-        wrapper.appendChild(deleteBtn);
-        gallery.appendChild(wrapper);
-    });
-}
-
-
-// =====================================
-// RUAN NDRYSHIMET
-// =====================================
-
-document
-    .getElementById("editForm")
-    .addEventListener("submit", async (e) => {
-
-        e.preventDefault();
-
-        const {
-            data: { user }
-        } = await supabase.auth.getUser();
-
-        if (!user) {
-            alert("Duhet të jesh i loguar.");
-            return;
-        }
-
-        let imageUrls = Array.isArray(window.produktData.image_url)
-            ? [...window.produktData.image_url]
-            : [];
-
-        const fileInput = document.getElementById("image_input");
-
-        if (fileInput && fileInput.files.length > 0) {
-
-            for (const file of fileInput.files) {
-
-                const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-                const fileName = `${Date.now()}_${safeName}`;
-
-                const { error: uploadError } = await supabase
-                    .storage
-                    .from("or-images")
-                    .upload(fileName, file);
-
-                if (uploadError) {
-                    console.error("UPLOAD ERROR:", uploadError);
-                    alert("Gabim gjatë upload të fotos:\n" + uploadError.message);
-                    return;
-                }
-
-                const { data: urlData } = supabase
-                    .storage
-                    .from("or-images")
-                    .getPublicUrl(fileName);
-
-                if (urlData && urlData.publicUrl) {
-                    imageUrls.push(urlData.publicUrl);
-                }
-            }
-        }
-
-        const price = getNullableBigInt(getValue("price"));
-        const year = getNullableBigInt(getValue("year"));
-        const netWeight = getNullableNumber("net_weight");
-        const warrantyMonths = getNullableBigInt(getValue("warranty_months"));
-
-        let service = null;
-        const serviceValue = getValue("service");
-        if (serviceValue === "true") {
-            service = true;
-        } else if (serviceValue === "false") {
-            service = false;
-        }
-
-        const updateData = {
-            brand: getValue("brand"),
-            model: getValue("model"),
-            price: price,
-            category: getValue("category"),
-            reference: getValue("reference"),
-            caliber: getValue("caliber"),
-            ...(tableName === "oras" ? { bezel: getValue("bezel") || null } : {}),
-            serial_number: getValue("serial_number"),
-            condition: getValue("condition"),
-            material: getValue("material"),
-            movement: getValue("movement"),
-            part_type: getValue("part_type"),
-            custom_part_name: getValue("custom_part_name"),
-            movement_size: getValue("movement_size"),
-            case_size: getValue("case_size"),
-            size: getValue("size"),
-            ref_type: getValue("ref_type"),
-            gender: getValue("gender"),
-            dial_color: getValue("dial_color"),
-            water_resistance: getValue("water_resistance"),
-            water_resistant: getValue("water_resistant"),
-            crown: getValue("crown"),
-            jewels: getValue("jewels"),
-            glass: getValue("glass"),
-            base_plate: getValue("base_plate"),
-            frekuen: getValue("frekuen"),
-            type: getValue("type"),
-            length: getValue("length"),
-            thickness: getValue("thickness"),
-            lug_width: getValue("lug_width"),
-            net_weight: netWeight,
-            year: year,
-            shipping_region: getValue("shipping_region"),
-            shipping_time: getValue("shipping_time"),
-            shipping_provider: getValue("shipping_provider"),
-            shipping_days: getValue("shipping_days"),
-            country: getValue("country"),
-            seller_country: getValue("seller_country"),
-            tracing_number: getValue("tracing_number"),
-            warranty_months: warrantyMonths,
-            service: service,
-            box_papers: getValue("box_papers"),
-            paypal_link: getValue("paypal_link"),
-            status: getValue("status"),
-            description: getValue("description"),
-            image_url: imageUrls
-        };
-
-        console.log("UPDATE DATA:", updateData);
-
-        const { error } = await supabase
-            .from(tableName)
-            .update(updateData)
-            .eq("id", id)
-            .eq("user_id", user.id);
-
-        if (error) {
-            console.error("UPDATE ERROR:", error);
-            alert("Gabim gjatë ruajtjes:\n\n" + error.message);
-            return;
-        }
-
-        savePromotedDeal(isFeaturedDraft, {
-            id,
-            type,
-            brand: updateData.brand,
-            model: updateData.model,
-            price: updateData.price,
-            bezel: updateData.bezel || null,
-            image_url: imageUrls,
-            reference: updateData.reference,
-            caliber: updateData.caliber,
-            condition: updateData.condition,
-            quantity: window.produktData?.quantity || 1
-        });
-
-        alert("Ndryshimet u ruajtën me sukses!");
-        window.location.href = "mysales.html";
-    });
-
-
-// =====================================
-// FSHI PRODUKTIN
-// =====================================
-
-document
-    .getElementById("deleteBtn")
-    .addEventListener("click", async () => {
-
-        if (!confirm("A jeni i sigurt që doni ta fshini?")) {
-            return;
-        }
-
-        const {
-            data: { user }
-        } = await supabase.auth.getUser();
-
-        if (!user) {
-            alert("Duhet të jesh i loguar.");
-            return;
-        }
-
-        const { error } = await supabase
-            .from(tableName)
-            .delete()
-            .eq("id", id)
-            .eq("user_id", user.id);
-
-        if (error) {
-            console.error("DELETE ERROR:", error);
-            alert("Gabim gjatë fshirjes:\n\n" + error.message);
-            return;
-        }
-
-        savePromotedDeal(false);
-        alert("Produkti u fshi me sukses!");
-        window.location.href = "mysales.html";
-    });
-
-fetchProduct();
-
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+});
 </script>
-
 </body>
 </html>

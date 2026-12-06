@@ -596,12 +596,29 @@ function formatSpecVal(val) {
 }
 
 function normalizeWatchCategory(urlCat, rowCat) {
-    const raw = String(urlCat || rowCat || "luxury").trim().toLowerCase();
-    if (["parts", "movement parts", "movement_parts", "part"].includes(raw)) {
+    const raw = String(rowCat || urlCat || "").trim();
+    const lower = raw.toLowerCase();
+
+    if (["parts", "movement parts", "movement_parts", "part"].includes(lower)) {
         return { key: "parts", label: "Movement Parts" };
     }
-    if (raw === "vintage") {
+    if (["movement", "movement_completed", "movement_incomplete", "movements"].includes(lower)) {
+        return { key: "parts", label: "Movement" };
+    }
+    if (lower === "vintage") {
         return { key: "vintage", label: "Vintage" };
+    }
+    if (lower === "luxury") {
+        return { key: "luxury", label: "Luxury" };
+    }
+    if (lower === "service") {
+        return { key: "service", label: "Service" };
+    }
+    if (["bracelets_straps", "bracelets / straps", "bracelet", "strap"].includes(lower)) {
+        return { key: "bracelets_straps", label: "Bracelets / Straps" };
+    }
+    if (raw) {
+        return { key: lower, label: raw };
     }
     return { key: "luxury", label: "Luxury" };
 }
@@ -832,7 +849,7 @@ async function loadProduct() {
         let serviceText = "N/A";
         if (data.service === true || data.service === "true") {
             serviceText = "Yes (Serviced)";
-        } else if (data.service === false || data.service === "false") {
+        } else if (!isParts && (data.service === false || data.service === "false")) {
             serviceText = "No";
         }
 
@@ -852,13 +869,11 @@ async function loadProduct() {
             ? (hasMeaningfulValue(rawFreq) ? String(rawFreq).trim() : "Nuk e di")
             : formatSpecVal(rawFreq);
 
-        const braceletEnabled = isParts
-            ? (isExplicitlyEnabled(data.show_bracelet) || hasMeaningfulValue(data.bracelet))
-            : hasMeaningfulValue(data.bracelet);
+        const rawBracelet = String(data.bracelet || "").trim();
+        const isGenericBracelet = rawBracelet.toLowerCase() === "bracelet";
+        const braceletEnabled = !isParts && hasMeaningfulValue(rawBracelet) && !isGenericBracelet;
 
-        const glassEnabled = isParts
-            ? (isExplicitlyEnabled(data.show_glass) || hasMeaningfulValue(data.glass))
-            : hasMeaningfulValue(data.glass);
+        const glassEnabled = !isParts && hasMeaningfulValue(data.glass);
 
         const specsEl = document.getElementById("specs");
         const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
@@ -900,7 +915,7 @@ async function loadProduct() {
             ["Dispatch After Payment", dispatchText ? dispatchText : "N/A"],
             ["Box & Papers", formatSpecVal(data.box_papers)]
         );
-        
+
         const emptyValues = new Set(["", "n/a", "na", "null", "undefined", "-"]);
 
         const visibleSpecRows = specRows.filter(([label, val]) => {

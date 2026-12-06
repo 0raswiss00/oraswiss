@@ -576,6 +576,26 @@
       .replace(/'/g, "&#39;");
   }
 
+  function getConditionBadgeInfo(item) {
+    const rawCondition = String(item?.condition || "").trim();
+    const rawWorkStatus = String(item?.work_status || "").trim();
+    const label = rawCondition || rawWorkStatus || "Good / Working";
+    const norm = `${rawCondition} ${rawWorkStatus}`.toLowerCase();
+
+    const isDamagedOrNotWorking =
+      norm.includes("not working") ||
+      norm.includes("not good") ||
+      norm.includes("damaged") ||
+      norm.includes("broken") ||
+      norm.includes("repair") ||
+      norm.includes("demtuar");
+
+    return {
+      label,
+      isDamaged: isDamagedOrNotWorking
+    };
+  }
+
   window.openProduct = function(id) {
     const cleanId = Number(String(id || "").match(/\d+/)?.[0] || 0);
     if (!cleanId) return;
@@ -656,23 +676,10 @@
         : (ora.reference ? `Ref. ${ora.reference}` : (ora.model || ""));
 
       const qty = Number(ora.quantity) || 1;
-      const condAndWork = [
-        ora.condition || "",
-        ora.work_status || "",
-        ora.description || ""
-      ].join(" ").toLowerCase();
-
-      const isNotWorking =
-        condAndWork.includes("not working") ||
-        condAndWork.includes("not good") ||
-        condAndWork.includes("damaged") ||
-        condAndWork.includes("broken") ||
-        condAndWork.includes("repair") ||
-        condAndWork.includes("demtuar");
-
-      const statusBadge = isNotWorking
-        ? `<span class="badge badge-damaged">Damaged / Not Working</span>`
-        : `<span class="badge badge-good">Good / Working</span>`;
+      const condInfo = getConditionBadgeInfo(ora);
+      const statusBadge = condInfo.isDamaged
+        ? `<span class="badge badge-damaged">${escapeHtml(condInfo.label)}</span>`
+        : `<span class="badge badge-good">${escapeHtml(condInfo.label)}</span>`;
 
       const currentReturn = encodeURIComponent(window.location.pathname + window.location.search);
       const buyNowButton = ora.price
@@ -850,21 +857,10 @@
         : (item.reference ? `Ref. ${item.reference}` : "");
 
       const qty = Number(item.quantity) || 1;
-      const condText = [item.condition || "", item.work_status || "", item.description || ""]
-        .join(" ")
-        .toLowerCase();
-
-      const isDamaged =
-        condText.includes("not working") ||
-        condText.includes("not good") ||
-        condText.includes("damaged") ||
-        condText.includes("broken") ||
-        condText.includes("repair") ||
-        condText.includes("demtuar");
-
-      const conditionBadge = isDamaged
-        ? `<span style="padding:2px 6px;border-radius:5px;font-size:10px;font-weight:bold;background:#450a0a;color:#f87171;border:1px solid #7f1d1d;">Damaged / Not Working</span>`
-        : `<span style="padding:2px 6px;border-radius:5px;font-size:10px;font-weight:bold;background:#064e3b;color:#34d399;border:1px solid #065f46;">Good / Working</span>`;
+      const condInfo = getConditionBadgeInfo(item);
+      const conditionBadge = condInfo.isDamaged
+        ? `<span style="padding:2px 6px;border-radius:5px;font-size:10px;font-weight:bold;background:#450a0a;color:#f87171;border:1px solid #7f1d1d;">${escapeHtml(condInfo.label)}</span>`
+        : `<span style="padding:2px 6px;border-radius:5px;font-size:10px;font-weight:bold;background:#064e3b;color:#34d399;border:1px solid #065f46;">${escapeHtml(condInfo.label)}</span>`;
 
       return `
         <a href="${url}" style="min-width:185px;max-width:185px;background:#111;border:1px solid #d4af37;border-radius:10px;padding:10px;flex:0 0 auto;text-decoration:none;color:#fff;display:flex;flex-direction:column;justify-content:space-between;">

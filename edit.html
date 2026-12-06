@@ -348,8 +348,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         item.category === "bracelets_straps" ||
         item.category === "Bracelets / Straps";
 
-    const rawType = (item.type || "").toLowerCase();
-    const rawMat = (item.material || "").toLowerCase();
+    const rawType = String(item.type || "").toLowerCase();
+    const rawMat = String(item.material || "").toLowerCase();
 
     const isLeatherMode =
         rawType.includes("strap") ||
@@ -372,6 +372,17 @@ document.addEventListener("DOMContentLoaded", async function () {
         renderLeatherForm(item);
     } else {
         renderBraceletForm(item);
+    }
+
+    function getCategoryGroup(catVal) {
+        const c = String(catVal || "").toLowerCase().trim();
+        if (["parts", "movement parts", "movement_parts", "part", "movement", "movement_completed", "movement_incomplete"].includes(c)) {
+            return "parts";
+        }
+        if (c === "service") {
+            return "service";
+        }
+        return "watch";
     }
 
     function parseExistingImages(rawVal) {
@@ -506,6 +517,155 @@ document.addEventListener("DOMContentLoaded", async function () {
                 </div>
             </div>
         `;
+    }
+
+    function buildCategorySpecificFieldsHtml(data, group) {
+        if (group === "parts") {
+            return `
+                <div class="field-group">
+                    <label for="caliber">Caliber</label>
+                    <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}" placeholder="p.sh. 3135 / 9P">
+                </div>
+                <div class="field-group">
+                    <label for="movement">Movement</label>
+                    <input id="movement" type="text" value="${escapeHtml(data.movement || "")}" placeholder="p.sh. Manual / Automatic">
+                </div>
+                <div class="field-group">
+                    <label for="movement_size">Movement Size</label>
+                    <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}" placeholder="p.sh. 20.79 mm">
+                </div>
+                <div class="field-group">
+                    <label for="frekuen">Frequency (vph / Hz)</label>
+                    <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 19,800 vph">
+                </div>
+                <div class="field-group">
+                    <label for="material">Material</label>
+                    <input id="material" type="text" value="${escapeHtml(data.material || "")}" placeholder="p.sh. Metal / Steel">
+                </div>
+                <div class="field-group">
+                    <label for="year">Year</label>
+                    <input id="year" type="number" value="${data.year ?? ""}">
+                </div>
+                <div class="field-group">
+                    <label for="condition">Condition</label>
+                    <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
+                </div>
+            `;
+        }
+
+        if (group === "service") {
+            return `
+                <div class="field-group">
+                    <label for="caliber">Caliber</label>
+                    <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}">
+                </div>
+                <div class="field-group">
+                    <label for="movement">Movement</label>
+                    <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
+                </div>
+                <div class="field-group">
+                    <label for="condition">Condition</label>
+                    <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="field-group">
+                <label for="reference">Reference</label>
+                <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
+            </div>
+            <div class="field-group">
+                <label for="serial_number">Serial Number</label>
+                <input id="serial_number" type="text" value="${escapeHtml(data.serial_number || "")}">
+            </div>
+            <div class="field-group">
+                <label for="year">Year</label>
+                <input id="year" type="number" value="${data.year ?? ""}">
+            </div>
+            <div class="field-group">
+                <label for="movement">Movement</label>
+                <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
+            </div>
+            <div class="field-group">
+                <label for="caliber">Caliber</label>
+                <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}">
+            </div>
+            <div class="field-group">
+                <label for="bezel">Bezel</label>
+                <input id="bezel" type="text" value="${escapeHtml(data.bezel || "")}">
+            </div>
+            <div class="field-group">
+                <label for="frekuen">Frekuenca (vph / Hz)</label>
+                <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 28,800 vph">
+            </div>
+            <div class="field-group">
+                <label for="material">Material</label>
+                <input id="material" type="text" value="${escapeHtml(data.material || "")}">
+            </div>
+            <div class="field-group">
+                <label for="case_size">Case Size</label>
+                <input id="case_size" type="text" value="${escapeHtml(data.case_size || "")}">
+            </div>
+            <div class="field-group">
+                <label for="function">Function</label>
+                <input id="function" type="text" value="${escapeHtml(data.function || "")}">
+            </div>
+            <div class="field-group">
+                <label for="condition">Condition</label>
+                <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
+            </div>
+            <div class="field-group">
+                <label for="box_papers">Box &amp; Papers</label>
+                <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
+            </div>
+        `;
+    }
+
+    function renderWatchForm(data) {
+        const categories = ["Luxury", "Vintage", "Movement", "Parts", "Movement Parts", "Service"];
+        const currentGroup = getCategoryGroup(data.category);
+
+        container.innerHTML = `
+            <h2>Modifiko Artikullin</h2>
+            <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
+
+            <form id="edit-form">
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label for="brand">Brand</label>
+                        <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="model">Model</label>
+                        <input id="model" type="text" value="${escapeHtml(data.model || "")}">
+                    </div>
+                    <div class="field-group">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option value="">Zgjidh kategorinë...</option>
+                            ${data.category && !categories.includes(data.category)
+                                ? `<option value="${escapeHtml(data.category)}" selected>${escapeHtml(data.category)}</option>`
+                                : ""}
+                            ${buildOptions(categories, data.category || "")}
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="price">Çmimi (€)</label>
+                        <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
+                    </div>
+                </div>
+
+                <div class="grid-2" id="category-dynamic-fields">
+                    ${buildCategorySpecificFieldsHtml(data, currentGroup)}
+                </div>
+
+                ${photosAndShippingAndPromoHtml(data)}
+            </form>
+        `;
+
+        renderExistingPhotosGrid();
+        bindFormEvents("watch");
     }
 
     function renderBraceletForm(data) {
@@ -675,100 +835,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         bindFormEvents("leather");
     }
 
-    function renderWatchForm(data) {
-        const categories = ["Luxury", "Vintage", "Movement", "Parts", "Movement Parts", "Service"];
-        const showMovSize = shouldShowMovementSize(data);
-
-        container.innerHTML = `
-            <h2>Modifiko Artikullin</h2>
-            <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
-
-            <form id="edit-form">
-                <div class="grid-2">
-                    <div class="field-group">
-                        <label for="brand">Brand</label>
-                        <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
-                    </div>
-                    <div class="field-group">
-                        <label for="model">Model</label>
-                        <input id="model" type="text" value="${escapeHtml(data.model || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="category">Category</label>
-                        <select id="category">
-                            <option value="">Zgjidh kategorinë...</option>
-                            ${data.category && !categories.includes(data.category)
-                                ? `<option value="${escapeHtml(data.category)}" selected>${escapeHtml(data.category)}</option>`
-                                : ""}
-                            ${buildOptions(categories, data.category || "")}
-                        </select>
-                    </div>
-                    <div class="field-group">
-                        <label for="price">Çmimi (€)</label>
-                        <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
-                    </div>
-                    <div class="field-group">
-                        <label for="reference">Reference</label>
-                        <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="serial_number">Serial Number</label>
-                        <input id="serial_number" type="text" value="${escapeHtml(data.serial_number || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="year">Year</label>
-                        <input id="year" type="number" value="${data.year ?? ""}">
-                    </div>
-                    <div class="field-group">
-                        <label for="movement">Movement</label>
-                        <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="caliber">Caliber</label>
-                        <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="bezel">Bezel</label>
-                        <input id="bezel" type="text" value="${escapeHtml(data.bezel || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="frekuen">Frekuenca (vph / Hz)</label>
-                        <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 28,800 vph">
-                    </div>
-                    <div class="field-group">
-                        <label for="material">Material</label>
-                        <input id="material" type="text" value="${escapeHtml(data.material || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="case_size">Case Size</label>
-                        <input id="case_size" type="text" value="${escapeHtml(data.case_size || "")}">
-                    </div>
-                    <div class="field-group" id="movement-size-wrap" style="display:${showMovSize ? "block" : "none"};">
-                        <label for="movement_size">Movement Size</label>
-                        <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}" placeholder="p.sh. 25.6 mm">
-                    </div>
-                    <div class="field-group">
-                        <label for="function">Function</label>
-                        <input id="function" type="text" value="${escapeHtml(data.function || "")}">
-                    </div>
-                    <div class="field-group">
-                        <label for="condition">Condition</label>
-                        <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
-                    </div>
-                    <div class="field-group">
-                        <label for="box_papers">Box &amp; Papers</label>
-                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
-                    </div>
-                </div>
-
-                ${photosAndShippingAndPromoHtml(data)}
-            </form>
-        `;
-
-        renderExistingPhotosGrid();
-        bindFormEvents("watch");
-    }
-
     function bindFormEvents(mode) {
         const togglePurityBtn = document.getElementById("toggle-gold-purity-btn");
         const purityWrap = document.getElementById("gold-purity-wrap");
@@ -796,20 +862,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         const catSelect = document.getElementById("category");
-        const movSizeWrap = document.getElementById("movement-size-wrap");
+        const dynFieldsContainer = document.getElementById("category-dynamic-fields");
 
-        function updateMovementSizeField() {
-            if (!movSizeWrap) return;
-            const cVal = catSelect ? catSelect.value : "";
-            movSizeWrap.style.display = shouldShowMovementSize(item, cVal, "", false) ? "block" : "none";
-        }
-
-        if (catSelect) {
+        if (catSelect && dynFieldsContainer) {
             catSelect.addEventListener("change", function () {
-                updateMovementSizeField();
-                if (tableBadge && catSelect.value) {
-                    tableBadge.textContent = `Kategoria: ${catSelect.value}`;
+                const chosenCat = catSelect.value;
+                if (tableBadge && chosenCat) {
+                    tableBadge.textContent = `Kategoria: ${chosenCat}`;
                 }
+                const nextGroup = getCategoryGroup(chosenCat);
+                dynFieldsContainer.innerHTML = buildCategorySpecificFieldsHtml(item, nextGroup);
             });
         }
 
@@ -905,26 +967,27 @@ document.addEventListener("DOMContentLoaded", async function () {
                     }
                 } else {
                     const selectedCategory = document.getElementById("category")?.value || "";
+                    const activeGroup = getCategoryGroup(selectedCategory || item.category);
+
+                    const refEl = document.getElementById("reference");
+                    const serialEl = document.getElementById("serial_number");
+                    const yearEl = document.getElementById("year");
+                    const movEl = document.getElementById("movement");
+                    const calEl = document.getElementById("caliber");
+                    const bezelEl = document.getElementById("bezel");
+                    const freqEl = document.getElementById("frekuen");
+                    const matEl = document.getElementById("material");
+                    const caseSizeEl = document.getElementById("case_size");
                     const movSizeEl = document.getElementById("movement_size");
+                    const funcEl = document.getElementById("function");
+                    const condEl = document.getElementById("condition");
                     const boxPapersEl = document.getElementById("box_papers");
 
                     payload = {
                         brand: document.getElementById("brand").value.trim(),
                         model: document.getElementById("model").value.trim(),
                         price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
-                        reference: document.getElementById("reference").value.trim(),
-                        serial_number: document.getElementById("serial_number").value.trim(),
-                        year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
-                        movement: document.getElementById("movement").value.trim(),
-                        caliber: document.getElementById("caliber").value.trim(),
-                        bezel: document.getElementById("bezel").value.trim(),
-                        frekuen: document.getElementById("frekuen").value.trim(),
-                        material: document.getElementById("material").value.trim(),
-                        case_size: document.getElementById("case_size").value.trim(),
-                        movement_size: movSizeEl ? movSizeEl.value.trim() : (item.movement_size || ""),
-                        function: document.getElementById("function").value.trim(),
-                        condition: document.getElementById("condition").value.trim(),
-                        box_papers: boxPapersEl ? boxPapersEl.value : (item.box_papers || ""),
+                        condition: condEl ? condEl.value.trim() : (item.condition || ""),
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,
@@ -933,6 +996,30 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     if (selectedCategory && ("category" in item)) {
                         payload.category = selectedCategory;
+                    }
+
+                    if (activeGroup === "parts") {
+                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
+                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
+                        payload.movement_size = movSizeEl ? movSizeEl.value.trim() : (item.movement_size || "");
+                        payload.frekuen = freqEl ? freqEl.value.trim() : (item.frekuen || "");
+                        payload.material = matEl ? matEl.value.trim() : (item.material || "");
+                        payload.year = yearEl && yearEl.value ? Number(yearEl.value) : null;
+                    } else if (activeGroup === "service") {
+                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
+                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
+                    } else {
+                        payload.reference = refEl ? refEl.value.trim() : (item.reference || "");
+                        payload.serial_number = serialEl ? serialEl.value.trim() : (item.serial_number || "");
+                        payload.year = yearEl && yearEl.value ? Number(yearEl.value) : null;
+                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
+                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
+                        payload.bezel = bezelEl ? bezelEl.value.trim() : (item.bezel || "");
+                        payload.frekuen = freqEl ? freqEl.value.trim() : (item.frekuen || "");
+                        payload.material = matEl ? matEl.value.trim() : (item.material || "");
+                        payload.case_size = caseSizeEl ? caseSizeEl.value.trim() : (item.case_size || "");
+                        payload.function = funcEl ? funcEl.value.trim() : (item.function || "");
+                        payload.box_papers = boxPapersEl ? boxPapersEl.value : (item.box_papers || "");
                     }
                 }
 
@@ -967,26 +1054,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 }
             }
         });
-    }
-
-    function shouldShowMovementSize(data, catVal = "", typeVal = "", manualOpen = false) {
-        if (manualOpen) return true;
-        const rawCat = String(catVal || data.category || "").toLowerCase().trim();
-        const rawType = String(typeVal || data.type || "").toLowerCase().trim();
-        const hasExistingSize = Boolean(String(data.movement_size || "").trim());
-
-        if (rawCat === "luxury" || rawCat === "vintage") {
-            return hasExistingSize;
-        }
-
-        const isPartsOrMovement =
-            rawCat.includes("part") ||
-            rawCat.includes("move") ||
-            rawCat.includes("moven") ||
-            rawType.includes("part") ||
-            rawType.includes("move");
-
-        return isPartsOrMovement || hasExistingSize;
     }
 
     function buildBoxPapersOptions(currentVal) {

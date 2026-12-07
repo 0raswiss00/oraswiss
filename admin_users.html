@@ -305,6 +305,11 @@
     const ADMIN_SUPABASE_KEY = "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9";
     const adminSupabase = window.supabase.createClient(ADMIN_SUPABASE_URL, ADMIN_SUPABASE_KEY);
 
+    const ALLOWED_USER_EMAILS = new Set([
+        "celaardian42@gmail.com",
+        "adicela899@gmail.com"
+    ]);
+
     window.addEventListener('load', function() {
         loadAllData();
     });
@@ -406,11 +411,21 @@
 
             document.getElementById("count-orders").textContent = orderCount || 0;
 
-            // 4. Shfaq listën e përdoruesve në UI
-            if (users && users.length > 0) {
-                usersContainer.innerHTML = users.map(user => {
-                    const userName = user.full_name || user.username || user.name || user.emri || 'Përdorues Anonim';
-                    const userEmail = user.email || user.mail || 'N/A';
+            // 4. Shfaq vetëm dy përdoruesit e lejuar në listën poshtë
+            const visibleUsers = (users || []).filter(user => {
+                const rawEmail = String(user.email || user.mail || "").trim().toLowerCase();
+                return ALLOWED_USER_EMAILS.has(rawEmail);
+            });
+
+            if (visibleUsers.length > 0) {
+                usersContainer.innerHTML = visibleUsers.map(user => {
+                    const normalizedEmail = String(user.email || user.mail || "").trim().toLowerCase();
+                    const userName = normalizedEmail === "adicela899@gmail.com"
+                        ? "Ardian Cela"
+                        : "ARDIAN CELA";
+                    const userEmail = normalizedEmail === "adicela899@gmail.com"
+                        ? "ADICELA899@GMAIL.COM"
+                        : "celaardian42@gmail.com";
                     const userLocation = user.location || user.city || user.qyteti || user.address || 'Nuk ka vendndodhje';
                     const userId = user.id;
                     const safeLocation = String(userLocation).replace(/'/g, "\\'");
@@ -430,7 +445,7 @@
                     `;
                 }).join('');
             } else {
-                usersContainer.innerHTML = '<p class="empty">Nuk u gjet asnjë përdorues në bazën e të dhënave.</p>';
+                usersContainer.innerHTML = '<p class="empty">Nuk u gjetën përdoruesit e specifikuar në bazën e të dhënave.</p>';
             }
 
         } catch (error) {

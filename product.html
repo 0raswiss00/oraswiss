@@ -716,11 +716,28 @@ function normalizeWatchCategory(urlCat, rowCat) {
     return { key: "luxury", label: "Luxury" };
 }
 
-function isDamagedCondition(condVal) {
-    const c = String(condVal || "").trim().toLowerCase();
-    return ["damaged", "broken", "not working", "not good", "repair", "demtuar"].some(k => c.includes(k));
-}
+function isDamagedCondition(condVal, workStatusVal = "") {
+    const combined = `${String(condVal || "")} ${String(workStatusVal || "")}`.trim().toLowerCase();
+    if (!combined) return false;
 
+    const damagedPhrases = [
+        "not working",
+        "not good",
+        "used not good",
+        "damaged",
+        "broken",
+        "for repair",
+        "repair & spares",
+        "repair and spares",
+        "demtuar",
+        "i demtuar",
+        "e demtuar",
+        "nuk punon"
+    ];
+
+    return damagedPhrases.some(phrase => combined.includes(phrase));
+}
+  
 function hasMeaningfulValue(val) {
     if (val === null || val === undefined) return false;
     const clean = String(val).trim().toLowerCase();

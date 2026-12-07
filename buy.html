@@ -80,6 +80,9 @@
             <label for="ret-tracking">Return Tracking Number:</label>
             <input type="text" id="ret-tracking" placeholder="Enter the tracking number of the returned parcel...">
 
+            <label for="ret-condition">Item condition on return:</label>
+            <input type="text" id="ret-condition" placeholder="e.g. Unworn, original box, or issue...">
+
             <div class="modal-actions">
                 <button type="button" onclick="closeReturnModal()" style="background:#333; color:#fff;">Cancel</button>
                 <button type="button" onclick="submitReturnRequest()" class="btn-return">Submit Request</button>
@@ -165,9 +168,9 @@
             const st = String(order.status || "").toLowerCase();
             const isCompleted = ["completed", "sold", "delivered"].includes(st);
             const canReturn = ["completed", "sold", "delivered", "shipped"].includes(st);
-            const prodLabel = order.order_code
-                ? `${escapeHtml(order.order_code)} (#${escapeHtml(order.product_id)})`
-                : `Prod ID: #${escapeHtml(order.product_id)}`;
+            const prodLabel = order.product_name
+                ? escapeHtml(order.product_name)
+                : (order.order_code ? `${escapeHtml(order.order_code)} (#${escapeHtml(order.product_id)})` : `Prod ID: #${escapeHtml(order.product_id)}`);
             const tracking = order.tracking_number || order.tracing_number || "N/A";
 
             return `
@@ -188,15 +191,24 @@
     window.showOrderDetails = function(idx) {
         const order = ordersCache[idx];
         if (!order) return;
+        const phone = order.phone_number || order.buyer_phone || "";
         const lines = [
-            `Order: ${order.order_code || "#" + order.id}`,
-            `Product ID: ${order.product_id || "-"}`,
+            `Item: ${order.product_name || order.product_id || "-"}`,
+            `Order Code: ${order.order_code || "#" + order.id}`,
             `Status: ${order.status || "-"}`,
             `Tracking No.: ${order.tracking_number || order.tracing_number || "N/A"}`,
+            order.amount !== null && order.amount !== undefined ? `Amount: ${order.amount}` : "",
+            order.buyer_name ? `Buyer: ${order.buyer_name}` : "",
+            order.buyer_email ? `Email: ${order.buyer_email}` : "",
+            phone ? `Phone: ${phone}` : "",
+            order.country ? `Country: ${order.country}` : "",
             order.address ? `Address: ${order.address}` : "",
             order.return_reason ? `Return reason: ${order.return_reason}` : "",
+            order.return_description ? `Return description: ${order.return_description}` : "",
             order.return_tracking_number ? `Return tracking: ${order.return_tracking_number}` : "",
-            order.refund_type ? `Refund: ${order.refund_type}${order.refund_amount ? " (" + order.refund_amount + ")" : ""}` : ""
+            order.return_condition ? `Return condition: ${order.return_condition}` : "",
+            order.refund_type ? `Refund type: ${order.refund_type}` : "",
+            order.refund_amount !== null && order.refund_amount !== undefined ? `Refund amount: ${order.refund_amount}` : ""
         ].filter(Boolean);
         alert(lines.join("\n"));
     };
@@ -208,6 +220,7 @@
         document.getElementById("ret-reason").value = order.return_reason || "defective";
         document.getElementById("ret-desc").value = order.return_description || "";
         document.getElementById("ret-tracking").value = order.return_tracking_number || "";
+        document.getElementById("ret-condition").value = order.return_condition || "";
         document.getElementById("retMsg").textContent = "";
         document.getElementById("return-modal").classList.add("open");
     };
@@ -221,6 +234,7 @@
         const reason = document.getElementById("ret-reason").value;
         const desc = document.getElementById("ret-desc").value.trim();
         const retTracking = document.getElementById("ret-tracking").value.trim();
+        const retCondition = document.getElementById("ret-condition").value.trim();
         const msg = document.getElementById("retMsg");
 
         if (!desc) {
@@ -238,7 +252,8 @@
                 status: "return_requested",
                 return_reason: reason,
                 return_description: desc,
-                return_tracking_number: retTracking || null
+                return_tracking_number: retTracking || null,
+                return_condition: retCondition || null
             })
             .eq("id", orderId);
 

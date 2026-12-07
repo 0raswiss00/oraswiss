@@ -313,8 +313,31 @@
         const { data: { user }, error } = await supabase.auth.getUser();
         if (error || !user) return;
 
-        const { data: buyerChats } = await supabase.from("conversations").select("unread_buyer").eq("buyer_id", user.id);
-        const { data: sellerChats } = await supabase.from("conversations").select("unread_seller").eq("seller_id", user.id);
+        let total = 0;
+        try {
+            const { data: buyerChats, error: buyerErr } = await supabase
+                .from("conversations")
+                .select("*")
+                .eq("buyer_id", user.id);
+
+            const { data: sellerChats, error: sellerErr } = await supabase
+                .from("conversations")
+                .select("*")
+                .eq("seller_id", user.id);
+
+            if (!buyerErr && Array.isArray(buyerChats)) {
+                buyerChats.forEach(c => {
+                    total += Number(c.unread_buyer ?? c.unread_count ?? 0) || 0;
+                });
+            }
+            if (!sellerErr && Array.isArray(sellerChats)) {
+                sellerChats.forEach(c => {
+                    total += Number(c.unread_seller ?? c.unread_count ?? 0) || 0;
+                });
+            }
+        } catch (_) {
+            total = 0;
+        }
 
         let total = 0;
         buyerChats?.forEach(c => { total += c.unread_buyer || 0; });

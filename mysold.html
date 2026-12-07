@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Order Management (Buyer &amp; Seller) - Ora Swiss</title>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>My Sold - Ora Swiss</title>
 
     <style>
         *, *::before, *::after {
@@ -15,197 +13,44 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: #0a0a0a;
+            background: #000;
             color: #fff;
-            margin: 0;
             padding: 20px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1180px;
-            margin: 0 auto;
-        }
-
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid #242424;
-            margin-bottom: 22px;
-        }
-
-        .brand-title {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .brand-title span {
-            color: #d4af37;
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .nav-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 14px;
-            border-radius: 8px;
-            border: 1px solid #333;
-            background: #141414;
-            color: #fff;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .nav-pill:hover {
-            border-color: #d4af37;
-            color: #d4af37;
-        }
-
-        .nav-pill.admin-pill {
-            background: rgba(212, 175, 55, 0.14);
-            border-color: #d4af37;
-            color: #d4af37;
-            display: none;
-        }
-
-        .badge-count {
-            background: #d4af37;
-            color: #000;
-            border-radius: 999px;
-            padding: 2px 7px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        .role-tabs {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .tab-btn {
-            padding: 11px 18px;
-            border-radius: 8px;
-            border: 1px solid #333;
-            background: #141414;
-            color: #bbb;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .tab-btn.active {
-            background: #d4af37;
-            color: #000;
-            border-color: #d4af37;
-        }
-
-        .tab-panel {
-            display: none;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .panel-header h2 {
             margin: 0;
-            font-size: 20px;
-            color: #d4af37;
-        }
-
-        .panel-header p {
-            margin: 4px 0 0;
-            color: #888;
-            font-size: 13px;
         }
 
         .table-wrap {
             width: 100%;
             overflow-x: auto;
-            border-radius: 10px;
-            border: 1px solid #262626;
+            margin-top: 20px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            background: #141414;
+            background: #111;
             min-width: 680px;
         }
 
         th, td {
+            border: 1px solid #333;
             padding: 12px;
-            border-bottom: 1px solid #262626;
-            border-right: 1px solid #222;
             text-align: left;
             vertical-align: middle;
-            font-size: 14px;
         }
 
         th {
-            background: #1f1f1f;
-            color: #d4af37;
-            font-weight: bold;
-        }
-
-        .status-chip {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: bold;
-            background: #222;
-            border: 1px solid #3a3a3a;
-            color: #eee;
-            text-transform: capitalize;
-        }
-
-        button.action-btn {
-            padding: 7px 12px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 12px;
-            cursor: pointer;
-            margin-right: 4px;
-            margin-bottom: 4px;
-        }
-
-        .btn-gold {
-            background: #d4af37;
+            background: gold;
             color: #000;
         }
 
-        .btn-gold:hover {
-            background: #b89428;
+        button {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 6px;
         }
 
         .btn-track {
@@ -213,13 +58,11 @@
             color: #fff;
         }
 
-        .btn-feedback,
         .btn-return-review {
             background: #25D366;
             color: #000;
         }
 
-        .btn-return,
         .btn-cancel {
             background: #dc3545;
             color: #fff;
@@ -229,7 +72,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.8);
             z-index: 9999;
             align-items: center;
             justify-content: center;
@@ -242,36 +85,33 @@
 
         .modal-box {
             background: #111;
-            border: 1px solid #333;
-            border-radius: 14px;
-            padding: 22px;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 20px;
             width: 100%;
-            max-width: 440px;
-            color: #fff;
+            max-width: 430px;
         }
 
         .modal-box h3 {
             margin-top: 0;
-            color: #d4af37;
+            color: gold;
         }
 
         .modal-box label {
             display: block;
             font-size: 0.85rem;
-            color: #bbb;
+            color: #ccc;
             margin-bottom: 4px;
         }
 
-        .modal-box input,
-        .modal-box select,
-        .modal-box textarea {
+        .modal-box input, .modal-box select, .modal-box textarea {
             width: 100%;
             padding: 10px;
-            margin-bottom: 12px;
-            background: #1e1e1e;
+            margin: 0 0 12px 0;
+            background: #000;
             border: 1px solid #444;
             color: #fff;
-            border-radius: 8px;
+            border-radius: 6px;
             font-family: inherit;
         }
 
@@ -289,7 +129,11 @@
             display: flex;
             gap: 8px;
             justify-content: flex-end;
-            margin-top: 6px;
+        }
+
+        .btn-save {
+            background: gold;
+            color: #000;
         }
 
         .btn-close {
@@ -297,151 +141,49 @@
             color: #fff;
         }
     </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script src="db-connect.js"></script>
 </head>
+
 <body>
 
-<div class="container">
-    <div class="top-bar">
-        <a href="index.html" class="brand-title">ORA<span>SWISS</span></a>
-        <div class="top-actions">
-            <a href="messages.html" class="nav-pill">✉️ Messages <span class="badge-count" id="messageCount">0</span></a>
-            <a href="admin.html" class="nav-pill admin-pill" id="adminPanelLink">🛡️ Admin Panel</a>
-            <a href="index.html" class="nav-pill">← Home</a>
-        </div>
-    </div>
+<h1>Order Management (My Sold)</h1>
 
-    <div class="role-tabs">
-        <button type="button" class="tab-btn active" id="tabBtnBuyer" onclick="switchRoleTab('buyer')">
-            🛍️ My Purchases (Buyer) <span class="badge-count" id="buyerCountBadge">0</span>
-        </button>
-        <button type="button" class="tab-btn" id="tabBtnSeller" onclick="switchRoleTab('seller')">
-            📦 My Sold (Seller) <span class="badge-count" id="sellerCountBadge">0</span>
-        </button>
-    </div>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Watch / Item</th>
+                <th>Order ID</th>
+                <th>Status</th>
+                <th>Tracking No.</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
 
-    <!-- BUYER PANEL -->
-    <section id="panelBuyer" class="tab-panel active">
-        <div class="panel-header">
-            <div>
-                <h2>My Purchases</h2>
-                <p>Track your orders, request returns, or leave feedback for the seller.</p>
-            </div>
-        </div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Watch / Product</th>
-                        <th>Order ID</th>
-                        <th>Status</th>
-                        <th>Tracking No.</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="buyer-orders-body">
-                    <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- SELLER PANEL -->
-    <section id="panelSeller" class="tab-panel">
-        <div class="panel-header">
-            <div>
-                <h2>My Sold</h2>
-                <p>Manage outgoing shipments, tracking numbers, and buyer return requests.</p>
-            </div>
-        </div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Photo</th>
-                        <th>Watch / Item</th>
-                        <th>Order ID</th>
-                        <th>Status</th>
-                        <th>Tracking No.</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="seller-orders-body">
-                    <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+        <tbody id="sales-body">
+            <tr>
+                <td colspan="6" style="text-align:center;">Loading...</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
-<!-- BUYER: Return Request Modal -->
-<div id="return-modal" class="modal-backdrop">
-    <div class="modal-box">
-        <h3>Request Return / Refund</h3>
-        <input type="hidden" id="ret-order-id">
-
-        <label for="ret-reason">Reason for return:</label>
-        <select id="ret-reason">
-            <option value="defective">Defective / Not working</option>
-            <option value="changed_mind">Don't want it / Changed mind</option>
-            <option value="not_as_described">Not as described</option>
-            <option value="wrong_item">Wrong item received</option>
-            <option value="other">Other reason</option>
-        </select>
-
-        <label for="ret-desc">Return reason description:</label>
-        <textarea id="ret-desc" rows="3" placeholder="Briefly describe the issue or reason for returning..."></textarea>
-
-        <label for="ret-tracking">Return Tracking Number:</label>
-        <input type="text" id="ret-tracking" placeholder="Enter the tracking number of the returned parcel...">
-
-        <div class="modal-actions">
-            <button type="button" class="action-btn btn-close" onclick="closeReturnModal()">Cancel</button>
-            <button type="button" class="action-btn btn-return" onclick="submitReturnRequest()">Submit Request</button>
-        </div>
-        <p id="retMsg" style="font-size:0.85rem; margin-top:10px; text-align:center;"></p>
-    </div>
-</div>
-
-<!-- BUYER: Feedback Modal -->
-<div id="feedback-modal" class="modal-backdrop">
-    <div class="modal-box">
-        <h3>Leave Feedback</h3>
-        <input type="hidden" id="fb-seller-id">
-        <input type="hidden" id="fb-order-id">
-
-        <label for="fb-type">Feedback type:</label>
-        <select id="fb-type">
-            <option value="positive">Positive 🟢</option>
-            <option value="neutral">Neutral 🟡</option>
-            <option value="negative">Negative 🔴</option>
-        </select>
-
-        <label for="fb-comment">Your comment:</label>
-        <textarea id="fb-comment" rows="3" placeholder="Write your comment about this purchase..."></textarea>
-
-        <div class="modal-actions">
-            <button type="button" class="action-btn btn-close" onclick="closeFeedbackModal()">Cancel</button>
-            <button type="button" class="action-btn btn-feedback" onclick="submitOrderFeedback()">Submit Feedback</button>
-        </div>
-        <p id="fbMsg" style="text-align:center; font-size:0.85rem; margin-top:10px;"></p>
-    </div>
-</div>
-
-<!-- SELLER: Tracking Number Modal -->
+<!-- Tracking Number Modal -->
 <div id="trackingModal" class="modal-backdrop">
     <div class="modal-box">
         <h3>Tracking Number</h3>
         <input type="text" id="trackingInput" placeholder="Enter tracking number...">
         <div class="modal-actions">
-            <button type="button" class="action-btn btn-close" onclick="closeTrackingModal()">Cancel</button>
-            <button type="button" class="action-btn btn-gold" onclick="saveTrackingNumber()">Save</button>
+            <button type="button" class="btn-close" onclick="closeTrackingModal()">Cancel</button>
+            <button type="button" class="btn-save" onclick="saveTrackingNumber()">Save</button>
         </div>
     </div>
 </div>
 
-<!-- SELLER: Return Review & Refund Modal -->
+<!-- Return Confirmation & Refund Modal -->
 <div id="returnReviewModal" class="modal-backdrop">
     <div class="modal-box">
         <h3>Confirm Return &amp; Refund</h3>
@@ -469,27 +211,15 @@
         </div>
 
         <div class="modal-actions">
-            <button type="button" class="action-btn btn-close" onclick="closeReturnReviewModal()">Cancel</button>
-            <button type="button" class="action-btn btn-gold" onclick="saveReturnReview()">Save &amp; Confirm</button>
+            <button type="button" class="btn-close" onclick="closeReturnReviewModal()">Cancel</button>
+            <button type="button" class="btn-save" onclick="saveReturnReview()">Save &amp; Confirm</button>
         </div>
     </div>
 </div>
 
 <script>
-    const SUPABASE_URL = "https://gnwsrmelmeqduhhmfmoa.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    window.supabaseClient = supabaseClient;
-
-    const ADMIN_EMAILS = new Set([
-        "celaardian42@gmail.com",
-        "adicela899@gmail.com"
-    ]);
-
-    let currentUser = null;
-    let buyerOrdersCache = [];
-    let sellerOrdersCache = [];
-    let editingSellerOrderId = null;
+    let editingOrderId = null;
+    let soldOrdersCache = [];
 
     function escapeHtml(val) {
         if (val === null || val === undefined) return "";
@@ -516,291 +246,30 @@
         if (!primary) return "";
         const clean = String(primary).trim();
         if (clean.startsWith("http")) return clean;
-        return `${SUPABASE_URL}/storage/v1/object/public/or-images/${clean}`;
-    }
-
-    function switchRoleTab(role) {
-        const isBuyer = role === "buyer";
-        document.getElementById("tabBtnBuyer").classList.toggle("active", isBuyer);
-        document.getElementById("tabBtnSeller").classList.toggle("active", !isBuyer);
-        document.getElementById("panelBuyer").classList.toggle("active", isBuyer);
-        document.getElementById("panelSeller").classList.toggle("active", !isBuyer);
-    }
-
-    async function loadBuyerOrders() {
-        const tbody = document.getElementById("buyer-orders-body");
-        if (!currentUser) return;
-
-        const { data, error } = await supabaseClient
-            .from("orders")
-            .select("*")
-            .or(`buyer_id.eq.${currentUser.id},user_id.eq.${currentUser.id}`)
-            .order("created_at", { ascending: false });
-
-        if (error) {
-            console.error("Buyer orders error:", error);
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#ef4444;">Error loading purchases.</td></tr>`;
-            return;
-        }
-
-        buyerOrdersCache = data || [];
-        document.getElementById("buyerCountBadge").textContent = buyerOrdersCache.length;
-
-        if (buyerOrdersCache.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">You have no purchases yet.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = buyerOrdersCache.map((order, idx) => {
-            const st = String(order.status || "pending").toLowerCase();
-            const isCompleted = ["completed", "sold", "delivered"].includes(st);
-            const canReturn = ["completed", "sold", "delivered", "shipped"].includes(st);
-            const itemTitle = order.product_name
-                ? `${escapeHtml(order.product_name)} (#${escapeHtml(order.product_id)})`
-                : `Product #${escapeHtml(order.product_id)}`;
-            const orderRef = escapeHtml(order.order_code || `#${order.id}`);
-            const tracking = order.tracking_number || order.tracing_number || "N/A";
-
-            return `
-                <tr>
-                    <td>${itemTitle}</td>
-                    <td>${orderRef}</td>
-                    <td><span class="status-chip">${escapeHtml(order.status || "pending")}</span></td>
-                    <td>${escapeHtml(tracking)}</td>
-                    <td>
-                        <button type="button" class="action-btn btn-gold" onclick="showBuyerOrderDetails(${idx})">Details</button>
-                        ${canReturn ? `<button type="button" class="action-btn btn-return" onclick="openReturnByIndex(${idx})">Request Return</button>` : ""}
-                        ${isCompleted ? `<button type="button" class="action-btn btn-feedback" onclick="openFeedbackByIndex(${idx})">Leave Feedback</button>` : ""}
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    async function loadSellerOrders() {
-        const tbody = document.getElementById("seller-orders-body");
-        if (!currentUser) return;
-
-        const { data, error } = await supabaseClient
-            .from("orders")
-            .select(`
-                *,
-                oras (
-                    id,
-                    brand,
-                    model,
-                    image_url
-                )
-            `)
-            .eq("seller_id", currentUser.id)
-            .order("created_at", { ascending: false });
-
-        if (error) {
-            console.error("Seller orders error:", error);
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#ef4444;">Error loading sales.</td></tr>`;
-            return;
-        }
-
-        sellerOrdersCache = data || [];
-        document.getElementById("sellerCountBadge").textContent = sellerOrdersCache.length;
-
-        if (sellerOrdersCache.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">You have no sales yet.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = sellerOrdersCache.map((order, idx) => {
-            const ora = order.oras;
-            const trackingVal = order.tracking_number || order.tracing_number || "";
-            const stLower = String(order.status || "").toLowerCase();
-            const hasReturn = Boolean(
-                order.return_reason ||
-                order.return_tracking_number ||
-                stLower.includes("return") ||
-                stLower.includes("refund")
-            );
-            const imgUrl = ora ? resolveWatchImage(ora.image_url) : "";
-            const titleText = ora
-                ? `${escapeHtml(ora.brand || "")} ${escapeHtml(ora.model || "")}`.trim()
-                : escapeHtml(order.product_name || `Product #${order.product_id}`);
-
-            return `
-                <tr>
-                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="64" height="64" style="border-radius:6px;object-fit:cover;">` : "No photo"}</td>
-                    <td>${titleText}</td>
-                    <td>${escapeHtml(order.order_code || `#${order.id}`)}</td>
-                    <td><span class="status-chip">${escapeHtml(order.status || "pending")}</span></td>
-                    <td>${trackingVal ? escapeHtml(trackingVal) : "None"}</td>
-                    <td>
-                        <button type="button" class="action-btn btn-track" onclick="openTrackingModalByIndex(${idx})">Add/Edit Tracking</button>
-                        ${hasReturn ? `<button type="button" class="action-btn btn-return-review" onclick="openReturnReviewByIndex(${idx})">Manage Return</button>` : ""}
-                        <button type="button" class="action-btn btn-cancel" onclick="cancelSellerOrder('${escapeHtml(order.id)}')">Cancel</button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    function showBuyerOrderDetails(idx) {
-        const order = buyerOrdersCache[idx];
-        if (!order) return;
-        const lines = [
-            `Order: ${order.order_code || "#" + order.id}`,
-            order.product_name ? `Item: ${order.product_name}` : "",
-            `Product ID: ${order.product_id || "-"}`,
-            `Status: ${order.status || "-"}`,
-            `Tracking No.: ${order.tracking_number || order.tracing_number || "N/A"}`,
-            order.address ? `Address: ${order.address}` : "",
-            order.return_reason ? `Return reason: ${order.return_reason}` : "",
-            order.return_tracking_number ? `Return tracking: ${order.return_tracking_number}` : "",
-            order.refund_type ? `Refund: ${order.refund_type}${order.refund_amount ? " (" + order.refund_amount + " EUR)" : ""}` : ""
-        ].filter(Boolean);
-        alert(lines.join("\n"));
-    }
-
-    function openReturnByIndex(idx) {
-        const order = buyerOrdersCache[idx];
-        if (!order) return;
-        document.getElementById("ret-order-id").value = order.id;
-        document.getElementById("ret-reason").value = order.return_reason || "defective";
-        document.getElementById("ret-desc").value = order.return_description || "";
-        document.getElementById("ret-tracking").value = order.return_tracking_number || "";
-        document.getElementById("retMsg").textContent = "";
-        document.getElementById("return-modal").classList.add("open");
-    }
-
-    function closeReturnModal() {
-        document.getElementById("return-modal").classList.remove("open");
-    }
-
-    async function submitReturnRequest() {
-        const orderId = document.getElementById("ret-order-id").value;
-        const reason = document.getElementById("ret-reason").value;
-        const desc = document.getElementById("ret-desc").value.trim();
-        const retTracking = document.getElementById("ret-tracking").value.trim();
-        const msg = document.getElementById("retMsg");
-
-        if (!desc) {
-            msg.style.color = "#ef4444";
-            msg.textContent = "Please write a brief description for the return.";
-            return;
-        }
-
-        msg.style.color = "#fff";
-        msg.textContent = "Submitting request...";
-
-        const { error } = await supabaseClient
-            .from("orders")
-            .update({
-                status: "return_requested",
-                return_reason: reason,
-                return_description: desc,
-                return_tracking_number: retTracking || null
-            })
-            .eq("id", orderId);
-
-        if (error) {
-            msg.style.color = "#ef4444";
-            msg.textContent = "Error: " + error.message;
-            return;
-        }
-
-        msg.style.color = "#22c55e";
-        msg.textContent = "Return request submitted!";
-        setTimeout(() => {
-            closeReturnModal();
-            loadBuyerOrders();
-            loadSellerOrders();
-        }, 800);
-    }
-
-    function openFeedbackByIndex(idx) {
-        const order = buyerOrdersCache[idx];
-        if (!order) return;
-        document.getElementById("fb-seller-id").value = order.seller_id || "";
-        document.getElementById("fb-order-id").value = order.id || "";
-        document.getElementById("fb-comment").value = "";
-        document.getElementById("fbMsg").textContent = "";
-        document.getElementById("feedback-modal").classList.add("open");
-    }
-
-    function closeFeedbackModal() {
-        document.getElementById("feedback-modal").classList.remove("open");
-    }
-
-    async function submitOrderFeedback() {
-        if (!currentUser) return;
-        const sellerId = document.getElementById("fb-seller-id").value || null;
-        const orderId = document.getElementById("fb-order-id").value || null;
-        const type = document.getElementById("fb-type").value;
-        const comment = document.getElementById("fb-comment").value.trim();
-        const msg = document.getElementById("fbMsg");
-
-        if (!comment) {
-            msg.style.color = "#ef4444";
-            msg.textContent = "Please write a comment.";
-            return;
-        }
-
-        msg.style.color = "#fff";
-        msg.textContent = "Submitting...";
-
-        const { error } = await supabaseClient
-            .from("feedback")
-            .insert({
-                seller_id: sellerId,
-                buyer_id: currentUser.id,
-                order_id: orderId,
-                type: type,
-                comment: comment,
-                rating: type === "positive" ? 5 : (type === "neutral" ? 3 : 1)
-            });
-
-        if (error) {
-            msg.style.color = "#ef4444";
-            msg.textContent = "Error: " + error.message;
-            return;
-        }
-
-        msg.style.color = "#22c55e";
-        msg.textContent = "Feedback submitted successfully!";
-        setTimeout(() => {
-            closeFeedbackModal();
-        }, 1000);
+        return "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + clean;
     }
 
     function openTrackingModalByIndex(idx) {
-        const order = sellerOrdersCache[idx];
+        const order = soldOrdersCache[idx];
         if (!order) return;
-        editingSellerOrderId = order.id;
-        document.getElementById("trackingInput").value = order.tracking_number || order.tracing_number || "";
+        editingOrderId = order.id;
+        document.getElementById("trackingInput").value = order.tracing_number || order.tracking_number || "";
         document.getElementById("trackingModal").classList.add("open");
     }
 
     function closeTrackingModal() {
-        editingSellerOrderId = null;
+        editingOrderId = null;
         document.getElementById("trackingModal").classList.remove("open");
     }
 
     async function saveTrackingNumber() {
-        if (!editingSellerOrderId) return;
+        if (!editingOrderId) return;
         const val = document.getElementById("trackingInput").value.trim();
-        const targetOrder = sellerOrdersCache.find(o => String(o.id) === String(editingSellerOrderId));
-        const currentStatus = String(targetOrder?.status || "").toLowerCase();
 
-        const updatePayload = {
-            tracking_number: val || null,
-            tracing_number: val || null
-        };
-
-        if (val && (currentStatus === "pending" || currentStatus === "confirmed")) {
-            updatePayload.status = "shipped";
-        }
-
-        const { error } = await supabaseClient
+        const { error } = await window.supabaseClient
             .from("orders")
-            .update(updatePayload)
-            .eq("id", editingSellerOrderId);
+            .update({ tracing_number: val || null })
+            .eq("id", editingOrderId);
 
         if (error) {
             alert("Error saving tracking number: " + error.message);
@@ -808,8 +277,7 @@
         }
 
         closeTrackingModal();
-        loadSellerOrders();
-        loadBuyerOrders();
+        loadMySold();
     }
 
     function togglePartialAmount() {
@@ -818,7 +286,7 @@
     }
 
     function openReturnReviewByIndex(idx) {
-        const order = sellerOrdersCache[idx];
+        const order = soldOrdersCache[idx];
         if (!order) return;
         document.getElementById("rev-order-id").value = order.id;
         document.getElementById("rev-buyer-info").innerHTML = `
@@ -853,7 +321,7 @@
             ? "return_not_received"
             : (refundType === "full" ? "refunded_full" : (refundType === "partial" ? "refunded_partial" : "return_reviewed"));
 
-        const { error } = await supabaseClient
+        const { error } = await window.supabaseClient
             .from("orders")
             .update({
                 status: nextStatus,
@@ -869,14 +337,84 @@
         }
 
         closeReturnReviewModal();
-        loadSellerOrders();
-        loadBuyerOrders();
+        loadMySold();
     }
 
-    async function cancelSellerOrder(orderId) {
-        if (!confirm("Are you sure you want to cancel this order?")) return;
+    async function loadMySold() {
+        const soldBody = document.getElementById("sales-body");
+        if (!soldBody) return;
 
-        const { error } = await supabaseClient
+        if (!window.supabaseClient) {
+            soldBody.innerHTML = "<tr><td colspan='6'>Database connection missing (db-connect.js).</td></tr>";
+            return;
+        }
+
+        const { data: { user } } = await window.supabaseClient.auth.getUser();
+
+        if (!user) {
+            soldBody.innerHTML = "<tr><td colspan='6'>You must be logged in.</td></tr>";
+            return;
+        }
+
+        const { data, error } = await window.supabaseClient
+            .from("orders")
+            .select(`
+                *,
+                oras (
+                    id,
+                    brand,
+                    model,
+                    image_url
+                )
+            `)
+            .eq("seller_id", user.id);
+
+        if (error) {
+            console.error(error);
+            soldBody.innerHTML = "<tr><td colspan='6'>Error fetching data.</td></tr>";
+            return;
+        }
+
+        soldOrdersCache = data || [];
+
+        if (soldOrdersCache.length === 0) {
+            soldBody.innerHTML = "<tr><td colspan='6'>You have no sales yet.</td></tr>";
+            return;
+        }
+
+        soldBody.innerHTML = soldOrdersCache.map((order, idx) => {
+            const ora = order.oras;
+            const trackingVal = order.tracing_number || order.tracking_number || "";
+            const hasReturn = Boolean(order.return_reason || order.return_tracking_number || String(order.status || "").includes("return") || String(order.status || "").includes("refund"));
+            const imgUrl = ora ? resolveWatchImage(ora.image_url) : "";
+            const titleText = ora
+                ? `${escapeHtml(ora.brand || "")} ${escapeHtml(ora.model || "")}`.trim()
+                : `Watch #${escapeHtml(order.product_id)}`;
+
+            return `
+                <tr>
+                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="70" style="border-radius:6px;object-fit:cover;">` : "No photo"}</td>
+                    <td>${titleText}</td>
+                    <td>${escapeHtml(order.order_code || order.id)}</td>
+                    <td>${escapeHtml(order.status || "-")}</td>
+                    <td id="track-cell-${escapeHtml(order.id)}">${trackingVal ? escapeHtml(trackingVal) : "None"}</td>
+                    <td>
+                        <button type="button" class="btn-track" onclick="openTrackingModalByIndex(${idx})">Add/Edit</button>
+                        <br>
+                        ${hasReturn ? `<button type="button" class="btn-return-review" onclick="openReturnReviewByIndex(${idx})">Manage Return</button><br>` : ""}
+                        <button type="button" class="btn-cancel" onclick="anulloPorosine('${escapeHtml(order.id)}')">Cancel</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function anulloPorosine(orderId) {
+        if (!confirm("Are you sure you want to cancel this order?")) {
+            return;
+        }
+
+        const { error } = await window.supabaseClient
             .from("orders")
             .update({ status: "cancelled" })
             .eq("id", orderId);
@@ -887,53 +425,13 @@
         }
 
         alert("Order cancelled successfully.");
-        loadSellerOrders();
-        loadBuyerOrders();
-    }
-
-    async function loadMessageCount() {
-        if (!currentUser) return;
-        const { data: buyerChats } = await supabaseClient.from("conversations").select("unread_buyer").eq("buyer_id", currentUser.id);
-        const { data: sellerChats } = await supabaseClient.from("conversations").select("unread_seller").eq("seller_id", currentUser.id);
-
-        let total = 0;
-        buyerChats?.forEach(c => { total += c.unread_buyer || 0; });
-        sellerChats?.forEach(c => { total += c.unread_seller || 0; });
-
-        const countEl = document.getElementById("messageCount");
-        if (countEl) countEl.innerText = total;
-    }
-
-    async function initUnifiedOrdersPage() {
-        const { data: { user }, error } = await supabaseClient.auth.getUser();
-        if (error || !user) {
-            window.location.href = "login.html";
-            return;
-        }
-
-        currentUser = user;
-
-        const cleanEmail = String(user.email || "").trim().toLowerCase();
-        if (ADMIN_EMAILS.has(cleanEmail)) {
-            const adminBtn = document.getElementById("adminPanelLink");
-            if (adminBtn) adminBtn.style.display = "inline-flex";
-        }
-
-        if (window.location.hash === "#sold" || new URLSearchParams(window.location.search).get("tab") === "seller") {
-            switchRoleTab("seller");
-        }
-
-        await Promise.all([
-            loadBuyerOrders(),
-            loadSellerOrders(),
-            loadMessageCount()
-        ]);
+        loadMySold();
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initUnifiedOrdersPage);
+        document.addEventListener("DOMContentLoaded", loadMySold);
     } else {
-        initUnifiedOrdersPage();
+        loadMySold();
     }
 </script>
 

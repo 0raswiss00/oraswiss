@@ -19,10 +19,46 @@
             margin: 0;
         }
 
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            color: gold;
+        }
+
+        .top-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: #fff;
+            background: #181818;
+            border: 1px solid #333;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .nav-link:hover {
+            border-color: gold;
+            color: gold;
+        }
+
         .table-wrap {
             width: 100%;
             overflow-x: auto;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         table {
@@ -142,13 +178,18 @@
         }
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
-    <script src="db-connect.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
-<h1>Order Management (My Sold)</h1>
+<div class="top-bar">
+    <h1>Order Management (My Sold)</h1>
+    <div class="top-links">
+        <a href="orders.html" class="nav-link">🛍️ My Orders</a>
+        <a href="index.html" class="nav-link">← Home</a>
+    </div>
+</div>
 
 <div class="table-wrap">
     <table>
@@ -218,6 +259,11 @@
 </div>
 
 <script>
+    const SUPABASE_URL = "https://gnwsrmelmeqduhhmfmoa.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabaseClient = supabaseClient;
+
     let editingOrderId = null;
     let soldOrdersCache = [];
 
@@ -246,14 +292,14 @@
         if (!primary) return "";
         const clean = String(primary).trim();
         if (clean.startsWith("http")) return clean;
-        return "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + clean;
+        return `${SUPABASE_URL}/storage/v1/object/public/or-images/${clean}`;
     }
 
     function openTrackingModalByIndex(idx) {
         const order = soldOrdersCache[idx];
         if (!order) return;
         editingOrderId = order.id;
-        document.getElementById("trackingInput").value = order.tracing_number || order.tracking_number || "";
+        document.getElementById("trackingInput").value = order.tracking_number || order.tracing_number || "";
         document.getElementById("trackingModal").classList.add("open");
     }
 
@@ -265,10 +311,21 @@
     async function saveTrackingNumber() {
         if (!editingOrderId) return;
         const val = document.getElementById("trackingInput").value.trim();
+        const targetOrder = soldOrdersCache.find(o => String(o.id) === String(editingOrderId));
+        const currentStatus = String(targetOrder?.status || "").toLowerCase();
 
-        const { error } = await window.supabaseClient
+        const updatePayload = {
+            tracking_number: val || null,
+            tracing_number: val || null
+        };
+
+        if (val && (currentStatus === "pending" || currentStatus === "confirmed")) {
+            updatePayload.status = "shipped";
+        }
+
+        const { error } = await supabaseClient
             .from("orders")
-            .update({ tracing_number: val || null })
+            .update(updatePayload)
             .eq("id", editingOrderId);
 
         if (error) {
@@ -321,7 +378,7 @@
             ? "return_not_received"
             : (refundType === "full" ? "refunded_full" : (refundType === "partial" ? "refunded_partial" : "return_reviewed"));
 
-        const { error } = await window.supabaseClient
+        const { error } = await supabaseClient
             .from("orders")
             .update({
                 status: nextStatus,
@@ -344,56 +401,68 @@
         const soldBody = document.getElementById("sales-body");
         if (!soldBody) return;
 
-        if (!window.supabaseClient) {
-            soldBody.innerHTML = "<tr><td colspan='6'>Database connection missing (db-connect.js).</td></tr>";
-            return;
-        }
-
-        const { data: { user } } = await window.supabaseClient.auth.getUser();
+        const { data: { user } } = await supabaseClient.auth.getUser();
 
         if (!user) {
-            soldBody.innerHTML = "<tr><td colspan='6'>You must be logged in.</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>You must be logged in.</td></tr>";
             return;
         }
 
-        const { data, error } = await window.supabaseClient
+        const { data, error } = await supabaseClient
             .from("orders")
-            .select(`
-                *,
-                oras (
-                    id,
-                    brand,
-                    model,
-                    image_url
-                )
-            `)
-            .eq("seller_id", user.id);
+            .select("*")
+            .eq("seller_id", user.id)
+            .order("created_at", { ascending: false });
 
         if (error) {
             console.error(error);
-            soldBody.innerHTML = "<tr><td colspan='6'>Error fetching data.</td></tr>";
+            soldBody.innerHTML = `<tr><td colspan='6' style='text-align:center;color:#ff6b6b;'>Error fetching data: ${escapeHtml(error.message)}</td></tr>`;
             return;
         }
 
         soldOrdersCache = data || [];
 
         if (soldOrdersCache.length === 0) {
-            soldBody.innerHTML = "<tr><td colspan='6'>You have no sales yet.</td></tr>";
+            soldBody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>You have no sales yet.</td></tr>";
             return;
         }
 
+        const productIds = [...new Set(
+            soldOrdersCache
+                .map(o => o.product_id)
+                .filter(id => id !== null && id !== undefined && id !== "")
+        )];
+
+        let productsMap = new Map();
+        if (productIds.length > 0) {
+            const { data: orasRows } = await supabaseClient
+                .from("oras")
+                .select("id, brand, model, image_url")
+                .in("id", productIds);
+
+            if (Array.isArray(orasRows)) {
+                orasRows.forEach(item => productsMap.set(String(item.id), item));
+            }
+        }
+
         soldBody.innerHTML = soldOrdersCache.map((order, idx) => {
-            const ora = order.oras;
-            const trackingVal = order.tracing_number || order.tracking_number || "";
-            const hasReturn = Boolean(order.return_reason || order.return_tracking_number || String(order.status || "").includes("return") || String(order.status || "").includes("refund"));
-            const imgUrl = ora ? resolveWatchImage(ora.image_url) : "";
+            const ora = order.product_id != null ? productsMap.get(String(order.product_id)) : null;
+            const trackingVal = order.tracking_number || order.tracing_number || "";
+            const statusLower = String(order.status || "").toLowerCase();
+            const hasReturn = Boolean(
+                order.return_reason ||
+                order.return_tracking_number ||
+                statusLower.includes("return") ||
+                statusLower.includes("refund")
+            );
+            const imgUrl = ora ? resolveWatchImage(ora.image_url) : resolveWatchImage(order.image_url);
             const titleText = ora
                 ? `${escapeHtml(ora.brand || "")} ${escapeHtml(ora.model || "")}`.trim()
-                : `Watch #${escapeHtml(order.product_id)}`;
+                : escapeHtml(order.product_name || `Watch #${order.product_id || order.id}`);
 
             return `
                 <tr>
-                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="70" style="border-radius:6px;object-fit:cover;">` : "No photo"}</td>
+                    <td>${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${titleText}" width="70" style="border-radius:6px;object-fit:cover;" onerror="this.style.display='none';">` : "No photo"}</td>
                     <td>${titleText}</td>
                     <td>${escapeHtml(order.order_code || order.id)}</td>
                     <td>${escapeHtml(order.status || "-")}</td>
@@ -414,7 +483,7 @@
             return;
         }
 
-        const { error } = await window.supabaseClient
+        const { error } = await supabaseClient
             .from("orders")
             .update({ status: "cancelled" })
             .eq("id", orderId);

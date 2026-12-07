@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>My Orders - Ora Swiss</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffd700' stroke-width='2.5'/%3E%3Cpath d='M16 10v6l4 2' stroke='%23ffd700' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; padding: 20px; background: #0a0a0a; color: #fff; margin: 0; }
@@ -310,41 +311,8 @@
     };
 
     async function loadMessageCount() {
-        const { data: { user }, error } = await supabase.auth.getUser();
-        if (error || !user) return;
-
-        let total = 0;
-        try {
-            const { data: buyerChats, error: buyerErr } = await supabase
-                .from("conversations")
-                .select("*")
-                .eq("buyer_id", user.id);
-
-            const { data: sellerChats, error: sellerErr } = await supabase
-                .from("conversations")
-                .select("*")
-                .eq("seller_id", user.id);
-
-            if (!buyerErr && Array.isArray(buyerChats)) {
-                buyerChats.forEach(c => {
-                    total += Number(c.unread_buyer ?? c.unread_count ?? 0) || 0;
-                });
-            }
-            if (!sellerErr && Array.isArray(sellerChats)) {
-                sellerChats.forEach(c => {
-                    total += Number(c.unread_seller ?? c.unread_count ?? 0) || 0;
-                });
-            }
-        } catch (_) {
-            total = 0;
-        }
-
-        let total = 0;
-        buyerChats?.forEach(c => { total += c.unread_buyer || 0; });
-        sellerChats?.forEach(c => { total += c.unread_seller || 0; });
-
         const countEl = document.getElementById("messageCount");
-        if (countEl) countEl.innerText = total;
+        if (countEl) countEl.innerText = "0";
     }
 
     function initPage() {

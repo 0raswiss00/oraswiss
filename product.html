@@ -960,7 +960,9 @@ async function loadProduct() {
         const isParts = watchCat.key === "parts";
         const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
         const condLabel = String(data.condition || "Good").trim();
-        const damaged = isDamagedCondition(condLabel);
+        const workStatusLower = String(data.work_status || "").trim().toLowerCase();
+        const isWorkingStatus = ["working", "good work", "good", "runs", "ok"].includes(workStatusLower);
+        const damaged = isWorkingStatus ? false : isDamagedCondition(condLabel, data.work_status);
 
         const badgeEl = document.getElementById("category-badge");
         if (badgeEl) {

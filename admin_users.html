@@ -280,7 +280,7 @@
 
         <!-- LISTA E PËRDORUESVE -->
         <div class="users-list">
-            <h2>📋 Lista e Përdoruesve</h2>
+            <h2>📋 Lista e Përdoruesve të Regjistruar</h2>
             <button type="button" class="refresh-btn" onclick="loadAllData()">🔄 Përditëso Të Dhënat</button>
             <div id="users-container" class="loading">
                 <div class="spinner"></div>
@@ -305,7 +305,7 @@
     const ADMIN_SUPABASE_KEY = "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9";
     const adminSupabase = window.supabase.createClient(ADMIN_SUPABASE_URL, ADMIN_SUPABASE_KEY);
 
-    const ALLOWED_USER_EMAILS = new Set([
+    const ALLOWED_ADMIN_EMAILS = new Set([
         "celaardian42@gmail.com",
         "adicela899@gmail.com"
     ]);
@@ -315,7 +315,12 @@
     });
 
     function showLocation(locationName) {
-        alert("Vendndodhja e përdoruesit: " + (locationName || "Nuk është vendosur"));
+        alert("Adresa / Vendndodhja e përdoruesit: " + (locationName || "Nuk është vendosur"));
+    }
+
+    function isAuthorizedAdminEmail(email) {
+        const clean = String(email || "").trim().toLowerCase();
+        return ALLOWED_ADMIN_EMAILS.has(clean);
     }
 
     async function fetchTotalUsersCount(usersArray, fallbackCount) {
@@ -377,9 +382,13 @@
     }
 
     async function loadAllData() {
+        const usersContainer = document.getElementById("users-container");
+
         try {
-            const usersContainer = document.getElementById("users-container");
             usersContainer.innerHTML = '<div class="spinner"></div><p style="text-align:center; color:#FFD700;">Duke u lidhur me Supabase...</p>';
+
+            const { data: { user: currentAuthUser } } = await adminSupabase.auth.getUser();
+            const canViewAllUsers = isAuthorizedAdminEmail(currentAuthUser?.email);
 
             // 1. Merr Përdoruesit nga 'profiles' (ose 'users')
             let { data: users, count: userCount, error: userError } = await adminSupabase
@@ -411,46 +420,41 @@
 
             document.getElementById("count-orders").textContent = orderCount || 0;
 
-            // 4. Shfaq vetëm dy përdoruesit e lejuar në listën poshtë
-            const visibleUsers = (users || []).filter(user => {
-                const rawEmail = String(user.email || user.mail || "").trim().toLowerCase();
-                return ALLOWED_USER_EMAILS.has(rawEmail);
-            });
+            // 4. Shfaq të gjithë të regjistruarit VETËM nëse përdoruesi i loguar ka një nga dy email-et e lejuara
+            if (!canViewAllUsers) {
+                usersContainer.innerHTML = '<p class="empty">Lista e përdoruesve të regjistruar shfaqet vetëm kur jeni të identifikuar me celaardian42@gmail.com ose ADICELA899@GMAIL.COM.</p>';
+                return;
+            }
 
-            if (visibleUsers.length > 0) {
-                usersContainer.innerHTML = visibleUsers.map(user => {
-                    const normalizedEmail = String(user.email || user.mail || "").trim().toLowerCase();
-                    const userName = normalizedEmail === "adicela899@gmail.com"
-                        ? "Ardian Cela"
-                        : "ARDIAN CELA";
-                    const userEmail = normalizedEmail === "adicela899@gmail.com"
-                        ? "ADICELA899@GMAIL.COM"
-                        : "celaardian42@gmail.com";
-                    const userLocation = user.location || user.city || user.qyteti || user.address || 'Nuk ka vendndodhje';
+            if (users && users.length > 0) {
+                usersContainer.innerHTML = users.map(user => {
+                    const userName = user.full_name || user.username || user.name || user.emri || 'Përdorues Anonim';
+                    const userEmail = user.email || user.mail || 'N/A';
+                    const userAddress = user.address || user.adresa || user.location || user.city || user.qyteti || 'Nuk ka adresë';
                     const userId = user.id;
-                    const safeLocation = String(userLocation).replace(/'/g, "\\'");
+                    const safeAddress = String(userAddress).replace(/'/g, "\\'");
 
                     return `
                         <div class="user-card">
                             <div class="user-info">
                                 <h3>👤 ${userName}</h3>
                                 <p>Email: ${userEmail}</p>
-                                <p>Vendndodhja: <strong>${userLocation}</strong></p>
+                                <p>Adresa / Vendndodhja: <strong>${userAddress}</strong></p>
                             </div>
                             <div class="user-actions">
-                                <button type="button" class="btn btn-location" onclick="showLocation('${safeLocation}')">📍 Vendndodhja</button>
+                                <button type="button" class="btn btn-location" onclick="showLocation('${safeAddress}')">📍 Adresa</button>
                                 <a href="artikujt_e_perdoruesit.html?id=${userId}" class="btn btn-articles">📦 Artikujt e tij</a>
                             </div>
                         </div>
                     `;
                 }).join('');
             } else {
-                usersContainer.innerHTML = '<p class="empty">Nuk u gjetën përdoruesit e specifikuar në bazën e të dhënave.</p>';
+                usersContainer.innerHTML = '<p class="empty">Nuk u gjet asnjë përdorues në bazën e të dhënave.</p>';
             }
 
         } catch (error) {
             console.error("Gabim në ngarkim:", error);
-            document.getElementById("users-container").innerHTML = `<div class="error">Gabim gjatë lidhjes me Supabase: ${error.message}</div>`;
+            usersContainer.innerHTML = `<div class="error">Gabim gjatë lidhjes me Supabase: ${error.message}</div>`;
         }
     }
 

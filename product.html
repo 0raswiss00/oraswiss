@@ -84,16 +84,33 @@
             const SUPABASE_ANON_KEY = 'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9';
 
             const endpoints = [
-                `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=brand,model,reference,caliber,price,description,image_url`,
-                `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,price,description,image_url`
+                {
+                    table: 'oras',
+                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
+                },
+                {
+                    table: 'bracelets_straps',
+                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_provider,shipping_time,shipping_days,description,image_url`
+                }
             ];
+
+            function isSeoPartsCategory(cat) {
+                const c = String(cat || '').trim().toLowerCase();
+                return ['parts', 'movement parts', 'movement_parts', 'part', 'movement', 'movement_completed', 'movement_incomplete', 'movements'].includes(c);
+            }
+
+            function isSeoDamagedCondition(cond) {
+                const c = String(cond || '').trim().toLowerCase();
+                return ['damaged', 'broken', 'not working', 'not good', 'repair', 'demtuar'].some(k => c.includes(k));
+            }
 
             (async function () {
                 let product = null;
+                let sourceTable = 'oras';
 
-                for (const endpoint of endpoints) {
+                for (const ep of endpoints) {
                     try {
-                        const response = await fetch(endpoint, {
+                        const response = await fetch(ep.url, {
                             headers: {
                                 'apikey': SUPABASE_ANON_KEY,
                                 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
@@ -103,6 +120,7 @@
                         const rows = await response.json();
                         if (Array.isArray(rows) && rows.length > 0) {
                             product = rows[0];
+                            sourceTable = ep.table;
                             break;
                         }
                     } catch (e) {}
@@ -110,19 +128,41 @@
 
                 if (!product) return;
 
-                const brand = product.brand || '';
-                const model = product.model || '';
-                const refPart = product.reference ? `Ref. ${product.reference}` : '';
-                const calPart = product.caliber ? `Cal. ${product.caliber}` : '';
-                const codePart = [refPart, calPart].filter(Boolean).join(' ');
+                const isParts = sourceTable === 'oras' && isSeoPartsCategory(product.category);
+                const brand = String(product.brand || '').trim();
+                const model = String(product.model || '').trim();
 
-                const productName = [brand, model, codePart].filter(Boolean).join(' ') || 'Ora Swiss Item';
+                const primaryCode = isParts
+                    ? (product.caliber ? `Cal. ${product.caliber}` : '')
+                    : (product.reference ? `Ref. ${product.reference}` : '');
+
+                const qtyVal = Number(product.quantity) > 0 ? Number(product.quantity) : 1;
+                const condLabel = String(product.condition || 'Good').trim();
                 const priceText = product.price ? `${product.price} EUR` : '';
-                const description = product.description
-                    ? String(product.description).slice(0, 155)
-                    : `${productName} - Luxury watch & horology available at Ora Swiss.${priceText ? ' Price: ' + priceText : ''}`;
 
-                const rawSku = String(product.reference || product.caliber || `OS-${seoProductId}`).trim();
+                const shippingProvider = String(product.shipping_provider || '').trim();
+                const shippingTime = String(product.shipping_time || '').trim();
+                const dispatchDays = String(product.shipping_days || '').trim();
+
+                const shippingSummary = [
+                    shippingProvider ? `Courier: ${shippingProvider}` : '',
+                    shippingTime ? `Transit: ${shippingTime}` : '',
+                    dispatchDays ? `Dispatch after payment: ${dispatchDays}` : ''
+                ].filter(Boolean).join(' | ');
+
+                const productName = [brand, model, primaryCode].filter(Boolean).join(' ') || 'Ora Swiss Item';
+                const seoMetaLine = [
+                    `Qty: ${qtyVal} pcs`,
+                    `Condition: ${condLabel}`,
+                    priceText ? `Price: ${priceText}` : '',
+                    shippingSummary
+                ].filter(Boolean).join(' • ');
+
+                const description = product.description
+                    ? `${seoMetaLine} — ${String(product.description).trim()}`.slice(0, 160)
+                    : `${productName} • ${seoMetaLine} | Ora Swiss`.slice(0, 160);
+
+                const rawSku = String((isParts ? product.caliber : product.reference) || product.reference || product.caliber || `OS-${seoProductId}`).trim();
                 const cleanSku = rawSku.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').slice(0, 50) || `OS-${seoProductId}`;
 
                 let images = [];
@@ -143,13 +183,13 @@
                         : `${SUPABASE_URL}/storage/v1/object/public/or-images/${img}`
                 );
 
-                document.title = `${productName} | Ora Swiss`;
+                document.title = `${productName}${priceText ? ' - ' + priceText : ''} | Ora Swiss`;
 
                 const descriptionMeta = document.querySelector('meta[name="description"]');
                 if (descriptionMeta) descriptionMeta.setAttribute('content', description);
 
                 const ogTitle = document.getElementById('ogTitle');
-                if (ogTitle) ogTitle.setAttribute('content', `${productName} | Ora Swiss`);
+                if (ogTitle) ogTitle.setAttribute('content', `${productName}${priceText ? ' - ' + priceText : ''} | Ora Swiss`);
 
                 const ogDescription = document.getElementById('ogDescription');
                 if (ogDescription) ogDescription.setAttribute('content', description);
@@ -164,9 +204,22 @@
                     },
                     "model": model,
                     "sku": cleanSku,
+                    "mpn": isParts ? (product.caliber || cleanSku) : (product.reference || cleanSku),
+                    "itemCondition": isSeoDamagedCondition(condLabel)
+                        ? "https://schema.org/DamagedCondition"
+                        : (condLabel.toLowerCase() === 'new' || condLabel.toLowerCase() === 'unworn'
+                            ? "https://schema.org/NewCondition"
+                            : "https://schema.org/UsedCondition"),
                     "image": resolvedImages,
                     "url": cleanCanonicalUrl,
-                    "description": description
+                    "description": description,
+                    "additionalProperty": [
+                        { "@type": "PropertyValue", "name": "Quantity", "value": String(qtyVal) },
+                        { "@type": "PropertyValue", "name": "Condition", "value": condLabel },
+                        ...(shippingProvider ? [{ "@type": "PropertyValue", "name": "Shipping Service Type", "value": shippingProvider }] : []),
+                        ...(shippingTime ? [{ "@type": "PropertyValue", "name": "Arrival / Shipping Time", "value": shippingTime }] : []),
+                        ...(dispatchDays ? [{ "@type": "PropertyValue", "name": "Dispatch After Payment", "value": dispatchDays }] : [])
+                    ]
                 };
 
                 if (product.price) {
@@ -174,7 +227,7 @@
                         "@type": "Offer",
                         "priceCurrency": "EUR",
                         "price": Number(product.price),
-                        "availability": "https://schema.org/InStock",
+                        "availability": qtyVal > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
                         "url": cleanCanonicalUrl,
                         "hasMerchantReturnPolicy": {
                             "@type": "MerchantReturnPolicy",
@@ -210,7 +263,7 @@
                                 "transitTime": {
                                     "@type": "QuantitativeValue",
                                     "minValue": 3,
-                                    "maxValue": 12,
+                                    "maxValue": 15,
                                     "unitCode": "DAY"
                                 }
                             }
@@ -241,7 +294,16 @@
         .details { padding: 20px; max-width: 900px; margin: auto; position: relative; }
 
         .brand { font-size: 18px; color: #aaa; margin-bottom: 4px; }
-        .model { font-size: 30px; font-weight: bold; margin-bottom: 15px; display: block; }
+        .model { font-size: 30px; font-weight: bold; margin-bottom: 6px; display: block; }
+        .code-line { font-size: 14px; color: #bbb; margin-bottom: 10px; font-weight: bold; }
+
+        .top-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
 
         .cat-pill {
             display: inline-block;
@@ -252,10 +314,35 @@
             font-weight: bold;
             padding: 4px 10px;
             border-radius: 999px;
-            margin-bottom: 10px;
         }
 
-        .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .status-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-qty {
+            background: #1f2937;
+            color: #60a5fa;
+            border: 1px solid #374151;
+        }
+
+        .badge-good {
+            background: #064e3b;
+            color: #34d399;
+            border: 1px solid #065f46;
+        }
+
+        .badge-damaged {
+            background: #450a0a;
+            color: #f87171;
+            border: 1px solid #7f1d1d;
+        }
+
+        .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
@@ -484,9 +571,15 @@
             </div>
         </div>
 
-        <span class="cat-pill" id="category-badge">Category</span>
+        <div class="top-badges-row">
+            <span class="cat-pill" id="category-badge">Category</span>
+            <span class="status-badge badge-qty" id="qty-badge">Qty: 1 pcs</span>
+            <span class="status-badge badge-good" id="condition-badge">Good</span>
+        </div>
+
         <div class="brand" id="brand">-</div>
         <div class="model" id="model">-</div>
+        <div class="code-line" id="code-line" style="display:none;"></div>
 
         <div class="price-country-row">
             <div class="price" id="top-price">-</div>
@@ -623,8 +716,9 @@ function normalizeWatchCategory(urlCat, rowCat) {
     return { key: "luxury", label: "Luxury" };
 }
 
-function isExplicitlyEnabled(val) {
-    return val === true || val === "true" || val === 1 || val === "1";
+function isDamagedCondition(condVal) {
+    const c = String(condVal || "").trim().toLowerCase();
+    return ["damaged", "broken", "not working", "not good", "repair", "demtuar"].some(k => c.includes(k));
 }
 
 function hasMeaningfulValue(val) {
@@ -818,24 +912,53 @@ async function loadProduct() {
         if (favBtn) favBtn.textContent = "♥ Liked";
     }
 
-    const tableName = (urlCategory === "bracelets_straps") ? "bracelets_straps" : "oras";
+    let tableName = (urlCategory === "bracelets_straps") ? "bracelets_straps" : "oras";
 
     try {
-        const { data, error } = await supabaseClient
+        let { data, error } = await supabaseClient
             .from(tableName)
             .select("*")
             .eq("id", productId)
             .single();
 
+        if ((error || !data) && !urlCategory) {
+            const fallback = await supabaseClient
+                .from("bracelets_straps")
+                .select("*")
+                .eq("id", productId)
+                .single();
+            if (!fallback.error && fallback.data) {
+                data = fallback.data;
+                tableName = "bracelets_straps";
+                error = null;
+            }
+        }
+
         if (error) throw error;
         currentProductData = data;
 
-        const watchCat = normalizeWatchCategory(urlCategory, data.category);
+        const watchCat = tableName === "bracelets_straps"
+            ? { key: "bracelets_straps", label: "Bracelets / Straps" }
+            : normalizeWatchCategory(urlCategory, data.category);
         const isParts = watchCat.key === "parts";
+        const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
+        const condLabel = String(data.condition || "Good").trim();
+        const damaged = isDamagedCondition(condLabel);
 
         const badgeEl = document.getElementById("category-badge");
         if (badgeEl) {
             badgeEl.textContent = watchCat.label;
+        }
+
+        const qtyBadgeEl = document.getElementById("qty-badge");
+        if (qtyBadgeEl) {
+            qtyBadgeEl.textContent = `Qty: ${qtyValue} pcs`;
+        }
+
+        const condBadgeEl = document.getElementById("condition-badge");
+        if (condBadgeEl) {
+            condBadgeEl.textContent = condLabel;
+            condBadgeEl.className = `status-badge ${damaged ? "badge-damaged" : "badge-good"}`;
         }
 
         currentImages = resolveProductImages(data.image_url);
@@ -844,6 +967,20 @@ async function loadProduct() {
 
         document.getElementById("brand").textContent = data.brand || "-";
         document.getElementById("model").textContent = data.model || data.reference || "-";
+
+        const codeLineEl = document.getElementById("code-line");
+        if (codeLineEl) {
+            const codeText = isParts
+                ? (data.caliber ? `Cal. ${data.caliber}` : "")
+                : (data.reference ? `Ref. ${data.reference}` : "");
+            if (codeText) {
+                codeLineEl.textContent = codeText;
+                codeLineEl.style.display = "block";
+            } else {
+                codeLineEl.style.display = "none";
+            }
+        }
+
         document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
 
         let serviceText = "N/A";
@@ -876,12 +1013,11 @@ async function loadProduct() {
         const glassEnabled = !isParts && hasMeaningfulValue(data.glass);
 
         const specsEl = document.getElementById("specs");
-        const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
 
         const specRows = [
             ["Category", watchCat.label],
-            ["Quantity", String(qtyValue)],
-            ["Condition", formatSpecVal(data.condition)],
+            ["Quantity", `${qtyValue} pcs`],
+            ["Condition", condLabel],
             ["Reference", formatSpecVal(data.reference)],
             ["Serial Number", formatSpecVal(data.serial_number || data.serial)],
             ["Movement", formatSpecVal(data.movement)],

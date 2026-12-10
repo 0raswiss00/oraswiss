@@ -3,169 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-9BL3F6D1QB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-9BL3F6D1QB');
-</script>
-
-<title>Add New Watch</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Add New Watch - Ora Swiss</title>
 <style>
 body {
-    background:#111;
-    color:white;
-    font-family:Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 15px;
 }
 
 form {
-    max-width:600px;
-    margin:30px auto;
-    background:#1b1b1b;
-    padding:25px;
-    border-radius:10px;
-}
-
-h2 {
-    text-align:center;
+    max-width: 650px;
+    margin: 15px auto 40px auto;
+    background: #1b1b1b;
+    padding: 25px;
+    border-radius: 10px;
+    box-sizing: border-box;
 }
 
 label {
-    display:block;
-    margin-top:12px;
-    margin-bottom:5px;
-    color:#ccc;
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    color: #ccc;
 }
 
 input, select, textarea {
-    width:100%;
-    padding:10px;
-    background:#222;
-    color:white;
-    border:1px solid #444;
-    border-radius:5px;
-    box-sizing:border-box;
+    width: 100%;
+    padding: 10px;
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-family: inherit;
 }
 
 .row {
-    display:flex;
-    gap:15px;
-    margin-top:10px;
-}
-
-.row > * {
-    flex:1;
-}
-
-.radio-row {
-    display:flex;
-    gap:20px;
-    margin-top:15px;
-}
-
-.radio-row label {
-    display:flex;
-    align-items:center;
-    gap:5px;
-}
-
-.radio-row input {
-    width:auto;
-}
-
-.checkbox-row {
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    margin-top:15px;
-}
-
-.checkbox-row label {
-    display:flex;
-    flex-direction:column;
-    gap:5px;
-}
-
-button {
-    width:100%;
-    margin-top:20px;
-    padding:12px;
-    background:#c9a227;
-    color:white;
-    border:none;
-    border-radius:5px;
-    font-size:16px;
-    cursor:pointer;
-}
-
-button:hover {
-    opacity:.8;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
 }
 
 .movement-preset-box {
-    background:#151515;
-    border:1px solid #c9a227;
-    border-radius:8px;
-    padding:14px;
-    margin-top:14px;
+    background: #141414;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
 }
 
-.btn-quick-mp {
-    width:auto;
-    margin-top:10px;
-    padding:8px 12px;
-    font-size:13px;
-    font-weight:bold;
-    background:#242424;
-    color:#ffd900;
-    border:1px solid #c9a227;
-    border-radius:6px;
+.btn-quick-mp, .btn-toggle-mov-size, #goBracelets {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: #d4af37;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-.btn-toggle-mov-size {
-    width:auto;
-    margin-top:8px;
-    padding:7px 12px;
-    font-size:12px;
-    font-weight:bold;
-    background:#222;
-    color:#ffd900;
-    border:1px solid #555;
-    border-radius:6px;
-}
-
-@media(max-width:600px){
-    .row {
-        flex-direction:column;
-    }
+button[type="submit"] {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #c9a227;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
 }
 </style>
 </head>
 <body>
-
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 5px 0; margin-bottom: 15px;">
-    <button 
-        type="button" 
-        onclick="window.location.href='index.html'" 
-        style="
-            background:#d4af37;
-            color:#000;
-            border:none;
-            border-radius:4px;
-            font-size:12px;
-            font-weight:bold;
-            cursor:pointer;
-            padding:3px 7px;
-            width:auto;
-            height:22px;
-        ">
-        Back
-    </button>
-</div>
 
 <div>
     <h2 style="margin: 0; font-size: 18px; color: #fff; text-align: center;">
@@ -176,7 +92,7 @@ button:hover {
 
 <form id="sellForm">
 
-    <label>Category</label>
+    <label for="category">Category</label>
     <select id="category">
         <option value="luxury">Luxury</option>
         <option value="vintage">Vintage</option>
@@ -186,15 +102,15 @@ button:hover {
         <option value="movement_incomplete">Movement Incomplete</option>
         <option value="bracelets_straps">Bracelets / Straps</option>
     </select>
-  
+
     <!-- Buton i shpejtë për të kaluar direkt te Movement Parts -->
     <button type="button" id="quickMovementPartBtn" class="btn-quick-mp" style="display:none;">
-        ⚙️ Quick Movement Part Setup (10 Calibers)
+        ⚙️ Quick Movement Part Setup (Calibers)
     </button>
 
     <div id="parts_category_box" style="display:none; margin-top:15px;">
 
-        <label>Part Type</label>
+        <label for="part_type">Part Type</label>
         <select id="part_type">
             <option value="">Select Part Type</option>
             <option value="movement_part">1. Movement Part</option>
@@ -202,39 +118,39 @@ button:hover {
             <option value="Winding Module / Bridge Complete">3. Winding Module / Bridge Complete</option>
             <option value="Main Plate / Base Plate">4. Main Plate / Base Plate</option>
             <option value="Train Wheel Bridge">5. Train Wheel Bridge</option>
-            <option value="Complete Automatk Device Winding Module">5.Complete Automatk Device Winding Module</option>
+            <option value="Complete Automatk Device Winding Module">5. Complete Automatk Device Winding Module</option>
             <option value="Automatk Winding Module">5. Automatk Winding Module</option>
-            <option value="Wheel Lever">6.Wheel Lever</option>
-            <option value="Oscillating weight axle (rotor post)">6.Oscillating weight axle (rotor post)</option>
-            <option value="Bridge">7.Bridge</option>
-            <option value="Chronograph Bridge">7.Chronograph Bridge</option>
-            <option value="Friction Spring Chronograph">7.Friction Spring Chronograph</option>
-            <option value="Barrel Bridge">7.Barrel Bridge</option>
+            <option value="Wheel Lever">6. Wheel Lever</option>
+            <option value="Oscillating weight axle (rotor post)">6. Oscillating weight axle (rotor post)</option>
+            <option value="Bridge">7. Bridge</option>
+            <option value="Chronograph Bridge">7. Chronograph Bridge</option>
+            <option value="Friction Spring Chronograph">7. Friction Spring Chronograph</option>
+            <option value="Barrel Bridge">7. Barrel Bridge</option>
             <option value="balance">8. Balance</option>
-            <option value="barrel">9.Barrel</option>
-            <option value="crown">9.Crown</option>
+            <option value="barrel">9. Barrel</option>
+            <option value="crown">9. Crown</option>
             <option value="dial">10. Dial</option>
-            <option value="hands">11.Hands</option>
+            <option value="hands">11. Hands</option>
             <option value="calendar_date">12. Calendar Date</option>
-            <option value="calendar_day_date">13.Calendar Day Date</option>
+            <option value="calendar_day_date">13. Calendar Day Date</option>
             <option value="monophase">14. Monophase</option>
             <option value="bracelet">15. Bracelet</option>
             <option value="crystal">17. Crystal</option>
-            <option value="push_button">18.Push Button</option>
-            <option value="Escape Wheel">19.Escape Wheel</option>
-            <option value="Second Wheel">20.Second Wheel</option>
-            <option value="THerd Wheel">21.THerd Wheel</option>
-            <option value="Fourth Wheel">22.Fourth Wheel</option>
-            <option value="Minut Counting Wheel">23.Minut Counting Wheel</option>
-            <option value="Great Wheel">23.Great Wheel</option>
+            <option value="push_button">18. Push Button</option>
+            <option value="Escape Wheel">19. Escape Wheel</option>
+            <option value="Second Wheel">20. Second Wheel</option>
+            <option value="THerd Wheel">21. THerd Wheel</option>
+            <option value="Fourth Wheel">22. Fourth Wheel</option>
+            <option value="Minut Counting Wheel">23. Minut Counting Wheel</option>
+            <option value="Great Wheel">23. Great Wheel</option>
             <option value="mainplate">Main Plate (Pllaka kryesore)</option>
             <option value="barrel_bridge">Barrel Bridge (Ura e fuçisë)</option>
-            <option value="barrel_drum">Mainspring Barrel & Drum (Fuçia e sustës kryesore)</option>
+            <option value="barrel_drum">Mainspring Barrel &amp; Drum (Fuçia e sustës kryesore)</option>
             <option value="mainspring">Mainspring (Susta kryesore)</option>
             <option value="arbor">Barrel Arbor (Boshti i fuçisë)</option>
             <option value="ratchet_wheel">Ratchet Wheel (Rrota me dhëmbëza / kllapë)</option>
             <option value="crown_wheel">Crown Wheel (Rrota e kurorës)</option>
-            <option value="click_spring">Click & Click Spring (Kllapa e bllokimit & susta)</option>
+            <option value="click_spring">Click &amp; Click Spring (Kllapa e bllokimit &amp; susta)</option>
             <option value="center_wheel">Center Wheel (Rrota e qendrës / minutave)</option>
             <option value="third_wheel">Third Wheel (Rrota e tretë)</option>
             <option value="fourth_wheel">Fourth Wheel (Rrota e katërt / sekondave)</option>
@@ -259,7 +175,7 @@ button:hover {
             <option value="cannon_pinion">Cannon Pinion (Pinioni i minutave)</option>
             <option value="minute_wheel">Minute Wheel (Rrota e minutave)</option>
             <option value="hour_wheel">Hour Wheel (Rrota e orëve)</option>
-            <option value="date_jumper">Date Jumper & Ring (Unaza & leva e datës)</option>
+            <option value="date_jumper">Date Jumper &amp; Ring (Unaza &amp; leva e datës)</option>
             <option value="date_corrector">Quickset Date Corrector (Korrektori i shpejtë i datës)</option>
             <option value="chrono_column_wheel">Column Wheel (Rrota me kolona e kronografit)</option>
             <option value="chrono_coupling_clutch">Horizontal / Vertical Clutch (Kllapa e lidhjes së kronografit)</option>
@@ -273,35 +189,31 @@ button:hover {
             <option value="chrono_brake_lever">Friction / Brake Lever (Leva e frenimit / fërkimit)</option>
             <option value="chrono_bridges">Chronograph Bridges (Urat e kronografit)</option>
             <option value="jewels">Synthetic Ruby Jewels (Gurët rubin)</option>
-            <option value="screws_pins">Movement Screws & Pins (Vidat dhe pinet e mekanizmit)</option>
-            <option value="martello azzeramento">24.martello azzeramento</option>
-            <option value="Mobile Di Riduzione Grupo Automatico">25.Mobile Di Riduzione Grupo Automatico</option>
-            <option value="Minut Pinion Bridge">26.Minut Pinion Bridge</option>
-            <option value="Minut Pinion Friction-Sprong">27.Minut Pinion Friction-Sprong</option>
-            <option value="Rinvio Superiore Della Minuteria">28.Rinvio Superiore Della Minuteria</option>
-
-          
-            <option value="Coupling Clutch Spring">29.Coupling Clutch Spring</option>
-            <option value="Coupling Clutch Mounted">29.Coupling Clutch Mounted</option>
-            <option value="Date Jumper">30.Date Jumper</option>
-            <option value="Second Pinion">31.Second Pinion</option>
-            <option value="Seting Lever Spring">32.Seting Lever Spring</option>
-            <option value="Intermediate Setting Wheel">33.Intermediate Setting Wheel</option>
-            <option value="Clutuch Drive">33.Clutuch Drive </option>
+            <option value="screws_pins">Movement Screws &amp; Pins (Vidat dhe pinet e mekanizmit)</option>
+            <option value="martello azzeramento">24. martello azzeramento</option>
+            <option value="Mobile Di Riduzione Grupo Automatico">25. Mobile Di Riduzione Grupo Automatico</option>
+            <option value="Minut Pinion Bridge">26. Minut Pinion Bridge</option>
+            <option value="Minut Pinion Friction-Sprong">27. Minut Pinion Friction-Sprong</option>
+            <option value="Rinvio Superiore Della Minuteria">28. Rinvio Superiore Della Minuteria</option>
+            <option value="Coupling Clutch Spring">29. Coupling Clutch Spring</option>
+            <option value="Coupling Clutch Mounted">29. Coupling Clutch Mounted</option>
+            <option value="Date Jumper">30. Date Jumper</option>
+            <option value="Second Pinion">31. Second Pinion</option>
+            <option value="Seting Lever Spring">32. Seting Lever Spring</option>
+            <option value="Intermediate Setting Wheel">33. Intermediate Setting Wheel</option>
+            <option value="Clutuch Drive">33. Clutuch Drive</option>
             <option value="other">34. Other / Custom Part</option>
         </select>
 
-        <!-- Blloku i dedikuar për 10 kalibrat e gatshëm, pjesët, sasinë dhe gjendjen -->
         <div id="movement_presets_box" class="movement-preset-box" style="display:none;">
             <div style="font-weight:bold; color:#ffd900; margin-bottom:8px;">
                 Movement Caliber &amp; Part Presets
             </div>
 
-            <label>Select Caliber (10 Ready Calibers)</label>
+            <label for="preset_caliber">Select Caliber</label>
             <select id="preset_caliber">
                 <option value="">-- Choose Caliber --</option>
-
-                <option value="Zenith 400">Zenith 400 </option>
+                <option value="Zenith 400">Zenith 400</option>
                 <option value="Rolex 3155">Rolex 3155</option>
                 <option value="Rolex 3135">Rolex 3135</option>
                 <option value="Rolex Gmt 3186">Rolex Gmt 3186</option>
@@ -312,22 +224,22 @@ button:hover {
                 <option value="Rolex 1530">Rolex 1530</option>
                 <option value="Rolex 3035">Rolex 3035</option>
                 <option value="Rolex 2030">Rolex 2030</option>
-
                 <option value="Valjoux 72">Valjoux 72</option>
                 <option value="Valjoux 23">Valjoux 23</option>
                 <option value="Valjoux 22">Valjoux 22</option>
                 <option value="Omega Cal. 801">Omega Cal. 801</option>
                 <option value="ETA 2892-A2">ETA 2892-A2</option>
+                <option value="ETA 2892">ETA 2892</option>
                 <option value="Valjoux 7750">Valjoux 7750</option>
                 <option value="Omega Cal. 565">Omega Cal. 565</option>
                 <option value="Omega Cal. 285">Omega Cal. 285</option>
                 <option value="Omega Cal. 265">Omega Cal. 265</option>
                 <option value="Longines 30L">Longines 30L</option>
-                <option value="frederic_piguet_part">Frédéric Piguet Movement Part (Pjesë mekanizmi Frédéric Piguet)</option>
-        
+                <option value="Frédéric Piguet 1270">Frédéric Piguet 1270</option>
                 <option value="ETA 6497 / 6498">ETA 6497 / 6498</option>
             </select>
 
+            <label for="preset_part_name">Part Name Preset</label>
             <select id="preset_part_name">
                 <option value="">-- Choose Part Name --</option>
                 <optgroup label="Current Presets">
@@ -350,7 +262,6 @@ button:hover {
                     <option value="Automatic Rotor">Automatic Rotor</option>
                     <option value="Oscillating weight axle (rotor post)">Oscillating weight axle (rotor post)</option>
                     <option value="Bridge / Chornograph">Bridge / Chornograph</option>
-                    
                     <option value="Friction Spring Chronograph">Friction Spring Chronograph</option>
                     <option value="Chronograph Lever / Bridge">Chronograph Lever / Bridge</option>
                 </optgroup>
@@ -364,13 +275,13 @@ button:hover {
                     <option value="Fourth Wheel">Fourth Wheel</option>
                     <option value="Great Wheel">Great Wheel</option>
                     <option value="Second Wheel">Second Wheel</option>
-                    <option value="THird Wheel">THird Wheel</option>          
+                    <option value="THird Wheel">THird Wheel</option>
                     <option value="Train Wheel Bridge">Train Wheel Bridge</option>
                     <option value="Hairspring / Balance Spring">Hairspring / Balance Spring</option>
                     <option value="Balance Cock">Balance Cock</option>
                     <option value="Incabloc / Shock Spring">Incabloc / Shock Spring</option>
                     <option value="Pallet Fork">Pallet Fork</option>
-                    <option value="Pallet Bridge">Pallet Bridge</option>  
+                    <option value="Pallet Bridge">Pallet Bridge</option>
                     <option value="Spring Lever">Spring Lever</option>
                     <option value="Seting Lever Spring">Seting Lever Spring</option>
                     <option value="Setting Lever">Setting Lever</option>
@@ -383,7 +294,6 @@ button:hover {
                     <option value="Crown Wheel">Crown Wheel</option>
                     <option value="Click & Click Spring">Click &amp; Click Spring</option>
                     <option value="Mobile Di Riduzione Grupo Automatico">Mobile Di Riduzione Grupo Automatico</option>
-                    <option value="Cannon Pinion">Cannon Pinion</option>
                     <option value="Minute Wheel">Minute Wheel</option>
                     <option value="Hour Wheel">Hour Wheel</option>
                     <option value="Calendar Jumper & Spring">Calendar Jumper &amp; Spring</option>
@@ -429,7 +339,7 @@ button:hover {
 
             <div class="row">
                 <div>
-                    <label>Quantity (Qty)</label>
+                    <label for="preset_qty">Quantity (Qty)</label>
                     <select id="preset_qty">
                         <option value="1">1 pc</option>
                         <option value="2">2 pcs</option>
@@ -441,7 +351,7 @@ button:hover {
                 </div>
 
                 <div>
-                    <label>Part Condition</label>
+                    <label for="preset_condition_state">Part Condition</label>
                     <select id="preset_condition_state">
                         <option value="Good / Working">Good / Working</option>
                         <option value="Damaged / For Repair">Damaged / For Repair</option>
@@ -451,7 +361,7 @@ button:hover {
         </div>
 
         <div id="custom_part_box" style="display:block; margin-top:15px;">
-            <label>Part Name</label>
+            <label for="custom_part_name">Part Name</label>
             <input
                 id="custom_part_name"
                 type="text"
@@ -466,7 +376,10 @@ button:hover {
     </button>
 
     <div class="row">
+        <label for="brand">Brand</label>
         <input id="brand" type="text" placeholder="Brand" required>
+
+        <label for="model">Model / Part</label>
         <input id="model" type="text" placeholder="Model / Part" required>
 
         <label for="reference">Reference:</label>
@@ -475,15 +388,14 @@ button:hover {
         <label for="caliber">Caliber:</label>
         <input id="caliber" type="text" placeholder="Caliber number">
 
-        <label>Price (€)</label>
+        <label for="price">Price (€)</label>
         <input id="price" type="number" min="0" step="1" placeholder="Price in EUR" required>
     </div>
 
-    <!-- Sasia për të gjitha kategoritë (default 1, si te product.html) -->
     <label for="quantity">Quantity (Qty)</label>
     <input id="quantity" type="number" min="1" step="1" value="1" required>
 
-    <label>Condition</label>
+    <label for="condition">Condition</label>
     <select id="condition" name="condition">
         <option value="">Select the state...</option>
         <option value="New">New</option>
@@ -511,11 +423,11 @@ button:hover {
       <option value="Ceramic bezel">Ceramic bezel</option>
       <option value="Other">Other</option>
     </select>
-  
-    <label>Material</label>
+
+    <label for="material">Material</label>
     <input id="material" name="material" type="text" placeholder="Steel, Gold, Titanium...">
 
-    <label>Gender</label>
+    <label for="gender">Gender</label>
     <select id="gender">
         <option value="">Select Gender</option>
         <option>Men</option>
@@ -525,7 +437,7 @@ button:hover {
         <option>Unisex</option>
     </select>
 
-    <label>Dial Color</label>
+    <label for="dial_color">Dial Color</label>
     <select id="dial_color">
         <option value="">Select Dial Color</option>
         <option>Black</option>
@@ -537,48 +449,44 @@ button:hover {
         <option>Brown</option>
         <option>Grey</option>
         <option>Gold</option>
-        <option>Rose Gold</option>
-        <option>Champagne</option>
-        <option>Beige</option>
-        <option>Cream</option>
-        <option>Yellow</option>
-        <option>Orange</option>
-        <option>Purple</option>
-        <option>Pink</option>
-        <option>Turquoise</option>
-        <option>Ice Blue</option>
-        <option>Skeleton</option>
-        <option>Mother of Pearl</option>
-        <option>Meteorite</option>
-        <option>Salmon</option>
-        <option>Other</option>
+        <option value="Rose Gold">Rose Gold</option>
+        <option value="Champagne">Champagne</option>
+        <option value="Beige</option>
+        <option value="Cream</option>
+        <option value="Yellow</option>
+        <option value="Orange</option>
+        <option value="Purple</option>
+        <option value="Pink</option>
+        <option value="Turquoise</option>
+        <option value="Ice Blue</option>
+        <option value="Skeleton</option>
+        <option value="Mother of Pearl</option>
+        <option value="Meteorite</option>
+        <option value="Salmon</option>
+        <option value="Other</option>
     </select>
 
-    <label>Net Weight (g)</label>
-    <input id="net_weight"
-           type="number"
-           step="0.01"
-           placeholder="Net weight of the item only, without packaging">
+    <label for="net_weight">Net Weight (g)</label>
+    <input id="net_weight" type="number" step="0.01" placeholder="Net weight of the item only, without packaging">
 
-    <label>Frequency:</label>
+    <label for="frekuen">Frequency:</label>
     <input id="frekuen" type="text" placeholder="Example: 28800 vph">
 
     <div id="case_size_box" style="display:none; margin-bottom:15px;">
-        <label style="display:block; margin-bottom:5px;">Case Size:</label>
+        <label for="case_size" style="display:block; margin-bottom:5px;">Case Size:</label>
         <input id="case_size" type="text" placeholder="Example: 40mm or No Case">
     </div>
 
-    <!-- Shfaqet vetëm kur zgjidhet me klikim ose te kategoritë Parts / Movement -->
     <button type="button" id="toggleMovementSizeBtn" class="btn-toggle-mov-size" style="display:none;">
         + Movement Size
     </button>
 
     <div id="movement_size_box" style="display:none; margin-top:10px; margin-bottom:15px;">
-        <label style="display:block; margin-bottom:5px;">Movement Size:</label>
+        <label for="movement_size" style="display:block; margin-bottom:5px;">Movement Size:</label>
         <input id="movement_size" type="text" placeholder="Example: 18mm">
     </div>
 
-    <label>Water Resistance</label>
+    <label for="water_resistance">Water Resistance</label>
     <select id="water_resistance">
         <option value="">Select Water Resistance</option>
         <option>Not Water Resistant</option>
@@ -592,21 +500,21 @@ button:hover {
         <option>200 m (20 ATM)</option>
         <option>300 m (30 ATM)</option>
         <option>500 m (50 ATM)</option>
-        <option>1000 m (100 ATM)</option>
+        <option value="1000 m (100 ATM)">1000 m (100 ATM)</option>
         <option>Other</option>
     </select>
 
-    <label>Year</label>
+    <label for="year">Year</label>
     <input id="year" type="number">
 
-    <label>Movement</label>
+    <label for="movement">Movement</label>
     <select id="movement">
         <option value="Automatic">Automatic</option>
         <option value="Manual">Manual</option>
         <option value="Quartz">Quartz</option>
     </select>
 
-    <label>Function</label>
+    <label for="function">Function</label>
     <select id="function">
         <option>Date</option>
         <option>Chronometer</option>
@@ -684,7 +592,7 @@ button:hover {
         </select>
     </label>
 
-    <div class="checkbox-row" style="display:flex; flex-direction:column; gap:12px;">
+    <div class="checkbox-row" style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
         <label style="display:flex; flex-direction:column; gap:5px;">
             Service Status:
             <select id="serviceStatus" style="width:100%; padding:8px; border-radius:6px;">
@@ -710,13 +618,13 @@ button:hover {
         </label>
     </div>
 
-    <label>Origin</label>
+    <label for="origin">Origin</label>
     <select id="origin">
         <option>Switzerland</option>
         <option>Other</option>
     </select>
 
-    <label>Work Status</label>
+    <label for="work_status">Work Status</label>
     <select id="work_status">
         <option>Working</option>
         <option>Not Working</option>
@@ -724,7 +632,7 @@ button:hover {
     </select>
 
     <div id="watch_fields" style="display:none;">
-        <label>Bracelet</label>
+        <label for="bracelet">Bracelet</label>
         <select id="bracelet">
             <option>Bracelet</option>
             <option>Leather</option>
@@ -733,7 +641,7 @@ button:hover {
             <option>Only watch</option>
         </select>
 
-        <label>Glass</label>
+        <label for="glass">Glass</label>
         <select id="glass">
             <option value="">Select Glass</option>
             <option value="Sapphire">Sapphire</option>
@@ -745,13 +653,13 @@ button:hover {
         </select>
     </div>
 
-    <label>Warranty</label>
+    <label for="warranty">Warranty</label>
     <select id="warranty">
         <option>No Warranty</option>
         <option>Warranty</option>
     </select>
 
-    <label>Warranty Months</label>
+    <label for="warranty_months">Warranty Months</label>
     <input id="warranty_months" type="number">
 
     <label style="display:flex; flex-direction:column; gap:5px;">
@@ -793,16 +701,16 @@ button:hover {
         </div>
     </div>
 
-    <label>Serial Number</label>
+    <label for="serial_number">Serial Number</label>
     <input id="serial_number" type="text">
 
-    <label>PayPal Link</label>
+    <label for="paypal_link">PayPal Link</label>
     <input id="paypal_link" type="text" placeholder="Generated automatically" readonly>
 
-    <label>Description</label>
+    <label for="description">Description</label>
     <textarea id="description" rows="5" placeholder="Description"></textarea>
 
-    <label>Upload Photos</label>
+    <label for="fileInput">Upload Photos</label>
     <input id="fileInput" type="file" accept="image/*" multiple>
 
     <button type="submit">Sell Now</button>
@@ -813,7 +721,6 @@ button:hover {
 <script src="db-connect.js"></script>
 
 <script type="module">
-
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const supabase = createClient(
@@ -839,7 +746,6 @@ function refreshMovementSizeUI(category) {
     const movementBox = document.getElementById("movement_size_box");
     const movementInput = document.getElementById("movement_size");
 
-    // Te luxury dhe vintage nuk shfaqet fare vetë dhe as me butonin automatik
     if (category === "luxury" || category === "vintage") {
         if (toggleBtn) toggleBtn.style.display = "none";
         if (movementBox) movementBox.style.display = "none";
@@ -853,7 +759,6 @@ function refreshMovementSizeUI(category) {
         return;
     }
 
-    // Për kategori të tjera, shfaqet butoni me klikim nëse do të shtohet
     if (toggleBtn) toggleBtn.style.display = "inline-block";
     if (movementBox) {
         movementBox.style.display = movementSizeClickedOpen ? "block" : "none";
@@ -921,27 +826,26 @@ function syncMovementPreset(fromMainQuantity = false) {
 }
 
 const CALIBER_HTML_MAP = {
-    "Zenith 400": "zenith-400.html"
-    "Rolex 2030": "rolex-2030.html"
-    "Rolex 3035": "rolex-3035.html"
-    "Rolex 3135": "rolex-3135.html"
-    "Rolex 1570": "rolex-1570.html"
-    "Rolex 1530": "rolex-1530.html"
-    "Rolex 1130": "rolex-1130.html"
-    "Valjoux 72": "valjoux-72.html"
-    "Valjoux 22": "valjoux-22.html"
-    "Valjoux 23": "valjoux-23.html"
-    "Valjoux 7750": "valjoux-7750.html"
-    "ETA 2892": "eta-2892.html"
-    "Omega 265": "omega-265.html"
-    "Omega 285": "omega-285.html"
-    "Omega 565": "omega-565.html"
-
+    "Zenith 400": "zenith-400.html",
+    "Rolex 2030": "rolex-2030.html",
+    "Rolex 3035": "rolex-3035.html",
+    "Rolex 3135": "rolex-3135.html",
+    "Rolex 1570": "rolex-1570.html",
+    "Rolex 1530": "rolex-1530.html",
+    "Rolex 1130": "rolex-1130.html",
+    "Valjoux 72": "valjoux-72.html",
+    "Valjoux 22": "valjoux-22.html",
+    "Valjoux 23": "valjoux-23.html",
+    "Valjoux 7750": "valjoux-7750.html",
+    "ETA 2892": "eta-2892.html",
+    "ETA 2892-A2": "eta-2892.html",
+    "Omega 265": "omega-265.html",
+    "Omega Cal. 265": "omega-265.html",
+    "Omega 285": "omega-285.html",
+    "Omega Cal. 285": "omega-285.html",
+    "Omega 565": "omega-565.html",
+    "Omega Cal. 565": "omega-565.html",
     "Frédéric Piguet 1270": "frederic-piguet-1270.html"
-  
-    // Shto këtu kalibrat e tjerë kur t'i hapësh, p.sh.:
-    // "Valjoux 7750": "valjoux-7750.html",
-    // "Rolex 3135": "rolex-3135.html"
 };
 
 document.getElementById("preset_caliber")?.addEventListener("change", function () {
@@ -953,11 +857,13 @@ document.getElementById("preset_caliber")?.addEventListener("change", function (
 
     window.location.href = targetPage;
 });
-  
+
 function updateMovementPresetVisibility() {
     const category = document.getElementById("category").value;
     const partType = document.getElementById("part_type").value;
     const mpBox = document.getElementById("movement_presets_box");
+
+    if (!mpBox) return;
 
     if (category === "parts" && partType === "movement_part") {
         mpBox.style.display = "block";
@@ -1001,7 +907,7 @@ function updateCategoryFields() {
 document.getElementById("category").addEventListener("change", updateCategoryFields);
 document.getElementById("part_type").addEventListener("change", updateMovementPresetVisibility);
 
-document.getElementById("quickMovementPartBtn").addEventListener("click", function() {
+document.getElementById("quickMovementPartBtn").addEventListener("click", function () {
     document.getElementById("category").value = "parts";
     updateCategoryFields();
     document.getElementById("part_type").value = "movement_part";
@@ -1015,11 +921,11 @@ document.getElementById("quickMovementPartBtn").addEventListener("click", functi
 
 document.getElementById("quantity")?.addEventListener("input", () => syncMovementPreset(true));
 
-document.getElementById("goBracelets").addEventListener("click", function() {
+document.getElementById("goBracelets").addEventListener("click", function () {
     window.location.href = "bracelets-straps.html";
 });
 
-document.getElementById("sellForm").addEventListener("submit", async function(e) {
+document.getElementById("sellForm").addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const category = document.getElementById("category").value;
@@ -1030,11 +936,11 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
     }
 
     const files = document.getElementById("fileInput").files;
-    let imageUrls = [];
+    const imageUrls = [];
 
     for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const fileName = Date.now() + "" + i + "" + file.name;
+        const fileName = `${Date.now()}_${i}_${file.name}`;
 
         const { error: uploadError } = await supabase
             .storage
@@ -1054,7 +960,7 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
         imageUrls.push(urlData.publicUrl);
     }
 
-    const price = parseInt(document.getElementById("price").value) || 0;
+    const price = parseInt(document.getElementById("price").value, 10) || 0;
     const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
     const partType = document.getElementById("part_type").value;
     const finalCategory = (category === "parts" && partType === "movement_part") ? "Movement Parts" : category;
@@ -1086,7 +992,7 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
         case_size: document.getElementById("case_size").value,
         movement_size: movementSizeValue,
         water_resistance: document.getElementById("water_resistance").value,
-        year: parseInt(document.getElementById("year").value) || null,
+        year: parseInt(document.getElementById("year").value, 10) || null,
         movement: document.getElementById("movement").value,
         function: document.getElementById("function").value,
         crown: document.getElementById("crown").value,
@@ -1123,7 +1029,6 @@ document.getElementById("sellForm").addEventListener("submit", async function(e)
 });
 
 updateCategoryFields();
-
 </script>
 
 </body>

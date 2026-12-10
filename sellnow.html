@@ -913,6 +913,23 @@ function syncMovementPreset(fromMainQuantity = false) {
     }
 }
 
+const CALIBER_HTML_MAP = {
+    "Zenith 400": "zenith-400.html"
+    // Shto këtu kalibrat e tjerë kur t'i hapësh, p.sh.:
+    // "Valjoux 7750": "valjoux-7750.html",
+    // "Rolex 3135": "rolex-3135.html"
+};
+
+document.getElementById("preset_caliber")?.addEventListener("change", function () {
+    const chosen = this.value.trim();
+    if (!chosen) return;
+
+    const targetPage = CALIBER_HTML_MAP[chosen]
+        || `caliber-view.html?caliber=${encodeURIComponent(chosen)}`;
+
+    window.location.href = targetPage;
+});
+  
 function updateMovementPresetVisibility() {
     const category = document.getElementById("category").value;
     const partType = document.getElementById("part_type").value;

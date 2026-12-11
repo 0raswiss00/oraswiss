@@ -254,6 +254,21 @@
 
         .save-btn:hover { background: #b58f1c; }
 
+        .delete-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            background: #8b1e1e;
+            color: #fff;
+            border: 1px solid #c0392b;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .delete-btn:hover { background: #a82424; }
+
         .status-msg {
             text-align: center;
             padding: 30px;
@@ -484,6 +499,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <button type="submit" class="save-btn">Ruaj Ndryshimet</button>
+            <button type="button" id="delete-item-btn" class="delete-btn">🗑️ Fshij Artikullin</button>
         `;
     }
 
@@ -883,6 +899,33 @@ document.addEventListener("DOMContentLoaded", async function () {
                 promoBtn.textContent = promoSelected
                     ? "✅ Promovimi 30-ditor Aktivizuar"
                     : "🚀 Promovo Lart (30 ditë)";
+            });
+        }
+
+        const deleteBtn = document.getElementById("delete-item-btn");
+        if (deleteBtn) {
+            deleteBtn.addEventListener("click", async function () {
+                const confirmed = confirm("A jeni të sigurt që doni ta fshini përgjithmonë këtë artikull?");
+                if (!confirmed) return;
+
+                deleteBtn.disabled = true;
+                deleteBtn.textContent = "Duke fshirë...";
+
+                const { error: deleteError } = await window.supabaseClient
+                    .from(tableName)
+                    .delete()
+                    .eq("id", itemId)
+                    .eq("user_id", user.id);
+
+                if (deleteError) {
+                    alert("Gabim gjatë fshirjes: " + deleteError.message);
+                    deleteBtn.disabled = false;
+                    deleteBtn.textContent = "🗑️ Fshij Artikullin";
+                    return;
+                }
+
+                alert("Artikulli u fshi me sukses!");
+                window.location.href = "mysales.html";
             });
         }
 

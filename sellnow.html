@@ -737,6 +737,7 @@ if (!user) {
 }
 
 let movementSizeClickedOpen = false;
+const AUTO_DESC_PREFIX = "Details:";
 
 function isPartsOrMovementCategory(categoryValue) {
     return ["parts", "movement", "movement_completed", "movement_incomplete"].includes(categoryValue);
@@ -781,6 +782,39 @@ document.getElementById("toggleMovementSizeBtn")?.addEventListener("click", func
     }
 });
 
+function syncItemDetailsToDescription() {
+    const partName = document.getElementById("preset_part_name")?.value.trim()
+        || document.getElementById("custom_part_name")?.value.trim()
+        || "";
+    const brandVal = document.getElementById("brand")?.value.trim() || "-";
+    const caliberVal = document.getElementById("caliber")?.value.trim() || "-";
+    const modelVal = document.getElementById("model")?.value.trim() || "-";
+    const qtyVal = document.getElementById("quantity")?.value || "1";
+    const condVal = document.getElementById("condition")?.value || "-";
+    const workVal = document.getElementById("work_status")?.value || "-";
+    const descEl = document.getElementById("description");
+
+    if (!descEl) return;
+
+    const existingLines = descEl.value
+        .split("\n")
+        .filter(line => !line.startsWith(AUTO_DESC_PREFIX) && !line.startsWith("Caliber:"));
+
+    const hasAnyField =
+        partName ||
+        brandVal !== "-" ||
+        caliberVal !== "-" ||
+        modelVal !== "-";
+
+    if (hasAnyField) {
+        const partPrefix = partName ? `Part: ${partName} | ` : "";
+        const summaryLine = `${AUTO_DESC_PREFIX} ${partPrefix}Brand: ${brandVal} | Cal: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Condition: ${condVal} | Work Status: ${workVal}`;
+        existingLines.push(summaryLine);
+    }
+
+    descEl.value = existingLines.join("\n").trim();
+}
+
 function syncMovementPreset(fromMainQuantity = false) {
     const caliber = document.getElementById("preset_caliber")?.value || "";
     const partName = document.getElementById("preset_part_name")?.value || "";
@@ -797,13 +831,10 @@ function syncMovementPreset(fromMainQuantity = false) {
         mainQtyEl.value = presetQtyEl.value || "1";
     }
 
-    const qty = mainQtyEl?.value || presetQtyEl?.value || "1";
-
     const caliberInput = document.getElementById("caliber");
     const customPartInput = document.getElementById("custom_part_name");
     const modelInput = document.getElementById("model");
     const conditionSelect = document.getElementById("condition");
-    const descTextarea = document.getElementById("description");
 
     if (caliber && caliberInput) caliberInput.value = caliber;
     if (partName && customPartInput) customPartInput.value = partName;
@@ -815,15 +846,7 @@ function syncMovementPreset(fromMainQuantity = false) {
             : "Used Good";
     }
 
-    if (descTextarea && (caliber || partName)) {
-        const line = `Caliber: ${caliber || "-"} | Part: ${partName || "-"} | Qty: ${qty} pcs | Condition: ${condState}`;
-        const cleaned = descTextarea.value
-            .split("\n")
-            .filter(l => !l.startsWith("Caliber:"))
-            .join("\n")
-            .trim();
-        descTextarea.value = cleaned ? `${cleaned}\n${line}` : line;
-    }
+    syncItemDetailsToDescription();
 }
 
 const CALIBER_HTML_MAP = {
@@ -919,6 +942,14 @@ document.getElementById("quickMovementPartBtn").addEventListener("click", functi
 
 ["preset_caliber", "preset_part_name", "preset_qty", "preset_condition_state"].forEach(id => {
     document.getElementById(id)?.addEventListener("change", () => syncMovementPreset(false));
+});
+
+["preset_part_name", "custom_part_name", "brand", "caliber", "model", "quantity", "condition", "work_status"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener("change", syncItemDetailsToDescription);
+        el.addEventListener("input", syncItemDetailsToDescription);
+    }
 });
 
 document.getElementById("quantity")?.addEventListener("input", () => syncMovementPreset(true));

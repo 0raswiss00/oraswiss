@@ -59,6 +59,42 @@
         ✉️ Messages <span id="messageCount">0</span>
     </div>
 
+    <!-- Buy Modal -->
+    <div id="buy-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <h3>Complete Purchase</h3>
+            <input type="hidden" id="buy-product-id">
+            <input type="hidden" id="buy-seller-id">
+
+            <label for="buy-product-name">Watch / Product:</label>
+            <input type="text" id="buy-product-name" placeholder="Product name...">
+
+            <label for="buy-amount">Amount (€):</label>
+            <input type="number" id="buy-amount" step="0.01" min="0" placeholder="0.00">
+
+            <label for="buy-name">Full Name:</label>
+            <input type="text" id="buy-name" placeholder="Your full name">
+
+            <label for="buy-email">Email:</label>
+            <input type="email" id="buy-email" placeholder="you@example.com">
+
+            <label for="buy-phone">Phone:</label>
+            <input type="text" id="buy-phone" placeholder="+355 ...">
+
+            <label for="buy-country">Country:</label>
+            <input type="text" id="buy-country" placeholder="Country">
+
+            <label for="buy-address">Shipping Address:</label>
+            <input type="text" id="buy-address" placeholder="Street, city, postal code">
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeBuyModal()" style="background:#333; color:#fff;">Cancel</button>
+                <button type="button" onclick="submitBuyOrder()">Confirm Buy</button>
+            </div>
+            <p id="buyMsg" style="font-size:0.85rem; margin-top:10px; text-align:center;"></p>
+        </div>
+    </div>
+
     <!-- Return Request Modal -->
     <div id="return-modal" class="modal-backdrop">
         <div class="modal-box">
@@ -125,6 +161,7 @@
 
     window.supabaseClient = supabase;
     let ordersCache = [];
+    let currentUser = null;
 
     function escapeHtml(val) {
         if (val === null || val === undefined) return "";
@@ -136,15 +173,113 @@
             .replace(/'/g, "&#39;");
     }
 
+    // Kontrollon llogarinë si te Messages; nëse nuk është kyçur, detyron të shkojë te login.html
+    async function requireAuthUser(pendingBuyPayload = null) {
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user) {
+            try {
+                sessionStorage.setItem("oraswiss_redirect_after_login", window.location.href);
+                if (pendingBuyPayload) {
+                    sessionStorage.setItem("oraswiss_pending_buy", JSON.stringify(pendingBuyPayload));
+                }
+            } catch (e) {}
+            window.location.href = "login.html";
+            return null;
+        }
+        currentUser = user;
+        return user;
+    }
+
+    // Hap modalin e blerjes (mund të thirret nga jashtë p.sh. openBuyModal({ product_id, seller_id, product_name, amount }))
+    window.openBuyModal = async function(item = {}) {
+        const user = await requireAuthUser(item);
+        if (!user) return;
+
+        document.getElementById("buy-product-id").value = item.product_id || "";
+        document.getElementById("buy-seller-id").value = item.seller_id || "";
+        document.getElementById("buy-product-name").value = item.product_name || "";
+        document.getElementById("buy-amount").value = item.amount ?? "";
+        document.getElementById("buy-name").value = item.buyer_name || user.user_metadata?.full_name || "";
+        document.getElementById("buy-email").value = item.buyer_email || user.email || "";
+        document.getElementById("buy-phone").value = item.phone_number || "";
+        document.getElementById("buy-country").value = item.country || "";
+        document.getElementById("buy-address").value = item.address || "";
+        document.getElementById("buyMsg").textContent = "";
+        document.getElementById("buy-modal").classList.add("open");
+    };
+
+    window.closeBuyModal = function() {
+        document.getElementById("buy-modal").classList.remove("open");
+    };
+
+    window.submitBuyOrder = async function() {
+        const user = await requireAuthUser();
+        if (!user) return;
+
+        const msg = document.getElementById("buyMsg");
+        const productName = document.getElementById("buy-product-name").value.trim();
+        const amountRaw = document.getElementById("buy-amount").value.trim();
+        const buyerName = document.getElementById("buy-name").value.trim();
+        const buyerEmail = document.getElementById("buy-email").value.trim();
+        const phoneNumber = document.getElementById("buy-phone").value.trim();
+        const country = document.getElementById("buy-country").value.trim();
+        const address = document.getElementById("buy-address").value.trim();
+        const productIdRaw = document.getElementById("buy-product-id").value.trim();
+        const sellerIdRaw = document.getElementById("buy-seller-id").value.trim();
+
+        if (!productName || !buyerName || !buyerEmail || !address) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "Please fill in product, name, email, and address.";
+            return;
+        }
+
+        msg.style.color = "#fff";
+        msg.textContent = "Creating order...";
+
+        const orderCode = "ORD-" + Date.now().toString().slice(-6);
+        const payload = {
+            buyer_id: user.id,
+            seller_id: sellerIdRaw || null,
+            product_id: productIdRaw || null,
+            product_name: productName,
+            order_code: orderCode,
+            status: "pending",
+            amount: amountRaw !== "" ? Number(amountRaw) : null,
+            buyer_name: buyerName,
+            buyer_email: buyerEmail,
+            phone_number: phoneNumber || null,
+            country: country || null,
+            address: address
+        };
+
+        const { error } = await supabase
+            .from("orders")
+            .insert(payload);
+
+        if (error) {
+            msg.style.color = "#ef4444";
+            msg.textContent = "Error: " + error.message;
+            return;
+        }
+
+        try {
+            sessionStorage.removeItem("oraswiss_pending_buy");
+        } catch (e) {}
+
+        msg.style.color = "#22c55e";
+        msg.textContent = "Order placed successfully!";
+        setTimeout(() => {
+            closeBuyModal();
+            loadOrders();
+        }, 1000);
+    };
+
     async function loadOrders() {
         const ordersBody = document.getElementById("orders-body");
         if (!ordersBody) return;
 
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError || !user) {
-            window.location.href = "login.html";
-            return;
-        }
+        const user = await requireAuthUser();
+        if (!user) return;
 
         const { data, error } = await supabase
             .from("orders")
@@ -230,6 +365,9 @@
     };
 
     window.submitReturnRequest = async function() {
+        const user = await requireAuthUser();
+        if (!user) return;
+
         const orderId = document.getElementById("ret-order-id").value;
         const reason = document.getElementById("ret-reason").value;
         const desc = document.getElementById("ret-desc").value.trim();
@@ -255,7 +393,8 @@
                 return_tracking_number: retTracking || null,
                 return_condition: retCondition || null
             })
-            .eq("id", orderId);
+            .eq("id", orderId)
+            .eq("buyer_id", user.id);
 
         if (error) {
             msg.style.color = "#ef4444";
@@ -282,7 +421,7 @@
     };
 
     window.submitOrderFeedback = async function() {
-        const { data: { user } } = await supabase.auth.getUser();
+        const user = await requireAuthUser();
         if (!user) return;
 
         const sellerId = document.getElementById("fb-seller-id").value || null;
@@ -330,9 +469,27 @@
         if (countEl) countEl.innerText = "0";
     }
 
-    function initPage() {
-        loadOrders();
-        loadMessageCount();
+    async function initPage() {
+        const user = await requireAuthUser();
+        if (!user) return;
+
+        await loadOrders();
+        await loadMessageCount();
+
+        // Nëse përdoruesi u dërgua te login.html për të blerë dhe u kthye, hap automatikisht modalin e blerjes
+        const urlParams = new URLSearchParams(window.location.search);
+        try {
+            const savedBuy = sessionStorage.getItem("oraswiss_pending_buy");
+            if (urlParams.get("buy") === "1" || savedBuy) {
+                const parsed = savedBuy ? JSON.parse(savedBuy) : {};
+                openBuyModal({
+                    product_id: urlParams.get("product_id") || parsed.product_id || "",
+                    seller_id: urlParams.get("seller_id") || parsed.seller_id || "",
+                    product_name: urlParams.get("product_name") || parsed.product_name || "",
+                    amount: urlParams.get("amount") || parsed.amount || ""
+                });
+            }
+        } catch (e) {}
     }
 
     if (document.readyState === "loading") {

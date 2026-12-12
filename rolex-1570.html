@@ -197,6 +197,40 @@ button[type="submit"]:hover {
             <input id="quantity" type="number" min="1" step="1" value="1" required>
         </div>
         <div>
+            <label for="year">Year</label>
+            <input id="year" type="number" placeholder="e.g. 1970">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="origin">Country of Origin</label>
+            <input id="origin" type="text" list="origin-options" value="Swiss Made" placeholder="Swiss Made or type country...">
+            <datalist id="origin-options">
+                <option value="Swiss Made"></option>
+                <option value="Germany"></option>
+                <option value="Japan"></option>
+                <option value="France"></option>
+                <option value="United States"></option>
+                <option value="Italy"></option>
+                <option value="United Kingdom"></option>
+                <option value="Russia / USSR"></option>
+            </datalist>
+        </div>
+        <div>
+            <label for="color">Color</label>
+            <input id="color" type="text" list="color-options" placeholder="Silver, Gold, Bronze, Black or custom...">
+            <datalist id="color-options">
+                <option value="Silver"></option>
+                <option value="Gold"></option>
+                <option value="Bronze"></option>
+                <option value="Black"></option>
+            </datalist>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
             <label for="condition">Condition</label>
             <select id="condition" required>
                 <option value="Used Good">Used Good</option>
@@ -206,14 +240,15 @@ button[type="submit"]:hover {
                 <option value="For Parts / Not Working">For Parts / Not Working</option>
             </select>
         </div>
+        <div>
+            <label for="work_status">Work Status</label>
+            <select id="work_status">
+                <option value="Working">Working</option>
+                <option value="Not Working">Not Working</option>
+                <option value="Not Tested">Not Tested</option>
+            </select>
+        </div>
     </div>
-
-    <label for="work_status">Work Status</label>
-    <select id="work_status">
-        <option value="Working">Working</option>
-        <option value="Not Working">Not Working</option>
-        <option value="Not Tested">Not Tested</option>
-    </select>
 
     <label for="description">Description</label>
     <textarea id="description" rows="4" placeholder="Notes on part condition, measurements, or compatibility..."></textarea>
@@ -286,6 +321,9 @@ document.getElementById("rolex1570Form").addEventListener("submit", async functi
 
     const price = parseInt(document.getElementById("price").value, 10) || 0;
     const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
+    const yearVal = parseInt(document.getElementById("year").value, 10) || null;
+    const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
+    const colorVal = document.getElementById("color").value.trim() || null;
     const modelVal = document.getElementById("model").value.trim() || `Rolex 1570 - ${partText}`;
 
     const oraData = {
@@ -302,6 +340,9 @@ document.getElementById("rolex1570Form").addEventListener("submit", async functi
         function: "Only time",
         price: price || null,
         quantity: quantity,
+        year: yearVal,
+        origin: originVal,
+        color: colorVal,
         condition: document.getElementById("condition").value,
         work_status: document.getElementById("work_status").value,
         description: document.getElementById("description").value.trim(),

@@ -194,39 +194,64 @@ button[type="submit"]:hover {
         </div>
     </div>
 
+    
     <div class="row">
-        <div>
-            <label for="quantity">Quantity (Qty)</label>
-            <input id="quantity" type="number" min="1" step="1" value="1" required>
-        </div>
-        <div>
-            <label for="condition">Condition</label>
-            <select id="condition" required>
-                <option value="Used Good">Used Good</option>
-                <option value="Good / Working">Good / Working</option>
-                <option value="New">New</option>
-                <option value="Used For Repair &amp; Spares">Used For Repair &amp; Spares</option>
-                <option value="For Parts / Not Working">For Parts / Not Working</option>
-            </select>
-        </div>
+    <div>
+        <label for="quantity">Quantity (Qty)</label>
+        <input id="quantity" type="number" min="1" step="1" value="1" required>
     </div>
+    <div>
+        <label for="origin">Country of Origin</label>
+        <input id="origin" type="text" list="origin-options" value="Swiss Made" placeholder="Swiss Made or type country...">
+        <datalist id="origin-options">
+            <option value="Swiss Made"></option>
+            <option value="Germany"></option>
+            <option value="Japan"></option>
+            <option value="France"></option>
+            <option value="United States"></option>
+            <option value="Italy"></option>
+            <option value="United Kingdom"></option>
+            <option value="Russia / USSR"></option>
+        </datalist>
+    </div>
+    <div>
+        <label for="color">Color</label>
+        <input id="color" type="text" list="color-options" placeholder="Silver, Gold, Bronze, Black or custom...">
+        <datalist id="color-options">
+            <option value="Silver"></option>
+            <option value="Gold"></option>
+            <option value="Bronze"></option>
+            <option value="Black"></option>
+        </datalist>
+    </div>
+    <div>
+        <label for="condition">Condition</label>
+        <select id="condition" required>
+            <option value="Used Good">Used Good</option>
+            <option value="Good / Working">Good / Working</option>
+            <option value="New">New</option>
+            <option value="Used For Repair &amp; Spares">Used For Repair &amp; Spares</option>
+            <option value="For Parts / Not Working">For Parts / Not Working</option>
+        </select>
+    </div>
+</div>
 
-    <label for="work_status">Work Status</label>
-    <select id="work_status">
-        <option value="Working">Working</option>
-        <option value="Not Working">Not Working</option>
-        <option value="Not Tested">Not Tested</option>
-    </select>
+<label for="work_status">Work Status</label>
+<select id="work_status">
+    <option value="Working">Working</option>
+    <option value="Not Working">Not Working</option>
+    <option value="Not Tested">Not Tested</option>
+</select>
 
-    <label for="description">Description</label>
-    <textarea id="description" rows="4" placeholder="Notes on part condition, measurements, or compatibility..."></textarea>
+<label for="description">Description</label>
+<textarea id="description" rows="4" placeholder="Notes on part condition, measurements, or compatibility..."></textarea>
 
-    <label for="fileInput">Upload Photos</label>
-    <input id="fileInput" type="file" accept="image/*" multiple>
+<label for="fileInput">Upload Photos</label>
+<input id="fileInput" type="file" accept="image/*" multiple>
 
-    <button type="submit">Publish ETA 2892 Part</button>
+<button type="submit">Publish ETA 2892 Part</button>
 </form>
-
+    
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 

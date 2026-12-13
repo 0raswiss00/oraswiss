@@ -61,6 +61,59 @@ h2 {
     margin-bottom:18px;
 }
 
+.parts-box {
+    background:#151515;
+    border:1px solid #333;
+    border-radius:8px;
+    padding:14px;
+    margin-bottom:14px;
+}
+
+.parts-box > label:first-child {
+    margin-top:0;
+    color:#d4af37;
+    font-weight:bold;
+}
+
+.search-row {
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.clear-search-btn {
+    background:#2a2a2a;
+    color:#ddd;
+    border:1px solid #444;
+    border-radius:5px;
+    padding:10px 12px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.clear-search-btn:hover {
+    background:#333;
+}
+
+.search-status {
+    font-size:12px;
+    color:#aaa;
+    margin-top:6px;
+}
+
+.manual-part-box {
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed #333;
+}
+
+.manual-hint {
+    font-size:12px;
+    color:#999;
+    margin-top:5px;
+}
+
 label {
     display:block;
     margin-top:12px;
@@ -77,6 +130,11 @@ input, select, textarea {
     border-radius:5px;
     box-sizing:border-box;
     font-family:inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline:none;
+    border-color:#d4af37;
 }
 
 .part-preview-card {
@@ -169,71 +227,88 @@ button[type="submit"]:hover {
     <h2>Add Zenith 400 Movement Part</h2>
     <div class="caliber-badge">Zenith El Primero Cal. 400 • 36,000 vph (5 Hz) • 31 Jewels</div>
 
-    <label for="part_select">Movement Part (Zenith 400)</label>
-    <select id="part_select" required>
-        <option value="">-- Select Zenith 400 Part --</option>
-        <option value="mainplate">Mainplate</option>
-        <option value="barrel_bridge">Barrel Bridge</option>
-        <option value="barrel_drum">Mainspring Barrel &amp; Drum</option>
-        <option value="mainspring">Mainspring</option>
-        <option value="arbor">Barrel Arbor</option>
-        <option value="ratchet_wheel">Ratchet Wheel</option>
-        <option value="crown_wheel">Crown Wheel</option>
-        <option value="click">Click</option>
-        <option value="click_spring">Click Spring</option>
-        <option value="center_wheel">Center Wheel</option>
-        <option value="third_wheel">Third Wheel</option>
-        <option value="fourth_wheel">Fourth Wheel (Running Seconds)</option>
-        <option value="escape_wheel">Escape Wheel</option>
-        <option value="train_bridge">Train Wheel Bridge</option>
-        <option value="balance_wheel">Balance Wheel</option>
-        <option value="balance_staff">Balance Staff</option>
-        <option value="hairspring">Balance Hairspring</option>
-        <option value="balance_cock">Balance Cock &amp; Regulator</option>
-        <option value="shock_absorber">Shock Absorber (Incabloc)</option>
-        <option value="pallet_fork">Pallet Fork</option>
-        <option value="pallet_bridge">Pallet Fork Bridge</option>
-        <option value="rotor">Oscillating Weight / Rotor</option>
-        <option value="rotor_ball_bearing">Rotor Ball Bearing</option>
-        <option value="reversing_wheels">Automatic Reversing Wheels</option>
-        <option value="automatic_bridge">Automatic Winding Bridge</option>
-        <option value="winding_stem">Winding Stem</option>
-        <option value="sliding_pinion">Sliding Pinion</option>
-        <option value="winding_pinion">Winding Pinion</option>
-        <option value="setting_lever">Setting Lever</option>
-        <option value="setting_lever_spring">Setting Lever Jumper / Spring</option>
-        <option value="yoke">Yoke (Clutch Lever)</option>
-        <option value="yoke_spring">Yoke Spring</option>
-        <option value="cannon_pinion">Cannon Pinion</option>
-        <option value="minute_wheel">Minute Wheel</option>
-        <option value="hour_wheel">Hour Wheel</option>
-        <option value="date_disc">Date Disc / Ring</option>
-        <option value="date_jumper">Date Jumper &amp; Spring</option>
-        <option value="date_corrector">Quickset Date Corrector</option>
-        <option value="chrono_column_wheel">Column Wheel (Pillar Wheel)</option>
-        <option value="chrono_column_wheel_jumper">Column Wheel Jumper &amp; Spring</option>
-        <option value="chrono_coupling_clutch">Coupling Clutch Lever</option>
-        <option value="chrono_driving_wheel">Chronograph Driving Wheel</option>
-        <option value="chrono_seconds_wheel">Chronograph Seconds Wheel</option>
-        <option value="chrono_minute_counter">30-Minute Counter Wheel</option>
-        <option value="chrono_minute_jumper">Minute Counter Jumper &amp; Spring</option>
-        <option value="chrono_hour_counter">12-Hour Counter Wheel</option>
-        <option value="chrono_hour_jumper">Hour Counter Jumper &amp; Spring</option>
-        <option value="chrono_hammer">Chronograph Reset Hammer</option>
-        <option value="chrono_hammer_spring">Reset Hammer Spring</option>
-        <option value="chrono_start_stop_lever">Start / Stop Lever</option>
-        <option value="chrono_reset_lever">Reset Lever</option>
-        <option value="chrono_brake_lever">Friction / Brake Lever</option>
-        <option value="chrono_bridges">Chronograph Bridges</option>
-        <option value="jewels">Synthetic Ruby Jewels</option>
-        <option value="screws_pins">Movement Screws, Pins &amp; Washers</option>
-    </select>
+    <!-- Pjesët e gatshme lart + kërkimi + futja manuale -->
+    <div class="parts-box">
+        <label for="part_select">1. Preset Movement Parts (Zenith 400)</label>
+        <select id="part_select">
+            <option value="">-- Select Zenith 400 Part --</option>
+            <option value="mainplate">Mainplate</option>
+            <option value="barrel_bridge">Barrel Bridge</option>
+            <option value="barrel_drum">Mainspring Barrel &amp; Drum</option>
+            <option value="mainspring">Mainspring</option>
+            <option value="arbor">Barrel Arbor</option>
+            <option value="ratchet_wheel">Ratchet Wheel</option>
+            <option value="crown_wheel">Crown Wheel</option>
+            <option value="click">Click</option>
+            <option value="click_spring">Click Spring</option>
+            <option value="center_wheel">Center Wheel</option>
+            <option value="third_wheel">Third Wheel</option>
+            <option value="fourth_wheel">Fourth Wheel (Running Seconds)</option>
+            <option value="escape_wheel">Escape Wheel</option>
+            <option value="train_bridge">Train Wheel Bridge</option>
+            <option value="balance_wheel">Balance Wheel</option>
+            <option value="balance_staff">Balance Staff</option>
+            <option value="hairspring">Balance Hairspring</option>
+            <option value="balance_cock">Balance Cock &amp; Regulator</option>
+            <option value="shock_absorber">Shock Absorber (Incabloc)</option>
+            <option value="pallet_fork">Pallet Fork</option>
+            <option value="pallet_bridge">Pallet Fork Bridge</option>
+            <option value="rotor">Oscillating Weight / Rotor</option>
+            <option value="rotor_ball_bearing">Rotor Ball Bearing</option>
+            <option value="reversing_wheels">Automatic Reversing Wheels</option>
+            <option value="automatic_bridge">Automatic Winding Bridge</option>
+            <option value="winding_stem">Winding Stem</option>
+            <option value="sliding_pinion">Sliding Pinion</option>
+            <option value="winding_pinion">Winding Pinion</option>
+            <option value="setting_lever">Setting Lever</option>
+            <option value="setting_lever_spring">Setting Lever Jumper / Spring</option>
+            <option value="yoke">Yoke (Clutch Lever)</option>
+            <option value="yoke_spring">Yoke Spring</option>
+            <option value="cannon_pinion">Cannon Pinion</option>
+            <option value="minute_wheel">Minute Wheel</option>
+            <option value="hour_wheel">Hour Wheel</option>
+            <option value="date_disc">Date Disc / Ring</option>
+            <option value="date_jumper">Date Jumper &amp; Spring</option>
+            <option value="date_corrector">Quickset Date Corrector</option>
+            <option value="chrono_column_wheel">Column Wheel (Pillar Wheel)</option>
+            <option value="chrono_column_wheel_jumper">Column Wheel Jumper &amp; Spring</option>
+            <option value="chrono_coupling_clutch">Coupling Clutch Lever</option>
+            <option value="chrono_driving_wheel">Chronograph Driving Wheel</option>
+            <option value="chrono_seconds_wheel">Chronograph Seconds Wheel</option>
+            <option value="chrono_minute_counter">30-Minute Counter Wheel</option>
+            <option value="chrono_minute_jumper">Minute Counter Jumper &amp; Spring</option>
+            <option value="chrono_hour_counter">12-Hour Counter Wheel</option>
+            <option value="chrono_hour_jumper">Hour Counter Jumper &amp; Spring</option>
+            <option value="chrono_hammer">Chronograph Reset Hammer</option>
+            <option value="chrono_hammer_spring">Reset Hammer Spring</option>
+            <option value="chrono_start_stop_lever">Start / Stop Lever</option>
+            <option value="chrono_reset_lever">Reset Lever</option>
+            <option value="chrono_brake_lever">Friction / Brake Lever</option>
+            <option value="chrono_bridges">Chronograph Bridges</option>
+            <option value="jewels">Synthetic Ruby Jewels</option>
+            <option value="screws_pins">Movement Screws, Pins &amp; Washers</option>
+        </select>
+
+        <label for="part_search">2. Search Parts</label>
+        <div class="search-row">
+            <input id="part_search" type="search" placeholder="Type part name to filter list (e.g. column wheel, bridge, rotor)...">
+            <button type="button" id="clearSearchBtn" class="clear-search-btn">Clear</button>
+        </div>
+        <div id="searchStatus" class="search-status"></div>
+
+        <div class="manual-part-box">
+            <label for="custom_part_input">3. Manual Part Name (If Not in Preset List)</label>
+            <input id="custom_part_input" type="text" placeholder="Type part name manually and it will be used automatically...">
+            <div class="manual-hint">If typed here, this manual part name overrides the dropdown and fills the part details automatically.</div>
+        </div>
+    </div>
 
     <!-- Pamja e pjesës së zgjedhur + sasia -->
     <div id="partPreviewCard" class="part-preview-card">
         <img id="partPreviewImg" class="part-preview-img" src="" alt="Selected part preview">
         <div class="part-preview-info">
             <div id="partPreviewTitle" class="part-preview-title">Part Name</div>
+            <div id="partPreviewSource" style="color:#aaa; font-size:12px; margin-bottom:2px;">Source: Preset List</div>
             <div id="partPreviewQtyText" style="color:#fff; margin-bottom:4px;">Quantity: 1 pc</div>
             <div class="part-preview-note">Reference photo for part identification. Upload real photos of your actual part below.</div>
         </div>
@@ -343,7 +418,6 @@ if (!user) {
     window.location.href = "register.html";
 }
 
-// Vendos këtu URL-të e fotove referencë për çdo pjesë (p.sh. nga Supabase Storage / repo)
 const PART_REFERENCE_IMAGES = {
     // "mainplate": "https://.../zenith-400-mainplate.jpg",
     // "chrono_column_wheel": "https://.../zenith-400-column-wheel.jpg",
@@ -363,47 +437,178 @@ function makeFallbackSvg(labelText) {
 }
 
 const partSelect = document.getElementById("part_select");
+const partSearch = document.getElementById("part_search");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+const searchStatus = document.getElementById("searchStatus");
+const customPartInput = document.getElementById("custom_part_input");
 const modelInput = document.getElementById("model");
 const qtyInput = document.getElementById("quantity");
 const previewCard = document.getElementById("partPreviewCard");
 const previewImg = document.getElementById("partPreviewImg");
 const previewTitle = document.getElementById("partPreviewTitle");
+const previewSource = document.getElementById("partPreviewSource");
 const previewQtyText = document.getElementById("partPreviewQtyText");
 
+const allPresetOptions = Array.from(partSelect.options)
+    .filter(opt => opt.value !== "")
+    .map(opt => ({
+        value: opt.value,
+        text: opt.text
+    }));
+
+let lastAutoModelValue = "";
+
+function setAutoModelForPart(partName) {
+    const cleanName = (partName || "").trim();
+    if (!cleanName) return;
+
+    const nextModel = `Zenith 400 - ${cleanName}`;
+    const currentModel = modelInput.value.trim();
+
+    if (!currentModel || currentModel === lastAutoModelValue) {
+        modelInput.value = nextModel;
+        lastAutoModelValue = nextModel;
+    }
+}
+
+function getActivePartInfo() {
+    const manualText = customPartInput.value.trim();
+    if (manualText) {
+        const slug = manualText
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "") || "custom_part";
+        return {
+            value: slug,
+            text: manualText,
+            isManual: true
+        };
+    }
+
+    const opt = partSelect.options[partSelect.selectedIndex];
+    if (opt && opt.value) {
+        return {
+            value: opt.value,
+            text: opt.text.trim(),
+            isManual: false
+        };
+    }
+
+    return null;
+}
+
+function renderSearchResults(query) {
+    const q = (query || "").trim().toLowerCase();
+    const currentSelectedVal = partSelect.value;
+
+    const matches = allPresetOptions.filter(item =>
+        !q ||
+        item.text.toLowerCase().includes(q) ||
+        item.value.toLowerCase().includes(q)
+    );
+
+    partSelect.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = matches.length
+        ? "-- Select Zenith 400 Part --"
+        : "-- No preset match (type manual part below) --";
+    partSelect.appendChild(placeholder);
+
+    matches.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.textContent = item.text;
+        partSelect.appendChild(option);
+    });
+
+    if (currentSelectedVal && matches.some(m => m.value === currentSelectedVal)) {
+        partSelect.value = currentSelectedVal;
+    } else if (q && matches.length === 1) {
+        partSelect.value = matches[0].value;
+        setAutoModelForPart(matches[0].text);
+    }
+
+    if (!q) {
+        searchStatus.textContent = `Showing all ${allPresetOptions.length} preset parts.`;
+    } else if (matches.length > 0) {
+        searchStatus.textContent = `Found ${matches.length} matching preset ${matches.length === 1 ? "part" : "parts"}.`;
+    } else {
+        searchStatus.textContent = `No preset part found for "${query.trim()}". Enter the part name manually in step 3.`;
+        if (!customPartInput.value.trim()) {
+            customPartInput.placeholder = `e.g. ${query.trim()}`;
+        }
+    }
+
+    updatePartPreview();
+}
+
 function updatePartPreview() {
-    const partValue = partSelect.value;
-    const partText = partSelect.options[partSelect.selectedIndex]?.text || "";
+    const active = getActivePartInfo();
     const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
 
-    if (!partValue) {
+    if (!active) {
         previewCard.classList.remove("active");
         return;
     }
 
     previewCard.classList.add("active");
-    previewTitle.textContent = partText;
+    previewTitle.textContent = active.text;
+    previewSource.textContent = active.isManual
+        ? "Source: Manual Part Entry (Automatic)"
+        : "Source: Preset List";
     previewQtyText.textContent = `Quantity: ${qty} ${qty === 1 ? "pc" : "pcs"}`;
-    previewImg.src = PART_REFERENCE_IMAGES[partValue] || makeFallbackSvg(partText);
+    previewImg.src = (!active.isManual && PART_REFERENCE_IMAGES[active.value])
+        ? PART_REFERENCE_IMAGES[active.value]
+        : makeFallbackSvg(active.text);
 }
 
 partSelect.addEventListener("change", function () {
     const selectedOption = this.options[this.selectedIndex];
-    const partLabel = selectedOption ? selectedOption.text : "";
-    if (partLabel && !modelInput.value.trim()) {
-        modelInput.value = `Zenith 400 - ${partLabel}`;
+    const partLabel = selectedOption && selectedOption.value ? selectedOption.text.trim() : "";
+
+    if (partLabel) {
+        customPartInput.value = "";
+        setAutoModelForPart(partLabel);
+    }
+    updatePartPreview();
+});
+
+partSearch.addEventListener("input", function () {
+    renderSearchResults(this.value);
+});
+
+clearSearchBtn.addEventListener("click", function () {
+    partSearch.value = "";
+    customPartInput.placeholder = "Type part name manually and it will be used automatically...";
+    renderSearchResults("");
+    partSearch.focus();
+});
+
+customPartInput.addEventListener("input", function () {
+    const manualVal = this.value.trim();
+    if (manualVal) {
+        partSelect.value = "";
+        setAutoModelForPart(manualVal);
+    } else {
+        const selectedOption = partSelect.options[partSelect.selectedIndex];
+        if (selectedOption && selectedOption.value) {
+            setAutoModelForPart(selectedOption.text.trim());
+        }
     }
     updatePartPreview();
 });
 
 qtyInput.addEventListener("input", updatePartPreview);
 
+renderSearchResults("");
+
 document.getElementById("zenith400Form").addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    const partValue = partSelect.value;
-    const partText = partSelect.options[partSelect.selectedIndex]?.text || "";
-    if (!partValue) {
-        alert("Please select a Zenith 400 part.");
+    const activePart = getActivePartInfo();
+    if (!activePart || !activePart.text) {
+        alert("Please select a Zenith 400 part from the list or type a manual part name.");
         return;
     }
 
@@ -437,13 +642,13 @@ document.getElementById("zenith400Form").addEventListener("submit", async functi
     const yearVal = parseInt(document.getElementById("year").value, 10) || null;
     const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
     const colorVal = document.getElementById("color").value.trim() || null;
-    const modelVal = document.getElementById("model").value.trim() || `Zenith 400 - ${partText}`;
+    const modelVal = document.getElementById("model").value.trim() || `Zenith 400 - ${activePart.text}`;
 
     const oraData = {
         user_id: user.id,
         category: "Movement Parts",
         part_type: "movement_part",
-        custom_part_name: partText,
+        custom_part_name: activePart.text,
         brand: document.getElementById("brand").value.trim() || "Zenith",
         model: modelVal,
         caliber: "Zenith 400",

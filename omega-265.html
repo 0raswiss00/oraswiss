@@ -353,6 +353,19 @@ button[type="submit"]:hover {
 
     <div class="row">
         <div>
+            <label for="box_papers">Box &amp; Papers</label>
+            <select id="box_papers">
+                <option value="">Select Box &amp; Papers...</option>
+                <option value="Box">Box</option>
+                <option value="Papers">Papers</option>
+                <option value="Box & Papers">Box &amp; Papers</option>
+                <option value="No Box / No Papers">No Box / No Papers</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
             <label for="condition">Condition</label>
             <select id="condition" required>
                 <option value="Used Good">Used Good</option>
@@ -369,6 +382,32 @@ button[type="submit"]:hover {
                 <option value="Not Working">Not Working</option>
                 <option value="Not Tested">Not Tested</option>
             </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="shipping_cost_type">Shipping Cost Option</label>
+            <select id="shipping_cost_type">
+                <option value="free">Free Shipping</option>
+                <option value="buyer_pays">Buyer Pays Shipping</option>
+            </select>
+        </div>
+        <div id="shipping_fee_box" style="display:none;">
+            <label for="shipping_fee">Shipping Price (€) (Set by seller)</label>
+            <input id="shipping_fee" type="number" min="0" step="1" list="shipping-fee-presets" placeholder="e.g. 10, 15, 25...">
+            <datalist id="shipping-fee-presets">
+                <option value="5"></option>
+                <option value="10"></option>
+                <option value="15"></option>
+                <option value="20"></option>
+                <option value="25"></option>
+                <option value="30"></option>
+                <option value="40"></option>
+                <option value="50"></option>
+                <option value="75"></option>
+                <option value="100"></option>
+            </datalist>
         </div>
     </div>
 
@@ -432,6 +471,25 @@ if (!user) {
     alert("You must be logged in!");
     window.location.href = "register.html";
 }
+
+const shippingCostTypeEl = document.getElementById("shipping_cost_type");
+const shippingFeeBox = document.getElementById("shipping_fee_box");
+const shippingFeeInput = document.getElementById("shipping_fee");
+
+function updateShippingFeeUI() {
+    if (!shippingCostTypeEl || !shippingFeeBox || !shippingFeeInput) return;
+    if (shippingCostTypeEl.value === "buyer_pays") {
+        shippingFeeBox.style.display = "block";
+        shippingFeeInput.required = true;
+    } else {
+        shippingFeeBox.style.display = "none";
+        shippingFeeInput.required = false;
+        shippingFeeInput.value = "";
+    }
+}
+
+shippingCostTypeEl?.addEventListener("change", updateShippingFeeUI);
+updateShippingFeeUI();
 
 const AUTO_DESC_PREFIX = "Details:";
 
@@ -536,12 +594,13 @@ function syncDetailsToDescription() {
     const qtyVal = qtyInput.value || "1";
     const condVal = document.getElementById("condition")?.value || "-";
     const workVal = document.getElementById("work_status")?.value || "-";
+    const boxPapersVal = document.getElementById("box_papers")?.value || "-";
 
     const lines = descEl.value
         .split("\n")
         .filter(line => !line.startsWith(AUTO_DESC_PREFIX));
 
-    lines.push(`${AUTO_DESC_PREFIX} Part: ${active.text} | Brand: ${brandVal} | Caliber: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Condition: ${condVal} | Status: ${workVal}`);
+    lines.push(`${AUTO_DESC_PREFIX} Part: ${active.text} | Brand: ${brandVal} | Caliber: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Box & Papers: ${boxPapersVal} | Condition: ${condVal} | Status: ${workVal}`);
     descEl.value = lines.join("\n").trim();
 }
 
@@ -646,7 +705,7 @@ customPartInput.addEventListener("input", function () {
     updatePartPreview();
 });
 
-["brand", "model", "quantity", "condition", "work_status"].forEach(id => {
+["brand", "model", "quantity", "box_papers", "condition", "work_status"].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
         el.addEventListener("change", updatePartPreview);
@@ -696,6 +755,10 @@ document.getElementById("omega265Form").addEventListener("submit", async functio
     const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
     const colorVal = document.getElementById("color").value.trim() || null;
     const modelVal = modelInput.value.trim() || `Omega 265 - ${activePart.text}`;
+    const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+    const shippingFeeVal = isBuyerPays
+        ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+        : 0;
 
     const oraData = {
         user_id: user.id,
@@ -714,8 +777,11 @@ document.getElementById("omega265Form").addEventListener("submit", async functio
         year: yearVal,
         origin: originVal,
         color: colorVal,
+        box_papers: document.getElementById("box_papers")?.value || "",
         condition: document.getElementById("condition").value,
         work_status: document.getElementById("work_status").value,
+        shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
+        shipping_fee: shippingFeeVal,
         shipping_region: document.getElementById("shipping_region").value,
         shipping_time: document.getElementById("shipping_time").value.trim(),
         shipping_provider: document.getElementById("shipping_provider").value,

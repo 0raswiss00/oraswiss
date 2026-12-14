@@ -389,6 +389,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         renderBraceletForm(item);
     }
 
+    function hasValue(val) {
+        return val !== null && val !== undefined && String(val).trim() !== "";
+    }
+
     function getCategoryGroup(catVal) {
         const c = String(catVal || "").toLowerCase().trim();
         if (["parts", "movement parts", "movement_parts", "part", "movement", "movement_completed", "movement_incomplete"].includes(c)) {
@@ -448,6 +452,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function photosAndShippingAndPromoHtml(data) {
+        const isBuyerPays = data.shipping_cost_type === "buyer_pays";
+        const regions = [
+            "Europe",
+            "North America",
+            "South America",
+            "Asia",
+            "Africa",
+            "Oceania",
+            "Antarctica",
+            "Worldwide"
+        ];
+
+        const showRegion = hasValue(data.shipping_region);
+        const showTime = hasValue(data.shipping_time);
+
         return `
             <div class="photos-box">
                 <div class="photos-title">📷 Fotot e Artikullit (Fshij ose Shto)</div>
@@ -459,6 +478,46 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <div class="grid-2" style="margin-top:14px;">
+                <div class="field-group">
+                    <label for="shipping_cost_type">Opsioni i Kostos së Dërgesës</label>
+                    <select id="shipping_cost_type">
+                        <option value="free" ${!isBuyerPays ? "selected" : ""}>Free Shipping</option>
+                        <option value="buyer_pays" ${isBuyerPays ? "selected" : ""}>Buyer Pays Shipping</option>
+                    </select>
+                </div>
+
+                <div class="field-group" id="edit_shipping_fee_group" style="display:${isBuyerPays ? "block" : "none"};">
+                    <label for="shipping_fee">Çmimi i Dërgesës (€)</label>
+                    <input id="shipping_fee" type="number" min="0" step="1" list="edit-shipping-fee-presets" value="${escapeHtml(data.shipping_fee ?? "")}" placeholder="p.sh. 10, 15, 25...">
+                    <datalist id="edit-shipping-fee-presets">
+                        <option value="5"></option>
+                        <option value="10"></option>
+                        <option value="15"></option>
+                        <option value="20"></option>
+                        <option value="25"></option>
+                        <option value="30"></option>
+                        <option value="40"></option>
+                        <option value="50"></option>
+                        <option value="75"></option>
+                        <option value="100"></option>
+                    </datalist>
+                </div>
+
+                ${showRegion ? `
+                <div class="field-group">
+                    <label for="shipping_region">Shipping Region</label>
+                    <select id="shipping_region">
+                        <option value="">Zgjidh rajonin e dërgesës...</option>
+                        ${regions.map(r => `<option value="${r}" ${data.shipping_region === r ? "selected" : ""}>${r === "Worldwide" ? "Worldwide Shipping" : r}</option>`).join("")}
+                    </select>
+                </div>` : ""}
+
+                ${showTime ? `
+                <div class="field-group">
+                    <label for="shipping_time">Koha e Mbërritjes</label>
+                    <input id="shipping_time" type="text" value="${escapeHtml(data.shipping_time || "")}">
+                </div>` : ""}
+
                 <div class="field-group">
                     <label for="shipping_provider">Lloji i Shërbimit Postar</label>
                     <select id="shipping_provider">
@@ -537,48 +596,138 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function buildCategorySpecificFieldsHtml(data, group) {
         if (group === "parts") {
-            return `
-                <div class="field-group">
-                    <label for="caliber">Caliber</label>
-                    <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}" placeholder="p.sh. 3135 / 9P">
-                </div>
-                <div class="field-group">
-                    <label for="movement">Movement</label>
-                    <input id="movement" type="text" value="${escapeHtml(data.movement || "")}" placeholder="p.sh. Manual / Automatic">
-                </div>
-                <div class="field-group">
-                    <label for="movement_size">Movement Size</label>
-                    <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}" placeholder="p.sh. 20.79 mm">
-                </div>
-                <div class="field-group">
-                    <label for="frekuen">Frequency (vph / Hz)</label>
-                    <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 19,800 vph">
-                </div>
-                <div class="field-group">
-                    <label for="material">Material</label>
-                    <input id="material" type="text" value="${escapeHtml(data.material || "")}" placeholder="p.sh. Metal / Steel">
-                </div>
-                <div class="field-group">
-                    <label for="year">Year</label>
-                    <input id="year" type="number" value="${data.year ?? ""}">
-                </div>
+            let html = "";
+
+            if ("quantity" in data || hasValue(data.quantity)) {
+                html += `
+                    <div class="field-group">
+                        <label for="quantity">Quantity (Qty)</label>
+                        <input id="quantity" type="number" min="1" step="1" value="${escapeHtml(data.quantity ?? 1)}">
+                    </div>`;
+            }
+
+            if (hasValue(data.caliber) || ("caliber" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="caliber">Caliber</label>
+                        <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}" placeholder="p.sh. Omega 283">
+                    </div>`;
+            }
+
+            if (hasValue(data.movement)) {
+                html += `
+                    <div class="field-group">
+                        <label for="movement">Movement</label>
+                        <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.movement_size)) {
+                html += `
+                    <div class="field-group">
+                        <label for="movement_size">Movement Size</label>
+                        <input id="movement_size" type="text" value="${escapeHtml(data.movement_size || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.frekuen) || hasValue(data.frequency)) {
+                html += `
+                    <div class="field-group">
+                        <label for="frekuen">Frequency (vph / Hz)</label>
+                        <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.jewels)) {
+                html += `
+                    <div class="field-group">
+                        <label for="jewels">Jewels</label>
+                        <input id="jewels" type="text" value="${escapeHtml(data.jewels || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.function)) {
+                html += `
+                    <div class="field-group">
+                        <label for="function">Function</label>
+                        <input id="function" type="text" value="${escapeHtml(data.function || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.material)) {
+                html += `
+                    <div class="field-group">
+                        <label for="material">Material</label>
+                        <input id="material" type="text" value="${escapeHtml(data.material || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.color) || ("color" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="color">Color</label>
+                        <input id="color" type="text" value="${escapeHtml(data.color || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.origin) || ("origin" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="origin">Origin</label>
+                        <input id="origin" type="text" value="${escapeHtml(data.origin || "")}">
+                    </div>`;
+            }
+
+            if (hasValue(data.year) || ("year" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="year">Year</label>
+                        <input id="year" type="number" value="${data.year ?? ""}">
+                    </div>`;
+            }
+
+            if (hasValue(data.box_papers) || ("box_papers" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="box_papers">Box &amp; Papers</label>
+                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
+                    </div>`;
+            }
+
+            html += `
                 <div class="field-group">
                     <label for="condition">Condition</label>
                     <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
-                </div>
-            `;
+                </div>`;
+
+            if (hasValue(data.work_status) || ("work_status" in data)) {
+                html += `
+                    <div class="field-group">
+                        <label for="work_status">Work Status</label>
+                        <select id="work_status" name="work_status">
+                            <option value="" ${!hasValue(data.work_status) ? "selected" : ""}>Zgjidh statusin...</option>
+                            <option value="Working" ${data.work_status === "Working" ? "selected" : ""}>Working</option>
+                            <option value="Not Working" ${data.work_status === "Not Working" ? "selected" : ""}>Not Working</option>
+                            <option value="Not Tested" ${data.work_status === "Not Tested" ? "selected" : ""}>Not Tested</option>
+                        </select>
+                    </div>`;
+            }
+
+            return html;
         }
 
         if (group === "service") {
             return `
+                ${hasValue(data.caliber) || ("caliber" in data) ? `
                 <div class="field-group">
                     <label for="caliber">Caliber</label>
                     <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}">
-                </div>
+                </div>` : ""}
+                ${hasValue(data.movement) || ("movement" in data) ? `
                 <div class="field-group">
                     <label for="movement">Movement</label>
                     <input id="movement" type="text" value="${escapeHtml(data.movement || "")}">
-                </div>
+                </div>` : ""}
                 <div class="field-group">
                     <label for="condition">Condition</label>
                     <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
@@ -852,6 +1001,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function bindFormEvents(mode) {
+        const editShipTypeEl = document.getElementById("shipping_cost_type");
+        const editShipFeeGroup = document.getElementById("edit_shipping_fee_group");
+        const editShipFeeInput = document.getElementById("shipping_fee");
+
+        if (editShipTypeEl && editShipFeeGroup) {
+            editShipTypeEl.addEventListener("change", function () {
+                const isBuyerPays = editShipTypeEl.value === "buyer_pays";
+                editShipFeeGroup.style.display = isBuyerPays ? "block" : "none";
+                if (editShipFeeInput) {
+                    editShipFeeInput.required = isBuyerPays;
+                    if (!isBuyerPays) editShipFeeInput.value = "";
+                }
+            });
+        }
+
         const togglePurityBtn = document.getElementById("toggle-gold-purity-btn");
         const purityWrap = document.getElementById("gold-purity-wrap");
         const materialSelect = document.getElementById("material");
@@ -969,6 +1133,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                 }
 
                 const finalImages = [...existingImages, ...uploadedUrls];
+                const isBuyerPaysEdit = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+                const shippingFeeEdit = isBuyerPaysEdit
+                    ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+                    : 0;
+                const shippingRegionEl = document.getElementById("shipping_region");
+                const shippingTimeEl = document.getElementById("shipping_time");
+
                 let payload = {};
 
                 if (mode === "bracelet" || mode === "leather") {
@@ -991,11 +1162,20 @@ document.addEventListener("DOMContentLoaded", async function () {
                         clasp_width: document.getElementById("clasp_width").value.trim(),
                         length: document.getElementById("length").value.trim(),
                         thickness: document.getElementById("thickness").value.trim(),
+                        shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
+                        shipping_fee: shippingFeeEdit,
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,
                         image_url: finalImages
                     };
+
+                    if (shippingRegionEl && ("shipping_region" in item)) {
+                        payload.shipping_region = shippingRegionEl.value;
+                    }
+                    if (shippingTimeEl && ("shipping_time" in item)) {
+                        payload.shipping_time = shippingTimeEl.value.trim();
+                    }
 
                     if (goldEl && ("gold" in item)) {
                         payload.gold = goldEl.value.trim();
@@ -1019,7 +1199,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const calEl = document.getElementById("caliber");
                     const bezelEl = document.getElementById("bezel");
                     const freqEl = document.getElementById("frekuen");
+                    const jewelsEl = document.getElementById("jewels");
                     const matEl = document.getElementById("material");
+                    const colorEl = document.getElementById("color");
+                    const originEl = document.getElementById("origin");
+                    const qtyEl = document.getElementById("quantity");
+                    const workStatusEl = document.getElementById("work_status");
                     const caseSizeEl = document.getElementById("case_size");
                     const movSizeEl = document.getElementById("movement_size");
                     const funcEl = document.getElementById("function");
@@ -1031,38 +1216,64 @@ document.addEventListener("DOMContentLoaded", async function () {
                         model: document.getElementById("model").value.trim(),
                         price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
                         condition: condEl ? condEl.value.trim() : (item.condition || ""),
+                        shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
+                        shipping_fee: shippingFeeEdit,
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,
                         image_url: finalImages
                     };
 
+                    if (shippingRegionEl && ("shipping_region" in item)) {
+                        payload.shipping_region = shippingRegionEl.value;
+                    }
+                    if (shippingTimeEl && ("shipping_time" in item)) {
+                        payload.shipping_time = shippingTimeEl.value.trim();
+                    }
+
                     if (selectedCategory && ("category" in item)) {
                         payload.category = selectedCategory;
                     }
 
                     if (activeGroup === "parts") {
-                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
-                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
-                        payload.movement_size = movSizeEl ? movSizeEl.value.trim() : (item.movement_size || "");
-                        payload.frekuen = freqEl ? freqEl.value.trim() : (item.frekuen || "");
-                        payload.material = matEl ? matEl.value.trim() : (item.material || "");
-                        payload.year = yearEl && yearEl.value ? Number(yearEl.value) : null;
+                        if (qtyEl && ("quantity" in item)) {
+                            payload.quantity = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+                        }
+                        if (calEl && ("caliber" in item)) payload.caliber = calEl.value.trim();
+                        if (movEl && ("movement" in item)) payload.movement = movEl.value.trim();
+                        if (movSizeEl && ("movement_size" in item)) payload.movement_size = movSizeEl.value.trim();
+                        if (freqEl && ("frekuen" in item)) payload.frekuen = freqEl.value.trim();
+                        if (jewelsEl && ("jewels" in item)) payload.jewels = jewelsEl.value.trim();
+                        if (funcEl && ("function" in item)) payload.function = funcEl.value.trim();
+                        if (matEl && ("material" in item)) payload.material = matEl.value.trim();
+                        if (colorEl && ("color" in item)) payload.color = colorEl.value.trim();
+                        if (originEl && ("origin" in item)) payload.origin = originEl.value.trim();
+                        if (yearEl && ("year" in item)) {
+                            payload.year = yearEl.value ? Number(yearEl.value) : null;
+                        }
+                        if (boxPapersEl && ("box_papers" in item)) {
+                            payload.box_papers = boxPapersEl.value;
+                        }
+                        if (workStatusEl && ("work_status" in item)) {
+                            payload.work_status = workStatusEl.value;
+                        }
                     } else if (activeGroup === "service") {
-                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
-                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
+                        if (calEl && ("caliber" in item)) payload.caliber = calEl.value.trim();
+                        if (movEl && ("movement" in item)) payload.movement = movEl.value.trim();
                     } else {
-                        payload.reference = refEl ? refEl.value.trim() : (item.reference || "");
-                        payload.serial_number = serialEl ? serialEl.value.trim() : (item.serial_number || "");
-                        payload.year = yearEl && yearEl.value ? Number(yearEl.value) : null;
-                        payload.movement = movEl ? movEl.value.trim() : (item.movement || "");
-                        payload.caliber = calEl ? calEl.value.trim() : (item.caliber || "");
-                        payload.bezel = bezelEl ? bezelEl.value.trim() : (item.bezel || "");
-                        payload.frekuen = freqEl ? freqEl.value.trim() : (item.frekuen || "");
-                        payload.material = matEl ? matEl.value.trim() : (item.material || "");
-                        payload.case_size = caseSizeEl ? caseSizeEl.value.trim() : (item.case_size || "");
-                        payload.function = funcEl ? funcEl.value.trim() : (item.function || "");
-                        payload.box_papers = boxPapersEl ? boxPapersEl.value : (item.box_papers || "");
+                        if (refEl && ("reference" in item)) payload.reference = refEl.value.trim();
+                        if (serialEl && ("serial_number" in item)) payload.serial_number = serialEl.value.trim();
+                        if (yearEl && ("year" in item)) {
+                            payload.year = yearEl.value ? Number(yearEl.value) : null;
+                        }
+                        if (movEl && ("movement" in item)) payload.movement = movEl.value.trim();
+                        if (calEl && ("caliber" in item)) payload.caliber = calEl.value.trim();
+                        if (bezelEl && ("bezel" in item)) payload.bezel = bezelEl.value.trim();
+                        if (freqEl && ("frekuen" in item)) payload.frekuen = freqEl.value.trim();
+                        if (matEl && ("material" in item)) payload.material = matEl.value.trim();
+                        if (caseSizeEl && ("case_size" in item)) payload.case_size = caseSizeEl.value.trim();
+                        if (funcEl && ("function" in item)) payload.function = funcEl.value.trim();
+                        if (boxPapersEl && ("box_papers" in item)) payload.box_papers = boxPapersEl.value;
                     }
                 }
 
@@ -1101,6 +1312,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function buildBoxPapersOptions(currentVal) {
         const options = [
+            "Box",
+            "Papers",
+            "Box & Papers",
+            "No Box / No Papers",
             "Box / Papers",
             "Box only",
             "Papers only",
@@ -1122,6 +1337,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Fair",
             "Used",
             "Used Good",
+            "Good / Working",
             "Used Very Good",
             "Used not Good",
             "Used For Repair & Spares",

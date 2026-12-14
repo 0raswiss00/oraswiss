@@ -201,8 +201,13 @@ button[type="submit"] {
     cursor:pointer;
 }
 
-button[type="submit"]:hover {
+button[type="submit"]:hover:not(:disabled) {
     opacity:0.85;
+}
+
+button[type="submit"]:disabled {
+    opacity:0.6;
+    cursor:not-allowed;
 }
 
 @media(max-width:600px){
@@ -462,7 +467,7 @@ button[type="submit"]:hover {
     <label for="fileInput">Upload Photos (Actual Part)</label>
     <input id="fileInput" type="file" accept="image/*" multiple>
 
-    <button type="submit">Publish Omega 565 Part</button>
+    <button type="submit" id="submitBtn">Publish Omega 565 Part</button>
 </form>
 
 <script type="module">
@@ -512,6 +517,8 @@ function makeFallbackSvg(labelText) {
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
+const formEl = document.getElementById("omega565Form");
+const submitBtn = document.getElementById("submitBtn");
 const partSelect = document.getElementById("part_select");
 const partSearch = document.getElementById("part_search");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -722,7 +729,7 @@ customPartInput.addEventListener("input", function () {
 
 renderSearchResults("");
 
-document.getElementById("omega565Form").addEventListener("submit", async function (e) {
+formEl.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const activePart = getActivePartInfo();
@@ -731,83 +738,93 @@ document.getElementById("omega565Form").addEventListener("submit", async functio
         return;
     }
 
-    const files = document.getElementById("fileInput").files;
-    const imageUrls = [];
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Publishing...";
 
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileName = `${Date.now()}_${i}_${file.name}`;
+    try {
+        const files = document.getElementById("fileInput").files;
+        const imageUrls = [];
 
-        const { error: uploadError } = await supabase
-            .storage
-            .from("or-images")
-            .upload(fileName, file);
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const fileName = `${Date.now()}_${i}_${safeName}`;
 
-        if (uploadError) {
-            alert("Error uploading photo: " + uploadError.message);
-            return;
+            const { error: uploadError } = await supabase
+                .storage
+                .from("or-images")
+                .upload(fileName, file);
+
+            if (uploadError) {
+                throw new Error("Error uploading photo: " + uploadError.message);
+            }
+
+            const { data: urlData } = supabase
+                .storage
+                .from("or-images")
+                .getPublicUrl(fileName);
+
+            if (urlData?.publicUrl) {
+                imageUrls.push(urlData.publicUrl);
+            }
         }
 
-        const { data: urlData } = supabase
-            .storage
-            .from("or-images")
-            .getPublicUrl(fileName);
+        const price = parseInt(document.getElementById("price").value, 10) || 0;
+        const quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        const yearVal = parseInt(document.getElementById("year").value, 10) || null;
+        const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
+        const colorVal = document.getElementById("color").value.trim() || null;
+        const modelVal = modelInput.value.trim() || `Omega 565 - ${activePart.text}`;
+        const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+        const shippingFeeVal = isBuyerPays
+            ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+            : 0;
 
-        imageUrls.push(urlData.publicUrl);
+        const oraData = {
+            user_id: user.id,
+            category: "Movement Parts",
+            part_type: "movement_part",
+            custom_part_name: activePart.text,
+            brand: document.getElementById("brand").value.trim() || "Omega",
+            model: modelVal,
+            caliber: "Omega 565",
+            frekuen: "19800 vph",
+            jewels: "24 Jewels",
+            movement: "Automatic",
+            function: "Date",
+            price: price || null,
+            quantity: quantity,
+            year: yearVal,
+            origin: originVal,
+            color: colorVal,
+            box_papers: document.getElementById("box_papers")?.value || "",
+            condition: document.getElementById("condition").value,
+            work_status: document.getElementById("work_status").value,
+            shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
+            shipping_fee: shippingFeeVal,
+            shipping_region: document.getElementById("shipping_region").value,
+            shipping_time: document.getElementById("shipping_time").value.trim(),
+            shipping_provider: document.getElementById("shipping_provider").value,
+            shipping_days: document.getElementById("shipping_days").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            image_url: imageUrls
+        };
+
+        const { error } = await supabase
+            .from("oras")
+            .insert([oraData]);
+
+        if (error) {
+            throw new Error("Error while publishing: " + error.message);
+        }
+
+        alert("Published successfully!");
+        window.location.href = "dashboard.html";
+    } catch (err) {
+        alert(err.message || "Error while publishing.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Publish Omega 565 Part";
     }
-
-    const price = parseInt(document.getElementById("price").value, 10) || 0;
-    const quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
-    const yearVal = parseInt(document.getElementById("year").value, 10) || null;
-    const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
-    const colorVal = document.getElementById("color").value.trim() || null;
-    const modelVal = modelInput.value.trim() || `Omega 565 - ${activePart.text}`;
-    const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
-    const shippingFeeVal = isBuyerPays
-        ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
-        : 0;
-
-    const oraData = {
-        user_id: user.id,
-        category: "Movement Parts",
-        part_type: "movement_part",
-        custom_part_name: activePart.text,
-        brand: document.getElementById("brand").value.trim() || "Omega",
-        model: modelVal,
-        caliber: "Omega 565",
-        frekuen: "19800 vph",
-        jewels: "24 Jewels",
-        movement: "Automatic",
-        function: "Date",
-        price: price || null,
-        quantity: quantity,
-        year: yearVal,
-        origin: originVal,
-        color: colorVal,
-        box_papers: document.getElementById("box_papers")?.value || "",
-        condition: document.getElementById("condition").value,
-        work_status: document.getElementById("work_status").value,
-        shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
-        shipping_fee: shippingFeeVal,
-        shipping_region: document.getElementById("shipping_region").value,
-        shipping_time: document.getElementById("shipping_time").value.trim(),
-        shipping_provider: document.getElementById("shipping_provider").value,
-        shipping_days: document.getElementById("shipping_days").value.trim(),
-        description: document.getElementById("description").value.trim(),
-        image_url: imageUrls
-    };
-
-    const { error } = await supabase
-        .from("oras")
-        .insert([oraData]);
-
-    if (error) {
-        alert("Error while publishing: " + error.message);
-        return;
-    }
-
-    alert("Published successfully!");
-    window.location.href = "dashboard.html";
 });
 </script>
 

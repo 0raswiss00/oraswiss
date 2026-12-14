@@ -710,6 +710,33 @@ button[type="submit"]:hover {
     <input id="warranty_months" type="number">
 
     <label style="display:flex; flex-direction:column; gap:5px;">
+        Shipping Cost Option:
+        <select id="shipping_cost_type" style="width:100%; padding:8px; border-radius:6px;">
+            <option value="free">Free Shipping</option>
+            <option value="buyer_pays">Buyer Pays Shipping</option>
+        </select>
+    </label>
+
+    <div id="shipping_fee_box" style="display:none; margin-top:8px;">
+        <label for="shipping_fee" style="display:block; margin-bottom:5px;">
+            Shipping Price (€) (Set by seller):
+        </label>
+        <input id="shipping_fee" type="number" min="0" step="1" list="shipping-fee-presets" placeholder="e.g. 10, 15, 25, 35...">
+        <datalist id="shipping-fee-presets">
+            <option value="5"></option>
+            <option value="10"></option>
+            <option value="15"></option>
+            <option value="20"></option>
+            <option value="25"></option>
+            <option value="30"></option>
+            <option value="40"></option>
+            <option value="50"></option>
+            <option value="75"></option>
+            <option value="100"></option>
+        </datalist>
+    </div>
+
+    <label style="display:flex; flex-direction:column; gap:5px;">
         Shipping Region:
         <select id="shipping_region" style="width:100%; padding:8px; border-radius:6px;">
             <option value="">Select Shipping Region</option>
@@ -777,6 +804,25 @@ if (!user) {
     alert("You must be logged in!");
     window.location.href = "register.html";
 }
+
+const shippingCostTypeEl = document.getElementById("shipping_cost_type");
+const shippingFeeBox = document.getElementById("shipping_fee_box");
+const shippingFeeInput = document.getElementById("shipping_fee");
+
+function updateShippingFeeUI() {
+    if (!shippingCostTypeEl || !shippingFeeBox || !shippingFeeInput) return;
+    if (shippingCostTypeEl.value === "buyer_pays") {
+        shippingFeeBox.style.display = "block";
+        shippingFeeInput.required = true;
+    } else {
+        shippingFeeBox.style.display = "none";
+        shippingFeeInput.required = false;
+        shippingFeeInput.value = "";
+    }
+}
+
+shippingCostTypeEl?.addEventListener("change", updateShippingFeeUI);
+updateShippingFeeUI();
 
 let movementSizeClickedOpen = false;
 const AUTO_DESC_PREFIX = "Details:";
@@ -1053,6 +1099,11 @@ document.getElementById("sellForm")?.addEventListener("submit", async function (
     const rawMovementSize = document.getElementById("movement_size")?.value.trim() || "";
     const movementSizeValue = movementBoxVisible && rawMovementSize ? rawMovementSize : "";
 
+    const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+    const shippingFeeVal = isBuyerPays
+        ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+        : 0;
+
     const oraData = {
         user_id: user.id,
         category: finalCategory,
@@ -1090,6 +1141,8 @@ document.getElementById("sellForm")?.addEventListener("submit", async function (
         glass: document.getElementById("glass")?.value || "",
         warranty: document.getElementById("warranty")?.value || "",
         warranty_months: document.getElementById("warranty_months")?.value || null,
+        shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
+        shipping_fee: shippingFeeVal,
         shipping_provider: document.getElementById("shipping_provider")?.value || "",
         shipping_days: document.getElementById("shipping_days")?.value || "",
         shipping_region: document.getElementById("shipping_region")?.value || "",

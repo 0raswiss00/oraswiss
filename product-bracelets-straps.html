@@ -158,6 +158,12 @@
             font-size: 1.1em;
         }
 
+        .shipping-line {
+            color: #bbb;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
         .gallery-container {
             position: relative;
             width: 100%;
@@ -256,6 +262,12 @@
 
         .specs-grid div { color: #aaa; }
         .specs-grid span { color: #fff; font-weight: bold; }
+
+        @media (max-width: 520px) {
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
 
         .bottom-nav {
             position: fixed !important;
@@ -424,6 +436,26 @@ let currentImgIndex = 0;
 let activeProductId = null;
 let currentUserId = null;
 
+function formatShippingSummary(item) {
+    const rawType = String(item.shipping_cost_type || item.shipping_option || "").toLowerCase();
+    const feeNum = parseFloat(item.shipping_fee ?? item.shipping_price ?? 0);
+    const hasFee = !Number.isNaN(feeNum) && feeNum > 0;
+    const isBuyerPays = rawType === "buyer_pays" || rawType === "paid" || (rawType !== "free" && hasFee);
+
+    if (isBuyerPays) {
+        return hasFee ? `Buyer Pays (${feeNum} €)` : "Buyer Pays Shipping";
+    }
+    return "Free Shipping";
+}
+
+function getDispatchToCourierText(item) {
+    return item.shipping_days || item.handling_time || item.dispatch_time || "/";
+}
+
+function getArrivalDaysText(item) {
+    return item.shipping_time || item.delivery_time || item.estimated_delivery || "/";
+}
+
 async function checkAuthUser() {
     if (!window.supabaseClient) return;
     const { data } = await window.supabaseClient.auth.getSession();
@@ -539,6 +571,10 @@ document.addEventListener("DOMContentLoaded", async function() {
             hasSteelDetail ? `<div>Steel: <span>${steelVal}</span></div>` : ''
         ].join("");
 
+        const shippingSummary = formatShippingSummary(data);
+        const dispatchToCourier = getDispatchToCourierText(data);
+        const arrivalDays = getArrivalDaysText(data);
+
         container.innerHTML = `
             <div style="max-width:600px;margin:0 auto;background:#111;padding:20px;border-radius:10px;border:1px solid #333;">
                 <div class="gallery-container">
@@ -559,11 +595,15 @@ document.addEventListener("DOMContentLoaded", async function() {
                     <div>Color: <span>${data.color || "/"}</span></div>
                     <div>Reference: <span>${data.reference || "/"}</span></div>
                     <div>Year: <span>${data.year || "/"}</span></div>
+                    <div>Box &amp; Papers: <span>${data.box_papers || "/"}</span></div>
                     <div>Lug Width: <span>${data.lug_width || "/"}</span></div>
                     <div>Clasp Width: <span>${data.clasp_width || "/"}</span></div>
                     <div>Length: <span>${data.length || "/"}</span></div>
-                    <div>Postal Service: <span>${data.shipping_provider || "/"}</span></div>
-                    <div>Delivery Time: <span>${data.shipping_days || "/"}</span></div>
+                    <div>Shipping Option: <span>${shippingSummary}</span></div>
+                    <div>Shipping Region: <span>${data.shipping_region || "/"}</span></div>
+                    <div>Shipping Service: <span>${data.shipping_provider || "/"}</span></div>
+                    <div>Dispatch to Courier (After Payment): <span>${dispatchToCourier}</span></div>
+                    <div>Arrival Days: <span>${arrivalDays}</span></div>
                 </div>
 
                 <div style="background:#1a1a1a;padding:15px;border-radius:8px;margin:15px 0;border:1px solid #333;">
@@ -677,6 +717,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 ? `<span class="badge badge-damaged">Damaged / Not Working</span>`
                 : `<span class="badge badge-good">Good / Working</span>`;
 
+            const shippingBadgeText = formatShippingSummary(item);
             const currentReturn = encodeURIComponent(window.location.pathname + window.location.search);
             const buyNowButton = item.price
                 ? `<a href="checkout.html?id=${item.id}&table=bracelets_straps&return=${currentReturn}" class="btn-main btn-buy" onclick="event.stopPropagation();">
@@ -704,6 +745,8 @@ document.addEventListener("DOMContentLoaded", async function() {
                             <span class="badge badge-qty">Qty: ${qty} pcs</span>
                             ${statusBadge}
                         </div>
+
+                        <div class="shipping-line">🚚 ${shippingBadgeText}</div>
 
                         <div class="price">
                             ${item.price ? item.price + " €" : "Contact for price"}

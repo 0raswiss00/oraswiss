@@ -356,6 +356,19 @@ button[type="submit"]:hover {
 
     <div class="row">
         <div>
+            <label for="box_papers">Box &amp; Papers</label>
+            <select id="box_papers">
+                <option value="">Select Box &amp; Papers...</option>
+                <option value="Box">Box</option>
+                <option value="Papers">Papers</option>
+                <option value="Box & Papers">Box &amp; Papers</option>
+                <option value="No Box / No Papers">No Box / No Papers</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
             <label for="condition">Condition</label>
             <select id="condition" required>
                 <option value="Used Good">Used Good</option>
@@ -584,12 +597,13 @@ function syncDetailsToDescription() {
     const qtyVal = qtyInput.value || "1";
     const condVal = document.getElementById("condition")?.value || "-";
     const workVal = document.getElementById("work_status")?.value || "-";
+    const boxPapersVal = document.getElementById("box_papers")?.value || "-";
 
     const lines = descEl.value
         .split("\n")
         .filter(line => !line.startsWith(AUTO_DESC_PREFIX));
 
-    lines.push(`${AUTO_DESC_PREFIX} Part: ${active.text} | Brand: ${brandVal} | Caliber: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Condition: ${condVal} | Status: ${workVal}`);
+    lines.push(`${AUTO_DESC_PREFIX} Part: ${active.text} | Brand: ${brandVal} | Caliber: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Box & Papers: ${boxPapersVal} | Condition: ${condVal} | Status: ${workVal}`);
     descEl.value = lines.join("\n").trim();
 }
 
@@ -694,7 +708,7 @@ customPartInput.addEventListener("input", function () {
     updatePartPreview();
 });
 
-["brand", "model", "quantity", "condition", "work_status"].forEach(id => {
+["brand", "model", "quantity", "box_papers", "condition", "work_status"].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
         el.addEventListener("change", updatePartPreview);
@@ -766,6 +780,7 @@ document.getElementById("omega286Form").addEventListener("submit", async functio
         year: yearVal,
         origin: originVal,
         color: colorVal,
+        box_papers: document.getElementById("box_papers")?.value || "",
         condition: document.getElementById("condition").value,
         work_status: document.getElementById("work_status").value,
         shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",

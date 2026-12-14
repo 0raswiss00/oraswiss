@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="sq">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifiko Artikullin - Ora Swiss</title>
+    <title>Edit Item - Ora Swiss</title>
     <link rel="icon" href="data:,">
 
     <style>
@@ -288,12 +288,12 @@
 <body>
 
 <div class="top-bar">
-    <button type="button" class="back-btn" onclick="history.back()">← Kthehu</button>
+    <button type="button" class="back-btn" onclick="history.back()">← Back</button>
     <span style="color:#888; font-size:12px;" id="table-badge"></span>
 </div>
 
 <div class="form-card" id="edit-container">
-    <div class="status-msg">Duke ngarkuar të dhënat e artikullit...</div>
+    <div class="status-msg">Loading item details...</div>
 </div>
 
 <script>
@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const tableBadge = document.getElementById("table-badge");
 
     if (!window.supabaseClient) {
-        container.innerHTML = `<div class="error-msg">Gabim: Klienti i Supabase nuk u gjet. Kontrolloni db-connect.js.</div>`;
+        container.innerHTML = `<div class="error-msg">Error: Supabase client not found. Check db-connect.js.</div>`;
         return;
     }
 
@@ -311,13 +311,13 @@ document.addEventListener("DOMContentLoaded", async function () {
     let tableName = params.get("table") || "oras";
 
     if (!itemId) {
-        container.innerHTML = `<div class="error-msg">Mungon ID e artikullit në URL (?id=...).</div>`;
+        container.innerHTML = `<div class="error-msg">Missing item ID in URL (?id=...).</div>`;
         return;
     }
 
     const { data: { user } } = await window.supabaseClient.auth.getUser();
     if (!user) {
-        alert("Duhet të jeni të identifikuar për të modifikuar artikullin.");
+        alert("You must be signed in to edit this item.");
         window.location.href = "login.html";
         return;
     }
@@ -345,14 +345,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         console.error("FETCH ERROR:", error);
         container.innerHTML = `
             <div class="error-msg">
-                Artikulli me ID <strong>${escapeHtml(itemId)}</strong> nuk u gjet në tabelën <strong>${escapeHtml(tableName)}</strong>.
+                Item with ID <strong>${escapeHtml(itemId)}</strong> was not found in table <strong>${escapeHtml(tableName)}</strong>.
             </div>
         `;
         return;
     }
 
     if (item.user_id && item.user_id !== user.id) {
-        container.innerHTML = `<div class="error-msg">Nuk keni të drejtë të modifikoni këtë artikull.</div>`;
+        container.innerHTML = `<div class="error-msg">You do not have permission to edit this item.</div>`;
         return;
     }
 
@@ -371,11 +371,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         ["leather", "crocodile", "alligator", "snake", "rubber", "nato", "textile"].some(m => rawMat.includes(m));
 
     if (!isBraceletStrapTable) {
-        tableBadge.textContent = item.category ? `Kategoria: ${item.category}` : "Kategoria: Watches";
+        tableBadge.textContent = item.category ? `Category: ${item.category}` : "Category: Watches";
     } else if (isLeatherMode) {
-        tableBadge.textContent = "Kategoria: Leather / Strap";
+        tableBadge.textContent = "Category: Leather / Strap";
     } else {
-        tableBadge.textContent = "Kategoria: Bracelet";
+        tableBadge.textContent = "Category: Bracelet";
     }
 
     let promoSelected = Boolean(item.is_featured);
@@ -431,14 +431,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!gridEl) return;
 
         if (!existingImages.length) {
-            gridEl.innerHTML = `<div style="grid-column:1/-1; color:#999; font-size:13px;">Nuk ka foto të ruajtura momentalisht.</div>`;
+            gridEl.innerHTML = `<div style="grid-column:1/-1; color:#999; font-size:13px;">No saved photos currently.</div>`;
             return;
         }
 
         gridEl.innerHTML = existingImages.map((imgUrl, idx) => `
             <div class="photo-thumb-card">
-                <img src="${escapeHtml(resolveImageSrc(imgUrl))}" alt="Foto ${idx + 1}">
-                <button type="button" class="remove-photo-btn" data-index="${idx}" title="Fshij foton">✕</button>
+                <img src="${escapeHtml(resolveImageSrc(imgUrl))}" alt="Photo ${idx + 1}">
+                <button type="button" class="remove-photo-btn" data-index="${idx}" title="Delete photo">✕</button>
             </div>
         `).join("");
 
@@ -468,17 +468,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         return `
             <div class="photos-box">
-                <div class="photos-title">📷 Fotot e Artikullit (Fshij ose Shto)</div>
+                <div class="photos-title">📷 Item Photos (Delete or Add)</div>
                 <div class="photos-grid" id="existing-photos-grid"></div>
                 <div class="field-group" style="margin-bottom:0;">
-                    <label for="new-photos-input">Shto foto të reja</label>
+                    <label for="new-photos-input">Add new photos</label>
                     <input id="new-photos-input" type="file" accept="image/*" multiple>
                 </div>
             </div>
 
             <div class="grid-2" style="margin-top:14px;">
                 <div class="field-group">
-                    <label for="shipping_cost_type">Opsioni i Kostos së Dërgesës</label>
+                    <label for="shipping_cost_type">Shipping Cost Option</label>
                     <select id="shipping_cost_type">
                         <option value="free" ${!isBuyerPays ? "selected" : ""}>Free Shipping</option>
                         <option value="buyer_pays" ${isBuyerPays ? "selected" : ""}>Buyer Pays Shipping</option>
@@ -486,8 +486,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 </div>
 
                 <div class="field-group" id="edit_shipping_fee_group" style="display:${isBuyerPays ? "block" : "none"};">
-                    <label for="shipping_fee">Çmimi i Dërgesës (€)</label>
-                    <input id="shipping_fee" type="number" min="0" step="1" list="edit-shipping-fee-presets" value="${escapeHtml(data.shipping_fee ?? "")}" placeholder="p.sh. 10, 15, 25...">
+                    <label for="shipping_fee">Shipping Fee (€)</label>
+                    <input id="shipping_fee" type="number" min="0" step="1" list="edit-shipping-fee-presets" value="${escapeHtml(data.shipping_fee ?? "")}" placeholder="e.g. 10, 15, 25...">
                     <datalist id="edit-shipping-fee-presets">
                         <option value="5"></option>
                         <option value="10"></option>
@@ -506,58 +506,58 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <div class="field-group">
                     <label for="shipping_region">Shipping Region</label>
                     <select id="shipping_region">
-                        <option value="">Zgjidh rajonin e dërgesës...</option>
+                        <option value="">Select shipping region...</option>
                         ${regions.map(r => `<option value="${r}" ${data.shipping_region === r ? "selected" : ""}>${r === "Worldwide" ? "Worldwide Shipping" : r}</option>`).join("")}
                     </select>
                 </div>` : ""}
 
                 ${showTime ? `
                 <div class="field-group">
-                    <label for="shipping_time">Koha e Mbërritjes</label>
+                    <label for="shipping_time">Delivery Transit Time</label>
                     <input id="shipping_time" type="text" value="${escapeHtml(data.shipping_time || "")}">
                 </div>` : ""}
 
                 <div class="field-group">
-                    <label for="shipping_provider">Lloji i Shërbimit Postar</label>
+                    <label for="shipping_provider">Shipping Carrier</label>
                     <select id="shipping_provider">
-                        <option value="">Zgjidh shërbimin postar...</option>
-                        <option value="Standard" ${data.shipping_provider === "Standard" ? "selected" : ""}>Posta Standarde (Lokale)</option>
-                        <option value="Express" ${data.shipping_provider === "Express" ? "selected" : ""}>Posta Express</option>
+                        <option value="">Select shipping carrier...</option>
+                        <option value="Standard" ${data.shipping_provider === "Standard" ? "selected" : ""}>Standard Mail (Local)</option>
+                        <option value="Express" ${data.shipping_provider === "Express" ? "selected" : ""}>Express Mail</option>
                         <option value="DHL" ${data.shipping_provider === "DHL" ? "selected" : ""}>DHL Express</option>
                         <option value="FedEx" ${data.shipping_provider === "FedEx" ? "selected" : ""}>FedEx</option>
-                        <option value="Custom" ${data.shipping_provider === "Custom" ? "selected" : ""}>Korrier Privat / Tjetër</option>
+                        <option value="Custom" ${data.shipping_provider === "Custom" ? "selected" : ""}>Private Courier / Other</option>
                     </select>
                 </div>
 
                 <div class="field-group">
-                    <label for="shipping_days">Koha e Dërgesës (Pas Blerjes)</label>
+                    <label for="shipping_days">Dispatch / Delivery Time</label>
                     <select id="shipping_days">
-                        <option value="">Zgjidh kohën e dërgesës...</option>
-                        <option value="DHL: 4 deri 7 ditë" ${data.shipping_days === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 deri 7 ditë</option>
-                        <option value="Standard: 7 deri 15 ditë" ${data.shipping_days === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 deri 15 ditë</option>
-                        <option value="Ekonomike: 25 deri 30 ditë" ${data.shipping_days === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Ekonomike: 25 deri 30 ditë</option>
-                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${data.shipping_days === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Dërgesë e shpejtë (1-2 ditë)</option>
+                        <option value="">Select delivery time...</option>
+                        <option value="DHL: 4 deri 7 ditë" ${data.shipping_days === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 to 7 days</option>
+                        <option value="Standard: 7 deri 15 ditë" ${data.shipping_days === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 to 15 days</option>
+                        <option value="Ekonomike: 25 deri 30 ditë" ${data.shipping_days === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Economy: 25 to 30 days</option>
+                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${data.shipping_days === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Fast shipping (1-2 days)</option>
                     </select>
                 </div>
             </div>
 
             <div class="field-group">
                 <label for="description">Description</label>
-                <textarea id="description" rows="4" placeholder="Përshkrimi i artikullit...">${escapeHtml(data.description || "")}</textarea>
+                <textarea id="description" rows="4" placeholder="Item description...">${escapeHtml(data.description || "")}</textarea>
             </div>
 
             <div class="promo-box">
-                <div class="promo-header">👑 Promovo Lart te Artikujt e Promovuar (Featured)</div>
+                <div class="promo-header">👑 Promote at Top in Featured Items</div>
                 <div class="promo-desc">
-                    Aktivizo promovimin për 30 ditë nga dita e sotme që artikulli të dalë lart te Featured (pa e hequr nga kategoria e vet).
+                    Enable promotion for 30 days from today so the item appears at the top of Featured (without removing it from its category).
                 </div>
                 <button type="button" id="promo-toggle-btn" class="promo-btn ${promoSelected ? "active" : ""}">
-                    ${promoSelected ? "✅ Promovimi 30-ditor Aktivizuar" : "🚀 Promovo Lart (30 ditë)"}
+                    ${promoSelected ? "✅ 30-Day Promotion Active" : "🚀 Promote at Top (30 days)"}
                 </button>
             </div>
 
-            <button type="submit" class="save-btn">Ruaj Ndryshimet</button>
-            <button type="button" id="delete-item-btn" class="delete-btn">🗑️ Fshij Artikullin</button>
+            <button type="submit" class="save-btn">Save Changes</button>
+            <button type="button" id="delete-item-btn" class="delete-btn">🗑️ Delete Item</button>
         `;
     }
 
@@ -566,7 +566,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return `
             <div class="field-group">
                 <button type="button" id="toggle-gold-purity-btn" class="toggle-chip ${goldPurityVisible ? "active" : ""}">
-                    ${goldPurityVisible ? "✓ Gold Purity (Aktiv)" : "+ Zgjidh Gold Purity"}
+                    ${goldPurityVisible ? "✓ Gold Purity (Active)" : "+ Select Gold Purity"}
                 </button>
                 <div id="gold-purity-wrap" style="display:${goldPurityVisible ? "block" : "none"};">
                     <label for="gold_purity">Gold Purity</label>
@@ -578,15 +578,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <div id="gold-composition-box" class="gold-subbox" style="display:${showGoldDetails ? "block" : "none"};">
-                <div class="gold-subbox-title">Detaje Gold & Steel</div>
+                <div class="gold-subbox-title">Gold &amp; Steel Details</div>
                 <div class="grid-2">
                     <div class="field-group">
                         <label for="gold_detail">Gold</label>
-                        <input id="gold_detail" type="text" value="${escapeHtml(data.gold || data.gold_weight || "")}" placeholder="p.sh. 18K / 12g">
+                        <input id="gold_detail" type="text" value="${escapeHtml(data.gold || data.gold_weight || "")}" placeholder="e.g. 18K / 12g">
                     </div>
                     <div class="field-group">
                         <label for="steel_detail">Steel</label>
-                        <input id="steel_detail" type="text" value="${escapeHtml(data.steel || data.steel_weight || "")}" placeholder="p.sh. 316L / 25g">
+                        <input id="steel_detail" type="text" value="${escapeHtml(data.steel || data.steel_weight || "")}" placeholder="e.g. 316L / 25g">
                     </div>
                 </div>
             </div>
@@ -609,7 +609,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 html += `
                     <div class="field-group">
                         <label for="caliber">Caliber</label>
-                        <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}" placeholder="p.sh. Omega 283">
+                        <input id="caliber" type="text" value="${escapeHtml(data.caliber || "")}" placeholder="e.g. Omega 283">
                     </div>`;
             }
 
@@ -704,7 +704,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <div class="field-group">
                         <label for="work_status">Work Status</label>
                         <select id="work_status" name="work_status">
-                            <option value="" ${!hasValue(data.work_status) ? "selected" : ""}>Zgjidh statusin...</option>
+                            <option value="" ${!hasValue(data.work_status) ? "selected" : ""}>Select status...</option>
                             <option value="Working" ${data.work_status === "Working" ? "selected" : ""}>Working</option>
                             <option value="Not Working" ${data.work_status === "Not Working" ? "selected" : ""}>Not Working</option>
                             <option value="Not Tested" ${data.work_status === "Not Tested" ? "selected" : ""}>Not Tested</option>
@@ -760,8 +760,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <input id="bezel" type="text" value="${escapeHtml(data.bezel || "")}">
             </div>
             <div class="field-group">
-                <label for="frekuen">Frekuenca (vph / Hz)</label>
-                <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="p.sh. 28,800 vph">
+                <label for="frekuen">Frequency (vph / Hz)</label>
+                <input id="frekuen" type="text" value="${escapeHtml(data.frekuen || data.frequency || "")}" placeholder="e.g. 28,800 vph">
             </div>
             <div class="field-group">
                 <label for="material">Material</label>
@@ -791,7 +791,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const currentGroup = getCategoryGroup(data.category);
 
         container.innerHTML = `
-            <h2>Modifiko Artikullin</h2>
+            <h2>Edit Item</h2>
             <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
 
             <form id="edit-form">
@@ -807,7 +807,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <div class="field-group">
                         <label for="category">Category</label>
                         <select id="category">
-                            <option value="">Zgjidh kategorinë...</option>
+                            <option value="">Select category...</option>
                             ${data.category && !categories.includes(data.category)
                                 ? `<option value="${escapeHtml(data.category)}" selected>${escapeHtml(data.category)}</option>`
                                 : ""}
@@ -815,7 +815,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         </select>
                     </div>
                     <div class="field-group">
-                        <label for="price">Çmimi (€)</label>
+                        <label for="price">Price (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
                 </div>
@@ -848,7 +848,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const showQty = ("quantity" in data) || hasValue(data.quantity);
 
         container.innerHTML = `
-            <h2>Modifiko Bracelet</h2>
+            <h2>Edit Bracelet</h2>
             <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
 
             <form id="edit-form">
@@ -870,7 +870,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <input id="year" type="number" value="${data.year ?? ""}">
                     </div>
                     <div class="field-group">
-                        <label for="price">Çmimi (€)</label>
+                        <label for="price">Price (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
                     ${showQty ? `
@@ -899,19 +899,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="lug_width">Lug Width (mm)</label>
-                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="p.sh. 20mm">
+                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="e.g. 20mm">
                     </div>
                     <div class="field-group">
                         <label for="clasp_width">Clasp / Buckle Width (mm)</label>
-                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="p.sh. 18mm">
+                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="e.g. 18mm">
                     </div>
                     <div class="field-group">
                         <label for="length">Length (mm)</label>
-                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="p.sh. 120/75mm">
+                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="e.g. 120/75mm">
                     </div>
                     <div class="field-group">
                         <label for="thickness">Thickness (mm)</label>
-                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="p.sh. 3.5mm">
+                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="e.g. 3.5mm">
                     </div>
                 </div>
 
@@ -935,7 +935,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         ];
 
         container.innerHTML = `
-            <h2>Modifiko Leather / Strap</h2>
+            <h2>Edit Leather / Strap</h2>
             <div class="item-meta">ID: #${escapeHtml(String(data.id))}</div>
 
             <form id="edit-form">
@@ -957,7 +957,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <input id="year" type="number" value="${data.year ?? ""}">
                     </div>
                     <div class="field-group">
-                        <label for="price">Çmimi (€)</label>
+                        <label for="price">Price (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
                     <div class="field-group">
@@ -981,19 +981,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
                     <div class="field-group">
                         <label for="lug_width">Lug Width (mm)</label>
-                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="p.sh. 20mm">
+                        <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="e.g. 20mm">
                     </div>
                     <div class="field-group">
                         <label for="clasp_width">Buckle / Clasp Width (mm)</label>
-                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="p.sh. 18mm">
+                        <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="e.g. 18mm">
                     </div>
                     <div class="field-group">
                         <label for="length">Length (mm)</label>
-                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="p.sh. 115/75mm">
+                        <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="e.g. 115/75mm">
                     </div>
                     <div class="field-group">
                         <label for="thickness">Thickness (mm)</label>
-                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="p.sh. 3.5mm">
+                        <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="e.g. 3.5mm">
                     </div>
                 </div>
 
@@ -1030,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             togglePurityBtn.addEventListener("click", function () {
                 goldPurityVisible = !goldPurityVisible;
                 togglePurityBtn.classList.toggle("active", goldPurityVisible);
-                togglePurityBtn.textContent = goldPurityVisible ? "✓ Gold Purity (Aktiv)" : "+ Zgjidh Gold Purity";
+                togglePurityBtn.textContent = goldPurityVisible ? "✓ Gold Purity (Active)" : "+ Select Gold Purity";
                 purityWrap.style.display = goldPurityVisible ? "block" : "none";
                 if (!goldPurityVisible) {
                     const puritySelect = document.getElementById("gold_purity");
@@ -1053,7 +1053,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             catSelect.addEventListener("change", function () {
                 const chosenCat = catSelect.value;
                 if (tableBadge && chosenCat) {
-                    tableBadge.textContent = `Kategoria: ${chosenCat}`;
+                    tableBadge.textContent = `Category: ${chosenCat}`;
                 }
                 const nextGroup = getCategoryGroup(chosenCat);
                 dynFieldsContainer.innerHTML = buildCategorySpecificFieldsHtml(item, nextGroup);
@@ -1066,19 +1066,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                 promoSelected = !promoSelected;
                 promoBtn.classList.toggle("active", promoSelected);
                 promoBtn.textContent = promoSelected
-                    ? "✅ Promovimi 30-ditor Aktivizuar"
-                    : "🚀 Promovo Lart (30 ditë)";
+                    ? "✅ 30-Day Promotion Active"
+                    : "🚀 Promote at Top (30 days)";
             });
         }
 
         const deleteBtn = document.getElementById("delete-item-btn");
         if (deleteBtn) {
             deleteBtn.addEventListener("click", async function () {
-                const confirmed = confirm("A jeni të sigurt që doni ta fshini përgjithmonë këtë artikull?");
+                const confirmed = confirm("Are you sure you want to permanently delete this item?");
                 if (!confirmed) return;
 
                 deleteBtn.disabled = true;
-                deleteBtn.textContent = "Duke fshirë...";
+                deleteBtn.textContent = "Deleting...";
 
                 const { error: deleteError } = await window.supabaseClient
                     .from(tableName)
@@ -1087,13 +1087,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                     .eq("user_id", user.id);
 
                 if (deleteError) {
-                    alert("Gabim gjatë fshirjes: " + deleteError.message);
+                    alert("Error deleting item: " + deleteError.message);
                     deleteBtn.disabled = false;
-                    deleteBtn.textContent = "🗑️ Fshij Artikullin";
+                    deleteBtn.textContent = "🗑️ Delete Item";
                     return;
                 }
 
-                alert("Artikulli u fshi me sukses!");
+                alert("Item deleted successfully!");
                 window.location.href = "mysales.html";
             });
         }
@@ -1105,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             const saveBtn = editForm.querySelector(".save-btn");
             if (saveBtn) {
                 saveBtn.disabled = true;
-                saveBtn.textContent = "Duke ruajtur...";
+                saveBtn.textContent = "Saving...";
             }
 
             try {
@@ -1124,7 +1124,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         .upload(filePath, file);
 
                     if (uploadError) {
-                        throw new Error("Gabim gjatë ngarkimit të fotos: " + uploadError.message);
+                        throw new Error("Error uploading photo: " + uploadError.message);
                     }
 
                     const { data: urlData } = window.supabaseClient
@@ -1302,19 +1302,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                     .eq("id", itemId);
 
                 if (updateError) {
-                    throw new Error("Gabim gjatë ruajtjes: " + updateError.message);
+                    throw new Error("Error saving changes: " + updateError.message);
                 }
 
-                alert("✅ Ndryshimet u ruajtën me sukses!");
+                alert("✅ Changes saved successfully!");
                 window.location.href = isBraceletStrapTable
                     ? `product-bracelets-straps.html?id=${itemId}`
                     : "mysales.html";
             } catch (err) {
                 console.error("SAVE ERROR:", err);
-                alert(err.message || "Ndodhi një gabim gjatë ruajtjes.");
+                alert(err.message || "An error occurred while saving.");
                 if (saveBtn) {
                     saveBtn.disabled = false;
-                    saveBtn.textContent = "Ruaj Ndryshimet";
+                    saveBtn.textContent = "Save Changes";
                 }
             }
         });
@@ -1333,7 +1333,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         ];
         const val = String(currentVal || "").trim();
         const list = val && !options.includes(val) ? [val, ...options] : options;
-        return `<option value="" ${!val ? "selected" : ""}>Zgjidh Box &amp; Papers...</option>` +
+        return `<option value="" ${!val ? "selected" : ""}>Select Box &amp; Papers...</option>` +
             list.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("");
     }
 
@@ -1355,7 +1355,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         ];
         const val = (currentVal || "").trim();
         const list = val && !options.includes(val) ? [val, ...options] : options;
-        return `<option value="" ${!val ? "selected" : ""}>Zgjidh gjendjen...</option>` +
+        return `<option value="" ${!val ? "selected" : ""}>Select condition...</option>` +
             list.map(opt => `<option value="${escapeHtml(opt)}" ${val === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("");
     }
 

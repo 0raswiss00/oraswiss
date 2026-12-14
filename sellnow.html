@@ -41,6 +41,11 @@ input, select, textarea {
     font-family: inherit;
 }
 
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #d4af37;
+}
+
 .row {
     display: flex;
     flex-direction: column;
@@ -67,6 +72,16 @@ input, select, textarea {
     cursor: pointer;
 }
 
+.btn-quick-mp:hover, .btn-toggle-mov-size:hover, #goBracelets:hover {
+    opacity: 0.88;
+}
+
+.route-hint {
+    font-size: 12px;
+    color: #bbb;
+    margin-top: 8px;
+}
+
 button[type="submit"] {
     width: 100%;
     margin-top: 20px;
@@ -78,6 +93,10 @@ button[type="submit"] {
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    opacity: 0.88;
 }
 </style>
 </head>
@@ -103,7 +122,7 @@ button[type="submit"] {
         <option value="bracelets_straps">Bracelets / Straps</option>
     </select>
 
-    <!-- Buton i shpejtë për të kaluar direkt te Movement Parts -->
+    <!-- Buton i shpejtë për të kaluar direkt te Movement Parts / Kalibrat -->
     <button type="button" id="quickMovementPartBtn" class="btn-quick-mp" style="display:none;">
         ⚙️ Quick Movement Part Setup (Calibers)
     </button>
@@ -205,9 +224,9 @@ button[type="submit"] {
             <option value="other">34. Other / Custom Part</option>
         </select>
 
-        <div id="movement_presets_box" class="movement-preset-box" style="display:none;">
+        <div id="movement_presets_box" class="movement-preset-box">
             <div style="font-weight:bold; color:#ffd900; margin-bottom:8px;">
-                Movement Caliber &amp; Part Presets
+                Movement Caliber &amp; Part Presets (Direct Caliber Pages)
             </div>
 
             <label for="preset_caliber">Select Caliber</label>
@@ -234,7 +253,6 @@ button[type="submit"] {
                 <option value="ETA 2892">ETA 2892</option>
                 <option value="Valjoux 7750">Valjoux 7750</option>
                 <option value="Omega Cal. 565">Omega Cal. 565</option>
-
                 <option value="Omega Cal. 286">Omega Cal. 286</option>
                 <option value="Omega Cal. 283">Omega Cal. 283</option>
                 <option value="Omega Cal. 265">Omega Cal. 265</option>
@@ -242,6 +260,10 @@ button[type="submit"] {
                 <option value="Frédéric Piguet 1270">Frédéric Piguet 1270</option>
                 <option value="ETA 6497 / 6498">ETA 6497 / 6498</option>
             </select>
+
+            <div class="route-hint" id="caliberRouteHint">
+                Choosing a caliber opens its dedicated parts page automatically (or fills Caliber if no separate page is mapped).
+            </div>
 
             <label for="preset_part_name">Part Name Preset</label>
             <select id="preset_part_name">
@@ -596,478 +618,136 @@ button[type="submit"] {
         </select>
     </label>
 
-    <div class="checkbox-row" style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
-        <label style="display:flex; flex-direction:column; gap:5px;">
-            Service Status:
-            <select id="serviceStatus" style="width:100%; padding:8px; border-radius:6px;">
-                <option value="">Not Serviced / Unknown</option>
-                <option value="Completed">Service Completed</option>
-                <option value="Not Serviced">Not Serviced</option>
-            </select>
-        </label>
-
-        <label style="display:flex; flex-direction:column; gap:5px;">
-            Service Date:
-            <input id="service_date" type="date" style="width:100%; padding:8px; border-radius:6px;">
-        </label>
-
-        <label style="display:flex; flex-direction:column; gap:5px;">
-            Box &amp; Papers Status:
-            <select id="box_papers" style="width:100%; padding:8px; border-radius:6px;">
-                <option value="Box / Papers">Box / Papers</option>
-                <option value="Box only">Box only</option>
-                <option value="Papers only">Papers only</option>
-                <option value="No box, no papers">No box, no papers</option>
-            </select>
-        </label>
-    </div>
-
-    <label for="origin">Origin</label>
-    <select id="origin">
-        <option>Switzerland</option>
-        <option>Other</option>
-    </select>
-
-    <label for="work_status">Work Status</label>
-    <select id="work_status">
-        <option>Working</option>
-        <option>Not Working</option>
-        <option>Not Tested</option>
-    </select>
-
-    <div id="watch_fields" style="display:none;">
-        <label for="bracelet">Bracelet</label>
-        <select id="bracelet">
-            <option>Bracelet</option>
-            <option>Leather</option>
-            <option>Rubber</option>
-            <option>Nato</option>
-            <option>Only watch</option>
-        </select>
-
-        <label for="glass">Glass</label>
-        <select id="glass">
-            <option value="">Select Glass</option>
-            <option value="Sapphire">Sapphire</option>
-            <option value="Mineral">Mineral</option>
-            <option value="Acrylic / Hesalite">Acrylic / Hesalite</option>
-            <option value="Hardlex">Hardlex</option>
-            <option value="K1 Mineral">K1 Mineral</option>
-            <option value="No Glass">No Glass</option>
-        </select>
-    </div>
-
-    <label for="warranty">Warranty</label>
-    <select id="warranty">
-        <option>No Warranty</option>
-        <option>Warranty</option>
-    </select>
-
-    <label for="warranty_months">Warranty Months</label>
-    <input id="warranty_months" type="number">
-
-    <label style="display:flex; flex-direction:column; gap:5px;">
-        Shipping Region:
-        <select id="shipping_region" style="width:100%; padding:8px; border-radius:6px;">
-            <option value="">Select Shipping Region</option>
-            <option value="Europe">Europe</option>
-            <option value="North America">North America</option>
-            <option value="South America">South America</option>
-            <option value="Asia">Asia</option>
-            <option value="Africa">Africa</option>
-            <option value="Oceania">Oceania</option>
-            <option value="Antarctica">Antarctica</option>
-            <option value="Worldwide">Worldwide Shipping</option>
-        </select>
-    </label>
-
-    <label style="display:flex; flex-direction:column; gap:5px;">
-        Shipping Time:
-        <input id="shipping_time" type="text" placeholder="Example: Europe 3-7 days, USA 7-14 days">
-    </label>
-
-    <div class="shipping-config-group">
-        <div class="field-wrapper">
-            <label for="shipping_provider">Shipping Service Type</label>
-            <select id="shipping_provider" name="shipping_provider">
-                <option value="">Select Shipping Service...</option>
-                <option value="Standard">Standard Shipping (Local)</option>
-                <option value="Express">Express Shipping</option>
-                <option value="DHL">DHL Express</option>
-                <option value="FedEx">FedEx</option>
-                <option value="Custom">Private Courier / Other</option>
-            </select>
-        </div>
-
-        <div class="field-wrapper">
-            <label for="shipping_days">Shipping Time After Payment</label>
-            <input id="shipping_days" type="text" placeholder="Shipped within 1 to 5 days.">
-        </div>
-    </div>
-
-    <label for="serial_number">Serial Number</label>
-    <input id="serial_number" type="text">
-
-    <label for="paypal_link">PayPal Link</label>
-    <input id="paypal_link" type="text" placeholder="Generated automatically" readonly>
-
-    <label for="description">Description</label>
-    <textarea id="description" rows="5" placeholder="Description"></textarea>
-
-    <label for="fileInput">Upload Photos</label>
-    <input id="fileInput" type="file" accept="image/*" multiple>
-
-    <button type="submit">Sell Now</button>
-
+    <button type="submit">Save / Continue</button>
 </form>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
-<script src="db-connect.js"></script>
-
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const supabase = createClient(
-    'https://gnwsrmelmeqduhhmfmoa.supabase.co',
-    'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9'
-);
-
-const { data: { user } } = await supabase.auth.getUser();
-
-if (!user) {
-    alert("You must be logged in!");
-    window.location.href = "register.html";
-}
-
-let movementSizeClickedOpen = false;
-const AUTO_DESC_PREFIX = "Details:";
-
-function isPartsOrMovementCategory(categoryValue) {
-    return ["parts", "movement", "movement_completed", "movement_incomplete"].includes(categoryValue);
-}
-
-function refreshMovementSizeUI(category) {
-    const toggleBtn = document.getElementById("toggleMovementSizeBtn");
-    const movementBox = document.getElementById("movement_size_box");
-    const movementInput = document.getElementById("movement_size");
-
-    if (category === "luxury" || category === "vintage") {
-        if (toggleBtn) toggleBtn.style.display = "none";
-        if (movementBox) movementBox.style.display = "none";
-        if (movementInput && !movementSizeClickedOpen) movementInput.value = "";
-        return;
-    }
-
-    if (isPartsOrMovementCategory(category)) {
-        if (toggleBtn) toggleBtn.style.display = "none";
-        if (movementBox) movementBox.style.display = "block";
-        return;
-    }
-
-    if (toggleBtn) toggleBtn.style.display = "inline-block";
-    if (movementBox) {
-        movementBox.style.display = movementSizeClickedOpen ? "block" : "none";
-    }
-}
-
-document.getElementById("toggleMovementSizeBtn")?.addEventListener("click", function () {
-    const category = document.getElementById("category").value;
-    if (category === "luxury" || category === "vintage") return;
-
-    movementSizeClickedOpen = !movementSizeClickedOpen;
-    const movementBox = document.getElementById("movement_size_box");
-    const movementInput = document.getElementById("movement_size");
-    if (movementBox) {
-        movementBox.style.display = movementSizeClickedOpen ? "block" : "none";
-    }
-    if (!movementSizeClickedOpen && movementInput) {
-        movementInput.value = "";
-    }
-});
-
-function syncItemDetailsToDescription() {
-    const partName = document.getElementById("preset_part_name")?.value.trim()
-        || document.getElementById("custom_part_name")?.value.trim()
-        || "";
-    const brandVal = document.getElementById("brand")?.value.trim() || "-";
-    const caliberVal = document.getElementById("caliber")?.value.trim() || "-";
-    const modelVal = document.getElementById("model")?.value.trim() || "-";
-    const qtyVal = document.getElementById("quantity")?.value || "1";
-    const condVal = document.getElementById("condition")?.value || "-";
-    const workVal = document.getElementById("work_status")?.value || "-";
-    const descEl = document.getElementById("description");
-
-    if (!descEl) return;
-
-    const existingLines = descEl.value
-        .split("\n")
-        .filter(line => !line.startsWith(AUTO_DESC_PREFIX) && !line.startsWith("Caliber:"));
-
-    const hasAnyField =
-        partName ||
-        brandVal !== "-" ||
-        caliberVal !== "-" ||
-        modelVal !== "-";
-
-    if (hasAnyField) {
-        const partPrefix = partName ? `Part: ${partName} | ` : "";
-        const summaryLine = `${AUTO_DESC_PREFIX} ${partPrefix}Brand: ${brandVal} | Cal: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Condition: ${condVal} | Work Status: ${workVal}`;
-        existingLines.push(summaryLine);
-    }
-
-    descEl.value = existingLines.join("\n").trim();
-}
-
-function syncMovementPreset(fromMainQuantity = false) {
-    const caliber = document.getElementById("preset_caliber")?.value || "";
-    const partName = document.getElementById("preset_part_name")?.value || "";
-    const presetQtyEl = document.getElementById("preset_qty");
-    const mainQtyEl = document.getElementById("quantity");
-    const condState = document.getElementById("preset_condition_state")?.value || "Good / Working";
-
-    if (fromMainQuantity && mainQtyEl && presetQtyEl) {
-        const val = mainQtyEl.value;
-        if ([...presetQtyEl.options].some(o => o.value === val)) {
-            presetQtyEl.value = val;
-        }
-    } else if (presetQtyEl && mainQtyEl) {
-        mainQtyEl.value = presetQtyEl.value || "1";
-    }
-
-    const caliberInput = document.getElementById("caliber");
-    const customPartInput = document.getElementById("custom_part_name");
-    const modelInput = document.getElementById("model");
-    const conditionSelect = document.getElementById("condition");
-
-    if (caliber && caliberInput) caliberInput.value = caliber;
-    if (partName && customPartInput) customPartInput.value = partName;
-    if (partName && modelInput && !modelInput.value) modelInput.value = partName;
-
-    if (conditionSelect) {
-        conditionSelect.value = condState.includes("Damaged")
-            ? "Used For Repair & Spares"
-            : "Used Good";
-    }
-
-    syncItemDetailsToDescription();
-}
-
-const CALIBER_HTML_MAP = {
-    "Zenith 400": "zenith-400.html",
-    "Rolex 2030": "rolex-2030.html",
-    "Rolex 3035": "rolex-3035.html",
-    "Rolex 3135": "rolex-3135.html",
-    "Rolex 1570": "rolex-1570.html",
-    "Rolex 1530": "rolex-1530.html",
-    "Rolex 1130": "rolex-1130.html",
-    "Valjoux 72": "valjoux-72.html",
-    "Valjoux 22": "valjoux-22.html",
-    "Valjoux 23": "valjoux-23.html",
-    "Valjoux 7734": "valjoux-7734.html",
-    "Valjoux 7750": "valjoux-7750.html",
-    "ETA 2892": "eta-2892.html",
-    "ETA 2892-A2": "eta-2892.html",
-    "Omega 265": "omega-265.html",  
+<script>
+const CALIBER_PAGE_MAP = {
+    "Omega 265": "omega-265.html",
     "Omega Cal. 265": "omega-265.html",
     "Omega 283": "omega-283.html",
     "Omega Cal. 283": "omega-283.html",
     "Omega 285": "omega-285.html",
+    "Omega Cal. 285": "omega-285.html",
     "Omega 286": "omega-286.html",
     "Omega Cal. 286": "omega-286.html",
     "Omega 565": "omega-565.html",
-    "Omega Cal. 565": "omega-565.html"
-    "Frédéric Piguet 1270": "frederic-piguet-1270.html"
+    "Omega Cal. 565": "omega-565.html",
+    "Omega Cal. 801": "omega-801.html"
 };
 
-document.getElementById("preset_caliber")?.addEventListener("change", function () {
-    const chosen = this.value.trim();
+const categorySelect = document.getElementById("category");
+const partsCategoryBox = document.getElementById("parts_category_box");
+const quickMovementPartBtn = document.getElementById("quickMovementPartBtn");
+const goBraceletsBtn = document.getElementById("goBracelets");
+const presetCaliberSelect = document.getElementById("preset_caliber");
+const presetPartNameSelect = document.getElementById("preset_part_name");
+const presetQtySelect = document.getElementById("preset_qty");
+const presetConditionSelect = document.getElementById("preset_condition_state");
+const customPartNameInput = document.getElementById("custom_part_name");
+const caliberInput = document.getElementById("caliber");
+const modelInput = document.getElementById("model");
+const quantityInput = document.getElementById("quantity");
+const conditionInput = document.getElementById("condition");
+const caseSizeBox = document.getElementById("case_size_box");
+const toggleMovementSizeBtn = document.getElementById("toggleMovementSizeBtn");
+const movementSizeBox = document.getElementById("movement_size_box");
+
+function updateCategoryUI() {
+    const cat = categorySelect.value;
+    const isParts = cat === "parts";
+    const isBracelets = cat === "bracelets_straps";
+    const isMovement = ["movement", "movement_completed", "movement_incomplete"].includes(cat);
+
+    partsCategoryBox.style.display = isParts ? "block" : "none";
+    quickMovementPartBtn.style.display = isParts ? "inline-block" : "none";
+    goBraceletsBtn.style.display = isBracelets ? "inline-block" : "none";
+
+    caseSizeBox.style.display = (isParts || isMovement) ? "block" : "none";
+    toggleMovementSizeBtn.style.display = (isParts || isMovement) ? "inline-block" : "none";
+}
+
+function goToCaliberPage(caliberValue) {
+    const clean = (caliberValue || "").trim();
+    const targetPage = CALIBER_PAGE_MAP[clean];
+    if (!targetPage) return false;
+
+    const params = new URLSearchParams();
+    const partVal = customPartNameInput.value.trim() || presetPartNameSelect.value.trim();
+    const qtyVal = presetQtySelect.value || quantityInput.value || "1";
+    const yearVal = document.getElementById("year")?.value.trim();
+
+    if (partVal) params.set("part", partVal);
+    if (qtyVal) params.set("qty", qtyVal);
+    if (yearVal) params.set("year", yearVal);
+
+    const qs = params.toString();
+    window.location.href = qs ? `${targetPage}?${qs}` : targetPage;
+    return true;
+}
+
+categorySelect.addEventListener("change", updateCategoryUI);
+
+quickMovementPartBtn.addEventListener("click", () => {
+    const selectedCal = presetCaliberSelect.value.trim() || caliberInput.value.trim();
+    if (selectedCal && goToCaliberPage(selectedCal)) {
+        return;
+    }
+    partsCategoryBox.style.display = "block";
+    presetCaliberSelect.focus();
+});
+
+presetCaliberSelect.addEventListener("change", () => {
+    const chosen = presetCaliberSelect.value.trim();
     if (!chosen) return;
+    caliberInput.value = chosen;
 
-    const targetPage = CALIBER_HTML_MAP[chosen]
-        || `caliber-view.html?caliber=${encodeURIComponent(chosen)}`;
+    if (chosen.toLowerCase().startsWith("omega") && !document.getElementById("brand").value.trim()) {
+        document.getElementById("brand").value = "Omega";
+    } else if (chosen.toLowerCase().startsWith("rolex") && !document.getElementById("brand").value.trim()) {
+        document.getElementById("brand").value = "Rolex";
+    }
 
-    window.location.href = targetPage;
+    goToCaliberPage(chosen);
 });
 
-function updateMovementPresetVisibility() {
-    const category = document.getElementById("category").value;
-    const partType = document.getElementById("part_type").value;
-    const mpBox = document.getElementById("movement_presets_box");
-
-    if (!mpBox) return;
-
-    if (category === "parts" && partType === "movement_part") {
-        mpBox.style.display = "block";
-    } else {
-        mpBox.style.display = "none";
-    }
-}
-
-function updateCategoryFields() {
-    const category = document.getElementById("category").value;
-    const caseBox = document.getElementById("case_size_box");
-    const watchFields = document.getElementById("watch_fields");
-    const partsBox = document.getElementById("parts_category_box");
-    const goBraceletsBtn = document.getElementById("goBracelets");
-    const quickMpBtn = document.getElementById("quickMovementPartBtn");
-
-    caseBox.style.display = "none";
-    watchFields.style.display = "none";
-    partsBox.style.display = "none";
-    goBraceletsBtn.style.display = "none";
-    quickMpBtn.style.display = "none";
-
-    if (category === "luxury" || category === "vintage") {
-        caseBox.style.display = "block";
-        watchFields.style.display = "block";
-    }
-
-    if (category === "parts") {
-        partsBox.style.display = "block";
-        quickMpBtn.style.display = "inline-block";
-    }
-
-    if (category === "bracelets_straps") {
-        goBraceletsBtn.style.display = "block";
-    }
-
-    refreshMovementSizeUI(category);
-    updateMovementPresetVisibility();
-}
-
-document.getElementById("category").addEventListener("change", updateCategoryFields);
-document.getElementById("part_type").addEventListener("change", updateMovementPresetVisibility);
-
-document.getElementById("quickMovementPartBtn").addEventListener("click", function () {
-    document.getElementById("category").value = "parts";
-    updateCategoryFields();
-    document.getElementById("part_type").value = "movement_part";
-    updateMovementPresetVisibility();
-    document.getElementById("movement_presets_box").scrollIntoView({ behavior: "smooth" });
-});
-
-["preset_caliber", "preset_part_name", "preset_qty", "preset_condition_state"].forEach(id => {
-    document.getElementById(id)?.addEventListener("change", () => syncMovementPreset(false));
-});
-
-["preset_part_name", "custom_part_name", "brand", "caliber", "model", "quantity", "condition", "work_status"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-        el.addEventListener("change", syncItemDetailsToDescription);
-        el.addEventListener("input", syncItemDetailsToDescription);
+presetPartNameSelect.addEventListener("change", () => {
+    const chosenPart = presetPartNameSelect.value.trim();
+    if (!chosenPart) return;
+    customPartNameInput.value = chosenPart;
+    if (!modelInput.value.trim()) {
+        modelInput.value = chosenPart;
     }
 });
 
-document.getElementById("quantity")?.addEventListener("input", () => syncMovementPreset(true));
+presetQtySelect.addEventListener("change", () => {
+    quantityInput.value = presetQtySelect.value;
+});
 
-document.getElementById("goBracelets").addEventListener("click", function () {
+presetConditionSelect.addEventListener("change", () => {
+    if (!conditionInput.value) {
+        conditionInput.value = presetConditionSelect.value;
+    }
+});
+
+goBraceletsBtn.addEventListener("click", () => {
     window.location.href = "bracelets-straps.html";
 });
 
-document.getElementById("sellForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
-
-    const category = document.getElementById("category").value;
-
-    if (category === "bracelets_straps") {
-        window.location.href = "bracelets-straps.html";
-        return;
-    }
-
-    const files = document.getElementById("fileInput").files;
-    const imageUrls = [];
-
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileName = `${Date.now()}_${i}_${file.name}`;
-
-        const { error: uploadError } = await supabase
-            .storage
-            .from("or-images")
-            .upload(fileName, file);
-
-        if (uploadError) {
-            alert("Error uploading photo: " + uploadError.message);
-            return;
-        }
-
-        const { data: urlData } = supabase
-            .storage
-            .from("or-images")
-            .getPublicUrl(fileName);
-
-        imageUrls.push(urlData.publicUrl);
-    }
-
-    const price = parseInt(document.getElementById("price").value, 10) || 0;
-    const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
-    const partType = document.getElementById("part_type").value;
-    const finalCategory = (category === "parts" && partType === "movement_part") ? "Movement Parts" : category;
-
-    const movementBoxVisible = document.getElementById("movement_size_box")?.style.display !== "none";
-    const rawMovementSize = document.getElementById("movement_size")?.value.trim() || "";
-    const movementSizeValue = movementBoxVisible && rawMovementSize ? rawMovementSize : "";
-
-    const oraData = {
-        user_id: user.id,
-        category: finalCategory,
-        part_type: partType,
-        custom_part_name: document.getElementById("custom_part_name").value,
-        brand: document.getElementById("brand").value,
-        model: document.getElementById("model").value,
-        price: price || null,
-        quantity: quantity,
-        condition: document.getElementById("condition").value,
-        paypal_link: document.getElementById("paypal_link").value,
-        reference: document.getElementById("reference").value,
-        caliber: document.getElementById("caliber").value,
-        gender: document.getElementById("gender").value,
-        dial_color: document.getElementById("dial_color").value,
-        frekuen: document.getElementById("frekuen").value,
-        net_weight: document.getElementById("net_weight").value
-            ? parseFloat(document.getElementById("net_weight").value)
-            : null,
-        material: document.getElementById("material").value,
-        case_size: document.getElementById("case_size").value,
-        movement_size: movementSizeValue,
-        water_resistance: document.getElementById("water_resistance").value,
-        year: parseInt(document.getElementById("year").value, 10) || null,
-        movement: document.getElementById("movement").value,
-        function: document.getElementById("function").value,
-        crown: document.getElementById("crown").value,
-        jewels: document.getElementById("jewels").value,
-        service: document.getElementById("serviceStatus")?.value === "Completed",
-        service_date: document.getElementById("service_date")?.value || null,
-        box_papers: document.getElementById("box_papers")?.value || "",
-        origin: document.getElementById("origin").value,
-        work_status: document.getElementById("work_status").value,
-        bracelet: document.getElementById("bracelet").value,
-        glass: document.getElementById("glass").value,
-        warranty: document.getElementById("warranty").value,
-        warranty_months: document.getElementById("warranty_months").value || null,
-        shipping_provider: document.getElementById("shipping_provider").value,
-        shipping_days: document.getElementById("shipping_days").value,
-        shipping_region: document.getElementById("shipping_region").value,
-        shipping_time: document.getElementById("shipping_time").value,
-        serial_number: document.getElementById("serial_number").value,
-        description: document.getElementById("description").value,
-        image_url: imageUrls
-    };
-
-    const { error } = await supabase
-        .from("oras")
-        .insert([oraData]);
-
-    if (error) {
-        alert("Error while publishing: " + error.message);
-        return;
-    }
-
-    alert("Published successfully!");
-    window.location.href = "dashboard.html";
+toggleMovementSizeBtn.addEventListener("click", () => {
+    const isHidden = movementSizeBox.style.display === "none";
+    movementSizeBox.style.display = isHidden ? "block" : "none";
 });
 
-updateCategoryFields();
+document.getElementById("sellForm").addEventListener("submit", (e) => {
+    const chosenCal = presetCaliberSelect.value.trim() || caliberInput.value.trim();
+    if (categorySelect.value === "parts" && CALIBER_PAGE_MAP[chosenCal]) {
+        e.preventDefault();
+        goToCaliberPage(chosenCal);
+    }
+});
+
+updateCategoryUI();
 </script>
 
 </body>

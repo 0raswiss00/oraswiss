@@ -79,6 +79,11 @@ input, select, textarea {
     font-family:inherit;
 }
 
+input:focus, select:focus, textarea:focus {
+    outline:none;
+    border-color:#d4af37;
+}
+
 .row {
     display:flex;
     gap:15px;
@@ -102,8 +107,13 @@ button[type="submit"] {
     cursor:pointer;
 }
 
-button[type="submit"]:hover {
+button[type="submit"]:hover:not(:disabled) {
     opacity:0.85;
+}
+
+button[type="submit"]:disabled {
+    opacity:0.6;
+    cursor:not-allowed;
 }
 
 @media(max-width:600px){
@@ -207,64 +217,110 @@ button[type="submit"]:hover {
     </div>
 
     <div class="row">
-    <div>
-        <label for="quantity">Quantity (Qty)</label>
-        <input id="quantity" type="number" min="1" step="1" value="1" required>
+        <div>
+            <label for="quantity">Quantity (Qty)</label>
+            <input id="quantity" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div>
+            <label for="year">Year</label>
+            <input id="year" type="number" placeholder="e.g. 1972">
+        </div>
     </div>
-    <div>
-        <label for="year">Year</label>
-        <input id="year" type="number" placeholder="e.g. 1972">
-    </div>
-    <div>
-        <label for="origin">Country of Origin</label>
-        <input id="origin" type="text" list="origin-options" value="Swiss Made" placeholder="Swiss Made or type country...">
-        <datalist id="origin-options">
-            <option value="Swiss Made"></option>
-            <option value="Germany"></option>
-            <option value="Japan"></option>
-            <option value="France"></option>
-            <option value="United States"></option>
-            <option value="Italy"></option>
-            <option value="United Kingdom"></option>
-            <option value="Russia / USSR"></option>
-        </datalist>
-    </div>
-    <div>
-        <label for="color">Color</label>
-        <input id="color" type="text" list="color-options" placeholder="Silver, Gold, Bronze, Black or custom...">
-        <datalist id="color-options">
-            <option value="Silver"></option>
-            <option value="Gold"></option>
-            <option value="Bronze"></option>
-            <option value="Black"></option>
-        </datalist>
-    </div>
-    <div>
-        <label for="condition">Condition</label>
-        <select id="condition" required>
-            <option value="Used Good">Used Good</option>
-            <option value="Good / Working">Good / Working</option>
-            <option value="New">New</option>
-            <option value="Used For Repair &amp; Spares">Used For Repair &amp; Spares</option>
-            <option value="For Parts / Not Working">For Parts / Not Working</option>
-        </select>
-    </div>
-</div>
 
-<label for="work_status">Work Status</label>
-<select id="work_status">
-    <option value="Working">Working</option>
-    <option value="Not Working">Not Working</option>
-    <option value="Not Tested">Not Tested</option>
-</select>
+    <div class="row">
+        <div>
+            <label for="origin">Country of Origin</label>
+            <input id="origin" type="text" list="origin-options" value="Swiss Made" placeholder="Swiss Made or type country...">
+            <datalist id="origin-options">
+                <option value="Swiss Made"></option>
+                <option value="Germany"></option>
+                <option value="Japan"></option>
+                <option value="France"></option>
+                <option value="United States"></option>
+                <option value="Italy"></option>
+                <option value="United Kingdom"></option>
+                <option value="Russia / USSR"></option>
+            </datalist>
+        </div>
+        <div>
+            <label for="color">Color</label>
+            <input id="color" type="text" list="color-options" placeholder="Silver, Gold, Bronze, Black or custom...">
+            <datalist id="color-options">
+                <option value="Silver"></option>
+                <option value="Gold"></option>
+                <option value="Bronze"></option>
+                <option value="Black"></option>
+            </datalist>
+        </div>
+    </div>
 
-<label for="description">Description</label>
-<textarea id="description" rows="4" placeholder="Notes on part condition, measurements, or compatibility..."></textarea>
+    <div class="row">
+        <div>
+            <label for="box_papers">Box &amp; Papers</label>
+            <select id="box_papers">
+                <option value="">Select Box &amp; Papers...</option>
+                <option value="Box">Box</option>
+                <option value="Papers">Papers</option>
+                <option value="Box & Papers">Box &amp; Papers</option>
+                <option value="No Box / No Papers">No Box / No Papers</option>
+            </select>
+        </div>
+    </div>
 
-<label for="fileInput">Upload Photos</label>
-<input id="fileInput" type="file" accept="image/*" multiple>
+    <div class="row">
+        <div>
+            <label for="condition">Condition</label>
+            <select id="condition" required>
+                <option value="Used Good">Used Good</option>
+                <option value="Good / Working">Good / Working</option>
+                <option value="New">New</option>
+                <option value="Used For Repair &amp; Spares">Used For Repair &amp; Spares</option>
+                <option value="For Parts / Not Working">For Parts / Not Working</option>
+            </select>
+        </div>
+        <div>
+            <label for="work_status">Work Status</label>
+            <select id="work_status">
+                <option value="Working">Working</option>
+                <option value="Not Working">Not Working</option>
+                <option value="Not Tested">Not Tested</option>
+            </select>
+        </div>
+    </div>
 
-<button type="submit">Publish Valjoux 22 Part</button>
+    <div class="row">
+        <div>
+            <label for="shipping_cost_type">Shipping Cost Option</label>
+            <select id="shipping_cost_type">
+                <option value="free">Free Shipping</option>
+                <option value="buyer_pays">Buyer Pays Shipping</option>
+            </select>
+        </div>
+        <div id="shipping_fee_box" style="display:none;">
+            <label for="shipping_fee">Shipping Price (€) (Set by seller)</label>
+            <input id="shipping_fee" type="number" min="0" step="1" list="shipping-fee-presets" placeholder="e.g. 10, 15, 25...">
+            <datalist id="shipping-fee-presets">
+                <option value="5"></option>
+                <option value="10"></option>
+                <option value="15"></option>
+                <option value="20"></option>
+                <option value="25"></option>
+                <option value="30"></option>
+                <option value="40"></option>
+                <option value="50"></option>
+                <option value="75"></option>
+                <option value="100"></option>
+            </datalist>
+        </div>
+    </div>
+
+    <label for="description">Description</label>
+    <textarea id="description" rows="4" placeholder="Notes on part condition, measurements, or compatibility..."></textarea>
+
+    <label for="fileInput">Upload Photos</label>
+    <input id="fileInput" type="file" accept="image/*" multiple>
+
+    <button type="submit" id="submitBtn">Publish Valjoux 22 Part</button>
 </form>
 
 <script type="module">
@@ -281,6 +337,27 @@ if (!user) {
     window.location.href = "register.html";
 }
 
+const shippingCostTypeEl = document.getElementById("shipping_cost_type");
+const shippingFeeBox = document.getElementById("shipping_fee_box");
+const shippingFeeInput = document.getElementById("shipping_fee");
+
+function updateShippingFeeUI() {
+    if (!shippingCostTypeEl || !shippingFeeBox || !shippingFeeInput) return;
+    if (shippingCostTypeEl.value === "buyer_pays") {
+        shippingFeeBox.style.display = "block";
+        shippingFeeInput.required = true;
+    } else {
+        shippingFeeBox.style.display = "none";
+        shippingFeeInput.required = false;
+        shippingFeeInput.value = "";
+    }
+}
+
+shippingCostTypeEl?.addEventListener("change", updateShippingFeeUI);
+updateShippingFeeUI();
+
+const formEl = document.getElementById("valjoux22Form");
+const submitBtn = document.getElementById("submitBtn");
 const partSelect = document.getElementById("part_select");
 const modelInput = document.getElementById("model");
 
@@ -292,7 +369,7 @@ partSelect.addEventListener("change", function () {
     }
 });
 
-document.getElementById("valjoux22Form").addEventListener("submit", async function (e) {
+formEl.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const partValue = partSelect.value;
@@ -302,66 +379,89 @@ document.getElementById("valjoux22Form").addEventListener("submit", async functi
         return;
     }
 
-    const files = document.getElementById("fileInput").files;
-    const imageUrls = [];
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Publishing...";
 
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileName = `${Date.now()}_${i}_${file.name}`;
+    try {
+        const files = document.getElementById("fileInput").files;
+        const imageUrls = [];
 
-        const { error: uploadError } = await supabase
-            .storage
-            .from("or-images")
-            .upload(fileName, file);
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const fileName = `${Date.now()}_${i}_${safeName}`;
 
-        if (uploadError) {
-            alert("Error uploading photo: " + uploadError.message);
-            return;
+            const { error: uploadError } = await supabase
+                .storage
+                .from("or-images")
+                .upload(fileName, file);
+
+            if (uploadError) {
+                throw new Error("Error uploading photo: " + uploadError.message);
+            }
+
+            const { data: urlData } = supabase
+                .storage
+                .from("or-images")
+                .getPublicUrl(fileName);
+
+            if (urlData?.publicUrl) {
+                imageUrls.push(urlData.publicUrl);
+            }
         }
 
-        const { data: urlData } = supabase
-            .storage
-            .from("or-images")
-            .getPublicUrl(fileName);
+        const price = parseInt(document.getElementById("price").value, 10) || 0;
+        const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
+        const yearVal = parseInt(document.getElementById("year").value, 10) || null;
+        const originVal = document.getElementById("origin").value.trim() || "Swiss Made";
+        const colorVal = document.getElementById("color").value.trim() || null;
+        const modelVal = document.getElementById("model").value.trim() || `Valjoux 22 - ${partText}`;
+        const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+        const shippingFeeVal = isBuyerPays
+            ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+            : 0;
 
-        imageUrls.push(urlData.publicUrl);
+        const oraData = {
+            user_id: user.id,
+            category: "Movement Parts",
+            part_type: "movement_part",
+            custom_part_name: partText,
+            brand: document.getElementById("brand").value.trim() || "Valjoux",
+            model: modelVal,
+            caliber: "Valjoux 22",
+            frekuen: "18000 vph",
+            jewels: "17 Jewels",
+            movement: "Manual",
+            function: "Chronograph",
+            price: price || null,
+            quantity: quantity,
+            year: yearVal,
+            origin: originVal,
+            color: colorVal,
+            box_papers: document.getElementById("box_papers")?.value || "",
+            condition: document.getElementById("condition").value,
+            work_status: document.getElementById("work_status").value,
+            shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
+            shipping_fee: shippingFeeVal,
+            description: document.getElementById("description").value.trim(),
+            image_url: imageUrls
+        };
+
+        const { error } = await supabase
+            .from("oras")
+            .insert([oraData]);
+
+        if (error) {
+            throw new Error("Error while publishing: " + error.message);
+        }
+
+        alert("Published successfully!");
+        window.location.href = "dashboard.html";
+    } catch (err) {
+        alert(err.message || "Error while publishing.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Publish Valjoux 22 Part";
     }
-
-    const price = parseInt(document.getElementById("price").value, 10) || 0;
-    const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
-    const modelVal = document.getElementById("model").value.trim() || `Valjoux 22 - ${partText}`;
-
-    const oraData = {
-        user_id: user.id,
-        category: "Movement Parts",
-        part_type: "movement_part",
-        custom_part_name: partText,
-        brand: document.getElementById("brand").value.trim() || "Valjoux",
-        model: modelVal,
-        caliber: "Valjoux 22",
-        frekuen: "18000 vph",
-        jewels: "17 Jewels",
-        movement: "Manual",
-        function: "Chronograph",
-        price: price || null,
-        quantity: quantity,
-        condition: document.getElementById("condition").value,
-        work_status: document.getElementById("work_status").value,
-        description: document.getElementById("description").value.trim(),
-        image_url: imageUrls
-    };
-
-    const { error } = await supabase
-        .from("oras")
-        .insert([oraData]);
-
-    if (error) {
-        alert("Error while publishing: " + error.message);
-        return;
-    }
-
-    alert("Published successfully!");
-    window.location.href = "dashboard.html";
 });
 </script>
 

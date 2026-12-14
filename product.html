@@ -86,11 +86,11 @@
             const endpoints = [
                 {
                     table: 'oras',
-                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
+                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
                 },
                 {
                     table: 'bracelets_straps',
-                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_provider,shipping_time,shipping_days,description,image_url`
+                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,description,image_url`
                 }
             ];
 
@@ -140,11 +140,18 @@
                 const condLabel = String(product.condition || 'Good').trim();
                 const priceText = product.price ? `${product.price} EUR` : '';
 
+                const isBuyerPays = product.shipping_cost_type === 'buyer_pays';
+                const shippingFeeVal = isBuyerPays ? (Number(product.shipping_fee) || 0) : 0;
+                const shippingCostText = isBuyerPays
+                    ? `Shipping: +${shippingFeeVal} EUR (Buyer Pays)`
+                    : 'Free Shipping';
+
                 const shippingProvider = String(product.shipping_provider || '').trim();
                 const shippingTime = String(product.shipping_time || '').trim();
                 const dispatchDays = String(product.shipping_days || '').trim();
 
                 const shippingSummary = [
+                    shippingCostText,
                     shippingProvider ? `Courier: ${shippingProvider}` : '',
                     shippingTime ? `Transit: ${shippingTime}` : '',
                     dispatchDays ? `Dispatch after payment: ${dispatchDays}` : ''
@@ -216,6 +223,7 @@
                     "additionalProperty": [
                         { "@type": "PropertyValue", "name": "Quantity", "value": String(qtyVal) },
                         { "@type": "PropertyValue", "name": "Condition", "value": condLabel },
+                        { "@type": "PropertyValue", "name": "Shipping Cost", "value": isBuyerPays ? `${shippingFeeVal} EUR (Buyer Pays)` : "Free Shipping" },
                         ...(shippingProvider ? [{ "@type": "PropertyValue", "name": "Shipping Service Type", "value": shippingProvider }] : []),
                         ...(shippingTime ? [{ "@type": "PropertyValue", "name": "Arrival / Shipping Time", "value": shippingTime }] : []),
                         ...(dispatchDays ? [{ "@type": "PropertyValue", "name": "Dispatch After Payment", "value": dispatchDays }] : [])
@@ -241,7 +249,7 @@
                             "@type": "OfferShippingDetails",
                             "shippingRate": {
                                 "@type": "MonetaryAmount",
-                                "value": 0,
+                                "value": shippingFeeVal,
                                 "currency": "EUR"
                             },
                             "shippingDestination": [
@@ -342,8 +350,11 @@
             border: 1px solid #7f1d1d;
         }
 
-        .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .price-country-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 10px; }
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
+        .shipping-tag { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: bold; padding: 3px 9px; border-radius: 999px; }
+        .shipping-free { background: #064e3b; color: #34d399; border: 1px solid #065f46; }
+        .shipping-paid { background: #1f2937; color: #ffd900; border: 1px solid #4b5563; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
         .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; }
@@ -582,7 +593,10 @@
         <div class="code-line" id="code-line" style="display:none;"></div>
 
         <div class="price-country-row">
-            <div class="price" id="top-price">-</div>
+            <div>
+                <div class="price" id="top-price">-</div>
+                <div class="shipping-tag shipping-free" id="shipping-cost-badge">Free Shipping</div>
+            </div>
             <div id="seller-country" style="background:#111; padding:8px 12px; border-radius:20px; font-size:14px; border: 1px solid #222;">🌍 -</div>
         </div>
     </div>
@@ -737,7 +751,7 @@ function isDamagedCondition(condVal, workStatusVal = "") {
 
     return damagedPhrases.some(phrase => combined.includes(phrase));
 }
-  
+
 function hasMeaningfulValue(val) {
     if (val === null || val === undefined) return false;
     const clean = String(val).trim().toLowerCase();
@@ -751,6 +765,20 @@ function formatDaysLabel(val) {
         return `${str} days`;
     }
     return str;
+}
+
+function getShippingInfo(row) {
+    const isBuyerPays = row?.shipping_cost_type === "buyer_pays";
+    const fee = isBuyerPays ? (Number(row?.shipping_fee) || 0) : 0;
+    const basePrice = Number(row?.price) || 0;
+
+    return {
+        isBuyerPays,
+        fee,
+        totalPrice: basePrice > 0 ? basePrice + fee : 0,
+        shortLabel: isBuyerPays ? `+ ${fee} € Shipping` : "Free Shipping",
+        specLabel: isBuyerPays ? `+ ${fee} € (Buyer Pays)` : "Free Shipping"
+    };
 }
 
 function resolveProductImages(rawImageUrl) {
@@ -831,6 +859,7 @@ function getProductSharePayload() {
     const title = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
         .filter(Boolean)
         .join(" ");
+    const shipping = getShippingInfo(currentProductData);
 
     const payload = {
         listing_id: productId,
@@ -838,6 +867,9 @@ function getProductSharePayload() {
         seller_id: window.currentSellerId || currentProductData?.user_id || "",
         title,
         price: currentProductData?.price || "",
+        shipping_cost_type: shipping.isBuyerPays ? "buyer_pays" : "free",
+        shipping_fee: shipping.fee,
+        total_price: shipping.totalPrice || "",
         product_url: productUrl,
         product_image: mainImg
     };
@@ -867,6 +899,7 @@ async function openOfferModal() {
             offer: String(suggested),
             title: ctx.title,
             price: String(ctx.price),
+            shipping_fee: String(ctx.shipping_fee),
             url: ctx.product_url,
             img: ctx.product_image
         });
@@ -1000,7 +1033,14 @@ async function loadProduct() {
             }
         }
 
+        const shipping = getShippingInfo(data);
         document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
+
+        const shippingBadgeEl = document.getElementById("shipping-cost-badge");
+        if (shippingBadgeEl) {
+            shippingBadgeEl.textContent = shipping.shortLabel;
+            shippingBadgeEl.className = `shipping-tag ${shipping.isBuyerPays ? "shipping-paid" : "shipping-free"}`;
+        }
 
         let serviceText = "N/A";
         if (data.service === true || data.service === "true") {
@@ -1065,6 +1105,7 @@ async function loadProduct() {
         specRows.push(
             ["Warranty", formatSpecVal(data.warranty)],
             ["Warranty Months", formatSpecVal(data.warranty_months)],
+            ["Shipping Cost", shipping.specLabel],
             ["Shipping Service Type", provider ? provider : "N/A"],
             ["Arrival / Shipping Time", arrivalText ? arrivalText : "N/A"],
             ["Dispatch After Payment", dispatchText ? dispatchText : "N/A"],
@@ -1199,6 +1240,7 @@ async function loadProduct() {
                         listing: String(productId),
                         title: ctx.title,
                         price: String(ctx.price),
+                        shipping_fee: String(ctx.shipping_fee),
                         url: ctx.product_url,
                         img: ctx.product_image
                     });

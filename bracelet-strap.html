@@ -14,11 +14,11 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body { margin: 0; background: #050505; color: white; font-family: Arial, sans-serif; padding-bottom: 50px; }
-        
+
         .container { max-width: 1200px; margin: auto; padding: 20px; }
-        
+
         .header-title {
             font-size: 26px;
             font-weight: bold;
@@ -29,7 +29,7 @@
             justify-content: space-between;
             align-items: center;
         }
-        
+
         .back-link {
             color: #aaa;
             text-decoration: none;
@@ -66,7 +66,7 @@
 
         .product-card:hover {
             transform: translateY(-3px);
-            border-color: #444;
+            border-color: #d4af37;
         }
 
         .product-img-wrapper {
@@ -96,8 +96,9 @@
 
         .product-brand {
             font-size: 13px;
-            color: #aaa;
+            color: #d4af37;
             text-transform: uppercase;
+            font-weight: bold;
         }
 
         .product-model {
@@ -107,6 +108,21 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .product-meta {
+            font-size: 11px;
+            color: #bbb;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .meta-tag {
+            background: #1a1a1a;
+            border: 1px solid #2c2c2c;
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
         .product-desc {
@@ -147,7 +163,7 @@
 
 <div class="container">
     <div class="header-title">
-        <span>Bracelets & Straps</span>
+        <span>Bracelets &amp; Straps</span>
         <a href="index.html" class="back-link">← Home</a>
     </div>
 
@@ -160,6 +176,40 @@
 <script src="db-connect.js"></script>
 
 <script>
+function resolveFirstImage(rawImg) {
+    const fallback = "https://placeholder.co/400x300/222/fff?text=No+Image";
+    if (!rawImg) return fallback;
+
+    let candidate = "";
+    if (Array.isArray(rawImg) && rawImg.length > 0) {
+        candidate = rawImg[0];
+    } else if (typeof rawImg === "string") {
+        try {
+            const parsed = JSON.parse(rawImg);
+            candidate = Array.isArray(parsed) ? parsed[0] : rawImg;
+        } catch (e) {
+            candidate = rawImg;
+        }
+    }
+
+    if (!candidate || candidate === "null") return fallback;
+    return candidate.startsWith("http")
+        ? candidate
+        : "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + candidate;
+}
+
+function getShippingBadge(item) {
+    const rawType = String(item.shipping_cost_type || item.shipping_option || "").toLowerCase();
+    const feeNum = parseFloat(item.shipping_fee ?? item.shipping_price ?? 0);
+    const hasFee = !Number.isNaN(feeNum) && feeNum > 0;
+    const isBuyerPays = rawType === "buyer_pays" || rawType === "paid" || (rawType !== "free" && hasFee);
+
+    if (isBuyerPays) {
+        return hasFee ? `Shipping: ${feeNum} €` : "Buyer Pays Shipping";
+    }
+    return "Free Shipping";
+}
+
 document.addEventListener("DOMContentLoaded", async function() {
     const container = document.getElementById("products-container");
 
@@ -169,10 +219,18 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
 
     try {
-        const { data, error } = await window.supabaseClient
+        let { data, error } = await window.supabaseClient
             .from("bracelets_straps")
             .select("*")
             .order("created_at", { ascending: false });
+
+        if (error) {
+            const fallbackRes = await window.supabaseClient
+                .from("bracelets_straps")
+                .select("*");
+            data = fallbackRes.data;
+            error = fallbackRes.error;
+        }
 
         if (error) throw error;
 
@@ -184,27 +242,19 @@ document.addEventListener("DOMContentLoaded", async function() {
         container.innerHTML = "";
 
         data.forEach(item => {
-            let imageUrl = "https://placeholder.co/400x300/222/fff?text=No+Image";
-            
-            if (item.image_url) {
-                if (Array.isArray(item.image_url) && item.image_url.length > 0) {
-                    imageUrl = item.image_url[0];
-                } else if (typeof item.image_url === 'string') {
-                    imageUrl = item.image_url.startsWith('http') ? item.image_url : "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + item.image_url;
-                }
-            }
-
+            const imageUrl = resolveFirstImage(item.image_url);
             const brand = item.brand || "Ora Swiss";
-            const model = item.model || "";
+            const model = item.model || item.type || "";
             const description = item.description || "";
-            const price = item.price || 0;
+            const price = item.price ? `${item.price} €` : "Contact";
+            const shippingText = getShippingBadge(item);
+            const arrivalText = item.shipping_time || item.shipping_days || "";
 
             const card = document.createElement("div");
             card.className = "product-card";
-            
-            // Lidhja direkte te product-details.html me kategorinë e duhur
+
             card.onclick = () => {
-                window.location.href = `product-details.html?id=${item.id}&category=bracelets_straps`;
+                window.location.href = `product-bracelets-straps.html?id=${encodeURIComponent(item.id)}`;
             };
 
             card.innerHTML = `
@@ -214,9 +264,14 @@ document.addEventListener("DOMContentLoaded", async function() {
                 <div class="product-info">
                     <div class="product-brand">${brand}</div>
                     <div class="product-model">${model}</div>
+                    <div class="product-meta">
+                        <span class="meta-tag">${shippingText}</span>
+                        ${item.box_papers ? `<span class="meta-tag">${item.box_papers}</span>` : ""}
+                        ${arrivalText ? `<span class="meta-tag">${arrivalText}</span>` : ""}
+                    </div>
                     <div class="product-desc">${description}</div>
                     <div class="product-footer">
-                        <span class="product-price">${price} €</span>
+                        <span class="product-price">${price}</span>
                     </div>
                 </div>
             `;

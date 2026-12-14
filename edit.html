@@ -88,6 +88,13 @@
             font-size: 13px;
         }
 
+        .field-hint {
+            display: block;
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
         input, select, textarea {
             width: 100%;
             padding: 10px;
@@ -96,6 +103,7 @@
             border: 1px solid #444;
             border-radius: 6px;
             font-size: 14px;
+            font-family: inherit;
         }
 
         input:focus, select:focus, textarea:focus {
@@ -252,7 +260,8 @@
             font-weight: bold;
         }
 
-        .save-btn:hover { background: #b58f1c; }
+        .save-btn:hover:not(:disabled) { background: #b58f1c; }
+        .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .delete-btn {
             width: 100%;
@@ -267,7 +276,8 @@
             font-weight: bold;
         }
 
-        .delete-btn:hover { background: #a82424; }
+        .delete-btn:hover:not(:disabled) { background: #a82424; }
+        .delete-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .status-msg {
             text-align: center;
@@ -464,8 +474,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Worldwide"
         ];
 
-        const showRegion = hasValue(data.shipping_region);
-        const showTime = hasValue(data.shipping_time);
+        const courierDispatchValue = data.courier_dispatch_time || data.shipping_days || "1 - 5 ditë";
+        const arrivalDaysValue = data.shipping_time || "";
 
         return `
             <div class="photos-box">
@@ -503,20 +513,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </datalist>
                 </div>
 
-                ${showRegion ? `
                 <div class="field-group">
                     <label for="shipping_region">Shipping Region</label>
                     <select id="shipping_region">
                         <option value="">Zgjidh rajonin e dërgesës...</option>
                         ${regions.map(r => `<option value="${r}" ${data.shipping_region === r ? "selected" : ""}>${r === "Worldwide" ? "Worldwide Shipping" : r}</option>`).join("")}
                     </select>
-                </div>` : ""}
-
-                ${showTime ? `
-                <div class="field-group">
-                    <label for="shipping_time">Koha e Mbërritjes</label>
-                    <input id="shipping_time" type="text" value="${escapeHtml(data.shipping_time || "")}">
-                </div>` : ""}
+                </div>
 
                 <div class="field-group">
                     <label for="shipping_provider">Lloji i Shërbimit Postar</label>
@@ -530,15 +533,42 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </select>
                 </div>
 
-                <div class="field-group">
-                    <label for="shipping_days">Koha e Dërgesës (Pas Blerjes)</label>
-                    <select id="shipping_days">
-                        <option value="">Zgjidh kohën e dërgesës...</option>
-                        <option value="DHL: 4 deri 7 ditë" ${data.shipping_days === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 deri 7 ditë</option>
-                        <option value="Standard: 7 deri 15 ditë" ${data.shipping_days === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 deri 15 ditë</option>
-                        <option value="Ekonomike: 25 deri 30 ditë" ${data.shipping_days === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Ekonomike: 25 deri 30 ditë</option>
-                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${data.shipping_days === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Dërgesë e shpejtë (1-2 ditë)</option>
-                    </select>
+                <div class="field-group full-width">
+                    <label for="shipping_days">Dërgimi te Korrieri (Nga Dita e Bërjes së Pagesës)</label>
+                    <input
+                        id="shipping_days"
+                        name="shipping_days"
+                        type="text"
+                        list="courier-dispatch-presets"
+                        value="${escapeHtml(courierDispatchValue)}"
+                        placeholder="Shembull: 1 - 5 ditë"
+                    >
+                    <datalist id="courier-dispatch-presets">
+                        <option value="1 - 5 ditë"></option>
+                        <option value="1 - 2 ditë"></option>
+                        <option value="1 - 3 ditë"></option>
+                        <option value="Brenda 24 orëve"></option>
+                    </datalist>
+                    <small class="field-hint">Shembull: <strong>1 - 5 ditë</strong> nga dita e kryerjes së pagesës nga blerësi.</small>
+                </div>
+
+                <div class="field-group full-width">
+                    <label for="shipping_time">Ditët e Mbërritjes (Koha e Dërgesës)</label>
+                    <input
+                        id="shipping_time"
+                        name="shipping_time"
+                        type="text"
+                        list="arrival-days-presets"
+                        value="${escapeHtml(arrivalDaysValue)}"
+                        placeholder="Shembull: 4 - 7 ditë (DHL) ose 7 - 15 ditë (Standard)"
+                    >
+                    <datalist id="arrival-days-presets">
+                        <option value="DHL: 4 deri 7 ditë"></option>
+                        <option value="Standard: 7 deri 15 ditë"></option>
+                        <option value="Ekonomike: 25 deri 30 ditë"></option>
+                        <option value="Dërgesë e shpejtë (1-2 ditë)"></option>
+                    </datalist>
+                    <small class="field-hint">Shkruaj manualisht ditët e parashikuara të mbërritjes te blerësi.</small>
                 </div>
             </div>
 
@@ -686,13 +716,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>`;
             }
 
-            if (hasValue(data.box_papers) || ("box_papers" in data)) {
-                html += `
-                    <div class="field-group">
-                        <label for="box_papers">Box &amp; Papers</label>
-                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
-                    </div>`;
-            }
+            html += `
+                <div class="field-group">
+                    <label for="box_papers">Box &amp; Papers</label>
+                    <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
+                </div>`;
 
             html += `
                 <div class="field-group">
@@ -878,6 +906,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <select id="type">${buildOptions(types, data.type)}</select>
                     </div>
                     <div class="field-group">
+                        <label for="box_papers">Box &amp; Papers</label>
+                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
+                    </div>
+                    <div class="field-group">
                         <label for="condition">Condition</label>
                         <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
@@ -958,6 +990,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <div class="field-group">
                         <label for="type">Type</label>
                         <select id="type">${buildOptions(types, data.type || "Strap")}</select>
+                    </div>
+                    <div class="field-group">
+                        <label for="box_papers">Box &amp; Papers</label>
+                        <select id="box_papers" name="box_papers">${buildBoxPapersOptions(data.box_papers)}</select>
                     </div>
                     <div class="field-group">
                         <label for="condition">Condition</label>
@@ -1139,6 +1175,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                     : 0;
                 const shippingRegionEl = document.getElementById("shipping_region");
                 const shippingTimeEl = document.getElementById("shipping_time");
+                const shippingDaysEl = document.getElementById("shipping_days");
+                const courierDispatchVal = shippingDaysEl ? shippingDaysEl.value.trim() : "";
+                const arrivalDaysVal = shippingTimeEl ? shippingTimeEl.value.trim() : "";
 
                 let payload = {};
 
@@ -1146,6 +1185,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const purityEl = document.getElementById("gold_purity");
                     const goldEl = document.getElementById("gold_detail");
                     const steelEl = document.getElementById("steel_detail");
+                    const boxPapersEl = document.getElementById("box_papers");
 
                     payload = {
                         brand: document.getElementById("brand").value.trim(),
@@ -1154,6 +1194,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
                         price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
                         type: document.getElementById("type").value,
+                        box_papers: boxPapersEl ? boxPapersEl.value : (item.box_papers || ""),
                         condition: document.getElementById("condition").value,
                         material: document.getElementById("material").value,
                         gold_purity: goldPurityVisible && purityEl ? purityEl.value : "",
@@ -1164,17 +1205,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                         thickness: document.getElementById("thickness").value.trim(),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
+                        shipping_region: shippingRegionEl ? shippingRegionEl.value : (item.shipping_region || ""),
                         shipping_provider: document.getElementById("shipping_provider").value,
-                        shipping_days: document.getElementById("shipping_days").value,
+                        shipping_days: courierDispatchVal,
+                        shipping_time: arrivalDaysVal,
                         description: document.getElementById("description").value,
                         image_url: finalImages
                     };
 
-                    if (shippingRegionEl && ("shipping_region" in item)) {
-                        payload.shipping_region = shippingRegionEl.value;
-                    }
-                    if (shippingTimeEl && ("shipping_time" in item)) {
-                        payload.shipping_time = shippingTimeEl.value.trim();
+                    if ("courier_dispatch_time" in item) {
+                        payload.courier_dispatch_time = courierDispatchVal;
                     }
 
                     if (goldEl && ("gold" in item)) {
@@ -1218,17 +1258,16 @@ document.addEventListener("DOMContentLoaded", async function () {
                         condition: condEl ? condEl.value.trim() : (item.condition || ""),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
+                        shipping_region: shippingRegionEl ? shippingRegionEl.value : (item.shipping_region || ""),
                         shipping_provider: document.getElementById("shipping_provider").value,
-                        shipping_days: document.getElementById("shipping_days").value,
+                        shipping_days: courierDispatchVal,
+                        shipping_time: arrivalDaysVal,
                         description: document.getElementById("description").value,
                         image_url: finalImages
                     };
 
-                    if (shippingRegionEl && ("shipping_region" in item)) {
-                        payload.shipping_region = shippingRegionEl.value;
-                    }
-                    if (shippingTimeEl && ("shipping_time" in item)) {
-                        payload.shipping_time = shippingTimeEl.value.trim();
+                    if ("courier_dispatch_time" in item) {
+                        payload.courier_dispatch_time = courierDispatchVal;
                     }
 
                     if (selectedCategory && ("category" in item)) {
@@ -1251,9 +1290,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         if (yearEl && ("year" in item)) {
                             payload.year = yearEl.value ? Number(yearEl.value) : null;
                         }
-                        if (boxPapersEl && ("box_papers" in item)) {
-                            payload.box_papers = boxPapersEl.value;
-                        }
+                        if (boxPapersEl) payload.box_papers = boxPapersEl.value;
                         if (workStatusEl && ("work_status" in item)) {
                             payload.work_status = workStatusEl.value;
                         }
@@ -1273,7 +1310,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         if (matEl && ("material" in item)) payload.material = matEl.value.trim();
                         if (caseSizeEl && ("case_size" in item)) payload.case_size = caseSizeEl.value.trim();
                         if (funcEl && ("function" in item)) payload.function = funcEl.value.trim();
-                        if (boxPapersEl && ("box_papers" in item)) payload.box_papers = boxPapersEl.value;
+                        if (boxPapersEl) payload.box_papers = boxPapersEl.value;
                     }
                 }
 
@@ -1372,3 +1409,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 </script>
 </body>
 </html>
+```[cite: 1]
+
+Dërgo faqen ose pjesën tjetër kur të jesh gati.

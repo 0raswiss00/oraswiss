@@ -448,6 +448,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function photosAndShippingAndPromoHtml(data) {
+        const isBuyerPays = data.shipping_cost_type === "buyer_pays";
+        const regions = [
+            "Europe",
+            "North America",
+            "South America",
+            "Asia",
+            "Africa",
+            "Oceania",
+            "Antarctica",
+            "Worldwide"
+        ];
+
         return `
             <div class="photos-box">
                 <div class="photos-title">📷 Fotot e Artikullit (Fshij ose Shto)</div>
@@ -459,6 +471,39 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <div class="grid-2" style="margin-top:14px;">
+                <div class="field-group">
+                    <label for="shipping_cost_type">Opsioni i Kostos së Dërgesës</label>
+                    <select id="shipping_cost_type">
+                        <option value="free" ${!isBuyerPays ? "selected" : ""}>Free Shipping</option>
+                        <option value="buyer_pays" ${isBuyerPays ? "selected" : ""}>Buyer Pays Shipping</option>
+                    </select>
+                </div>
+
+                <div class="field-group" id="edit_shipping_fee_group" style="display:${isBuyerPays ? "block" : "none"};">
+                    <label for="shipping_fee">Çmimi i Dërgesës (€)</label>
+                    <input id="shipping_fee" type="number" min="0" step="1" list="edit-shipping-fee-presets" value="${escapeHtml(data.shipping_fee ?? "")}" placeholder="p.sh. 10, 15, 25...">
+                    <datalist id="edit-shipping-fee-presets">
+                        <option value="5"></option>
+                        <option value="10"></option>
+                        <option value="15"></option>
+                        <option value="20"></option>
+                        <option value="25"></option>
+                        <option value="30"></option>
+                        <option value="40"></option>
+                        <option value="50"></option>
+                        <option value="75"></option>
+                        <option value="100"></option>
+                    </datalist>
+                </div>
+
+                <div class="field-group">
+                    <label for="shipping_region">Shipping Region</label>
+                    <select id="shipping_region">
+                        <option value="">Zgjidh rajonin e dërgesës...</option>
+                        ${regions.map(r => `<option value="${r}" ${data.shipping_region === r ? "selected" : ""}>${r === "Worldwide" ? "Worldwide Shipping" : r}</option>`).join("")}
+                    </select>
+                </div>
+
                 <div class="field-group">
                     <label for="shipping_provider">Lloji i Shërbimit Postar</label>
                     <select id="shipping_provider">
@@ -852,6 +897,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function bindFormEvents(mode) {
+        const editShipTypeEl = document.getElementById("shipping_cost_type");
+        const editShipFeeGroup = document.getElementById("edit_shipping_fee_group");
+        const editShipFeeInput = document.getElementById("shipping_fee");
+
+        if (editShipTypeEl && editShipFeeGroup) {
+            editShipTypeEl.addEventListener("change", function () {
+                const isBuyerPays = editShipTypeEl.value === "buyer_pays";
+                editShipFeeGroup.style.display = isBuyerPays ? "block" : "none";
+                if (editShipFeeInput) {
+                    editShipFeeInput.required = isBuyerPays;
+                    if (!isBuyerPays) editShipFeeInput.value = "";
+                }
+            });
+        }
+
         const togglePurityBtn = document.getElementById("toggle-gold-purity-btn");
         const purityWrap = document.getElementById("gold-purity-wrap");
         const materialSelect = document.getElementById("material");
@@ -969,6 +1029,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                 }
 
                 const finalImages = [...existingImages, ...uploadedUrls];
+                const isBuyerPaysEdit = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+                const shippingFeeEdit = isBuyerPaysEdit
+                    ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+                    : 0;
+                const shippingRegionEdit = document.getElementById("shipping_region")?.value || "";
+
                 let payload = {};
 
                 if (mode === "bracelet" || mode === "leather") {
@@ -991,11 +1057,17 @@ document.addEventListener("DOMContentLoaded", async function () {
                         clasp_width: document.getElementById("clasp_width").value.trim(),
                         length: document.getElementById("length").value.trim(),
                         thickness: document.getElementById("thickness").value.trim(),
+                        shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
+                        shipping_fee: shippingFeeEdit,
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,
                         image_url: finalImages
                     };
+
+                    if ("shipping_region" in item) {
+                        payload.shipping_region = shippingRegionEdit;
+                    }
 
                     if (goldEl && ("gold" in item)) {
                         payload.gold = goldEl.value.trim();
@@ -1031,6 +1103,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                         model: document.getElementById("model").value.trim(),
                         price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
                         condition: condEl ? condEl.value.trim() : (item.condition || ""),
+                        shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
+                        shipping_fee: shippingFeeEdit,
+                        shipping_region: shippingRegionEdit,
                         shipping_provider: document.getElementById("shipping_provider").value,
                         shipping_days: document.getElementById("shipping_days").value,
                         description: document.getElementById("description").value,

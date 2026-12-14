@@ -463,7 +463,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Antarctica",
             "Worldwide"
         ];
-
         const showRegion = hasValue(data.shipping_region);
         const showTime = hasValue(data.shipping_time);
 
@@ -846,6 +845,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Silver", "Black", "Gold", "Rose Gold", "Two-Tone",
             "Brown", "Blue", "Orange", "Cherry", "White", "Other"
         ];
+        const showQty = ("quantity" in data) || hasValue(data.quantity);
 
         container.innerHTML = `
             <h2>Modifiko Bracelet</h2>
@@ -873,6 +873,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="price">Çmimi (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
+                    ${showQty ? `
+                    <div class="field-group">
+                        <label for="quantity">Quantity (Qty)</label>
+                        <input id="quantity" type="number" min="1" step="1" value="${escapeHtml(data.quantity ?? 1)}">
+                    </div>` : ""}
                     <div class="field-group">
                         <label for="type">Type</label>
                         <select id="type">${buildOptions(types, data.type)}</select>
@@ -1146,29 +1151,34 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const purityEl = document.getElementById("gold_purity");
                     const goldEl = document.getElementById("gold_detail");
                     const steelEl = document.getElementById("steel_detail");
+                    const qtyEl = document.getElementById("quantity");
 
                     payload = {
-                        brand: document.getElementById("brand").value.trim(),
-                        model: document.getElementById("model").value.trim(),
-                        reference: document.getElementById("reference").value.trim(),
-                        year: document.getElementById("year").value ? Number(document.getElementById("year").value) : null,
-                        price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
-                        type: document.getElementById("type").value,
-                        condition: document.getElementById("condition").value,
-                        material: document.getElementById("material").value,
+                        brand: (document.getElementById("brand")?.value || "").trim(),
+                        model: (document.getElementById("model")?.value || "").trim(),
+                        reference: (document.getElementById("reference")?.value || "").trim(),
+                        year: document.getElementById("year")?.value ? Number(document.getElementById("year").value) : null,
+                        price: document.getElementById("price")?.value ? Number(document.getElementById("price").value) : null,
+                        type: document.getElementById("type")?.value || "",
+                        condition: document.getElementById("condition")?.value || "",
+                        material: document.getElementById("material")?.value || "",
                         gold_purity: goldPurityVisible && purityEl ? purityEl.value : "",
-                        color: document.getElementById("color").value,
-                        lug_width: document.getElementById("lug_width").value.trim(),
-                        clasp_width: document.getElementById("clasp_width").value.trim(),
-                        length: document.getElementById("length").value.trim(),
-                        thickness: document.getElementById("thickness").value.trim(),
+                        color: document.getElementById("color")?.value || "",
+                        lug_width: (document.getElementById("lug_width")?.value || "").trim(),
+                        clasp_width: (document.getElementById("clasp_width")?.value || "").trim(),
+                        length: (document.getElementById("length")?.value || "").trim(),
+                        thickness: (document.getElementById("thickness")?.value || "").trim(),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
-                        shipping_provider: document.getElementById("shipping_provider").value,
-                        shipping_days: document.getElementById("shipping_days").value,
-                        description: document.getElementById("description").value,
+                        shipping_provider: document.getElementById("shipping_provider")?.value || "",
+                        shipping_days: document.getElementById("shipping_days")?.value || "",
+                        description: document.getElementById("description")?.value || "",
                         image_url: finalImages
                     };
+
+                    if (qtyEl && ("quantity" in item)) {
+                        payload.quantity = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+                    }
 
                     if (shippingRegionEl && ("shipping_region" in item)) {
                         payload.shipping_region = shippingRegionEl.value;
@@ -1212,15 +1222,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                     const boxPapersEl = document.getElementById("box_papers");
 
                     payload = {
-                        brand: document.getElementById("brand").value.trim(),
-                        model: document.getElementById("model").value.trim(),
-                        price: document.getElementById("price").value ? Number(document.getElementById("price").value) : null,
+                        brand: (document.getElementById("brand")?.value || "").trim(),
+                        model: (document.getElementById("model")?.value || "").trim(),
+                        price: document.getElementById("price")?.value ? Number(document.getElementById("price").value) : null,
                         condition: condEl ? condEl.value.trim() : (item.condition || ""),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
-                        shipping_provider: document.getElementById("shipping_provider").value,
-                        shipping_days: document.getElementById("shipping_days").value,
-                        description: document.getElementById("description").value,
+                        shipping_provider: document.getElementById("shipping_provider")?.value || "",
+                        shipping_days: document.getElementById("shipping_days")?.value || "",
+                        description: document.getElementById("description")?.value || "",
                         image_url: finalImages
                     };
 

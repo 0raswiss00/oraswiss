@@ -164,6 +164,26 @@
             background: #ff2b2b;
         }
 
+        .shipping-section-header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: gold;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 8px 12px;
+            background: #141414;
+            border: 1px solid #383838;
+            border-radius: 8px;
+            margin-bottom: 2px;
+        }
+
+        .shipping-section-header .ship-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
         .toggle-chip {
             display: inline-flex;
             align-items: center;
@@ -451,6 +471,17 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
+    function getShippingValue() {
+        const selectEl = document.getElementById("shipping_days");
+        const customInput = document.getElementById("custom_shipping_days");
+        if (!selectEl) return "";
+
+        if (selectEl.value === "custom") {
+            return customInput ? customInput.value.trim() : "";
+        }
+        return selectEl.value;
+    }
+
     function photosAndShippingAndPromoHtml(data) {
         const isBuyerPays = data.shipping_cost_type === "buyer_pays";
         const regions = [
@@ -466,6 +497,17 @@ document.addEventListener("DOMContentLoaded", async function () {
         const showRegion = hasValue(data.shipping_region);
         const showTime = hasValue(data.shipping_time);
 
+        const presetDays = [
+            "DHL: 4 deri 7 ditë",
+            "Standard: 7 deri 15 ditë",
+            "Ekonomike: 25 deri 30 ditë",
+            "Dërgesë e shpejtë (1-2 ditë)"
+        ];
+        const currentShippingDays = String(data.shipping_days || "").trim();
+        const isCustomShippingDays = Boolean(currentShippingDays) && !presetDays.includes(currentShippingDays);
+
+        const shippingIcon = isBraceletStrapTable ? "🚚" : "✈️";
+
         return `
             <div class="photos-box">
                 <div class="photos-title">📷 Item Photos (Delete or Add)</div>
@@ -477,8 +519,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             </div>
 
             <div class="grid-2" style="margin-top:14px;">
+                <div class="shipping-section-header">
+                    <span class="ship-icon">${shippingIcon}</span>
+                    <span>Shipping &amp; Delivery Details</span>
+                </div>
+
                 <div class="field-group">
-                    <label for="shipping_cost_type">Shipping Cost Option</label>
+                    <label for="shipping_cost_type">${shippingIcon} Shipping Cost Option</label>
                     <select id="shipping_cost_type">
                         <option value="free" ${!isBuyerPays ? "selected" : ""}>Free Shipping</option>
                         <option value="buyer_pays" ${isBuyerPays ? "selected" : ""}>Buyer Pays Shipping</option>
@@ -518,7 +565,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 </div>` : ""}
 
                 <div class="field-group">
-                    <label for="shipping_provider">Shipping Carrier</label>
+                    <label for="shipping_provider">${shippingIcon} Shipping Carrier</label>
                     <select id="shipping_provider">
                         <option value="">Select shipping carrier...</option>
                         <option value="Standard" ${data.shipping_provider === "Standard" ? "selected" : ""}>Standard Mail (Local)</option>
@@ -530,14 +577,23 @@ document.addEventListener("DOMContentLoaded", async function () {
                 </div>
 
                 <div class="field-group">
-                    <label for="shipping_days">Dispatch / Delivery Time</label>
+                    <label for="shipping_days">${shippingIcon} Dispatch / Delivery Time</label>
                     <select id="shipping_days">
                         <option value="">Select delivery time...</option>
-                        <option value="DHL: 4 deri 7 ditë" ${data.shipping_days === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 to 7 days</option>
-                        <option value="Standard: 7 deri 15 ditë" ${data.shipping_days === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 to 15 days</option>
-                        <option value="Ekonomike: 25 deri 30 ditë" ${data.shipping_days === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Economy: 25 to 30 days</option>
-                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${data.shipping_days === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Fast shipping (1-2 days)</option>
+                        <option value="DHL: 4 deri 7 ditë" ${currentShippingDays === "DHL: 4 deri 7 ditë" ? "selected" : ""}>DHL: 4 to 7 days</option>
+                        <option value="Standard: 7 deri 15 ditë" ${currentShippingDays === "Standard: 7 deri 15 ditë" ? "selected" : ""}>Standard: 7 to 15 days</option>
+                        <option value="Ekonomike: 25 deri 30 ditë" ${currentShippingDays === "Ekonomike: 25 deri 30 ditë" ? "selected" : ""}>Economy: 25 to 30 days</option>
+                        <option value="Dërgesë e shpejtë (1-2 ditë)" ${currentShippingDays === "Dërgesë e shpejtë (1-2 ditë)" ? "selected" : ""}>Fast shipping (1-2 days)</option>
+                        <option value="custom" ${isCustomShippingDays ? "selected" : ""}>Other (Set manually)...</option>
                     </select>
+
+                    <input
+                        type="text"
+                        id="custom_shipping_days"
+                        placeholder="Write delivery time (e.g. 10 to 14 days)"
+                        value="${isCustomShippingDays ? escapeHtml(currentShippingDays) : ""}"
+                        style="margin-top:8px; display:${isCustomShippingDays ? "block" : "none"};"
+                    >
                 </div>
             </div>
 
@@ -1021,6 +1077,21 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
         }
 
+        const shippingDaysSelect = document.getElementById("shipping_days");
+        const customShippingInput = document.getElementById("custom_shipping_days");
+
+        if (shippingDaysSelect && customShippingInput) {
+            shippingDaysSelect.addEventListener("change", function () {
+                if (shippingDaysSelect.value === "custom") {
+                    customShippingInput.style.display = "block";
+                    customShippingInput.focus();
+                } else {
+                    customShippingInput.style.display = "none";
+                    customShippingInput.value = "";
+                }
+            });
+        }
+
         const togglePurityBtn = document.getElementById("toggle-gold-purity-btn");
         const purityWrap = document.getElementById("gold-purity-wrap");
         const materialSelect = document.getElementById("material");
@@ -1171,7 +1242,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
                         shipping_provider: document.getElementById("shipping_provider")?.value || "",
-                        shipping_days: document.getElementById("shipping_days")?.value || "",
+                        shipping_days: getShippingValue(),
                         description: document.getElementById("description")?.value || "",
                         image_url: finalImages
                     };
@@ -1229,7 +1300,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
                         shipping_provider: document.getElementById("shipping_provider")?.value || "",
-                        shipping_days: document.getElementById("shipping_days")?.value || "",
+                        shipping_days: getShippingValue(),
                         description: document.getElementById("description")?.value || "",
                         image_url: finalImages
                     };

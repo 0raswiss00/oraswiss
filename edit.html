@@ -495,7 +495,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Worldwide"
         ];
         const showRegion = hasValue(data.shipping_region);
-        const showTime = hasValue(data.shipping_time);
 
         const presetDays = [
             "DHL: 4 deri 7 ditë",
@@ -558,11 +557,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </select>
                 </div>` : ""}
 
-                ${showTime ? `
                 <div class="field-group">
-                    <label for="shipping_time">Delivery Time Courier After Payment</label>
-                    <input id="shipping_time" type="text" value="${escapeHtml(data.shipping_time || "")}">
-                </div>` : ""}
+                    <label for="shipping_time">${shippingIcon} Delivery Time Courier After Payment</label>
+                    <input id="shipping_time" type="text" value="${escapeHtml(data.shipping_time || "")}" placeholder="e.g. Dispatched within 24h after payment">
+                </div>
 
                 <div class="field-group">
                     <label for="shipping_provider">${shippingIcon} Shipping Carrier</label>
@@ -618,35 +616,53 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function goldAndPurityBlockHtml(data) {
-        const showGoldDetails = isGoldMaterial(data.material);
-        return `
-            <div class="field-group">
-                <button type="button" id="toggle-gold-purity-btn" class="toggle-chip ${goldPurityVisible ? "active" : ""}">
-                    ${goldPurityVisible ? "✓ Gold Purity (Active)" : "+ Select Gold Purity"}
-                </button>
-                <div id="gold-purity-wrap" style="display:${goldPurityVisible ? "block" : "none"};">
-                    <label for="gold_purity">Gold Purity</label>
-                    <select id="gold_purity">
-                        <option value="">Select</option>
-                        ${["18K", "14K", "22K", "24K"].map(k => `<option value="${k}" ${data.gold_purity === k ? "selected" : ""}>${k}</option>`).join("")}
-                    </select>
-                </div>
-            </div>
+        const hasGoldPurity = hasValue(data.gold_purity);
+        const rawGoldVal = data.gold || data.gold_weight || "";
+        const rawSteelVal = data.steel || data.steel_weight || "";
+        const hasGoldWeight = hasValue(rawGoldVal);
+        const hasSteelWeight = hasValue(rawSteelVal);
+        const showGoldDetails = isGoldMaterial(data.material) || hasGoldWeight || hasSteelWeight;
 
-            <div id="gold-composition-box" class="gold-subbox" style="display:${showGoldDetails ? "block" : "none"};">
-                <div class="gold-subbox-title">Gold &amp; Steel Details</div>
-                <div class="grid-2">
-                    <div class="field-group">
-                        <label for="gold_detail">Gold</label>
-                        <input id="gold_detail" type="text" value="${escapeHtml(data.gold || data.gold_weight || "")}" placeholder="e.g. 18K / 12g">
-                    </div>
-                    <div class="field-group">
-                        <label for="steel_detail">Steel</label>
-                        <input id="steel_detail" type="text" value="${escapeHtml(data.steel || data.steel_weight || "")}" placeholder="e.g. 316L / 25g">
+        let html = "";
+
+        if (hasGoldPurity || isGoldMaterial(data.material)) {
+            html += `
+                <div class="field-group">
+                    <button type="button" id="toggle-gold-purity-btn" class="toggle-chip ${goldPurityVisible ? "active" : ""}">
+                        ${goldPurityVisible ? "✓ Gold Purity (Active)" : "+ Select Gold Purity"}
+                    </button>
+                    <div id="gold-purity-wrap" style="display:${goldPurityVisible ? "block" : "none"};">
+                        <label for="gold_purity">Gold Purity</label>
+                        <select id="gold_purity">
+                            <option value="">Select (optional)</option>
+                            ${["18K", "14K", "22K", "24K"].map(k => `<option value="${k}" ${data.gold_purity === k ? "selected" : ""}>${k}</option>`).join("")}
+                        </select>
                     </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
+
+        if (showGoldDetails) {
+            html += `
+                <div id="gold-composition-box" class="gold-subbox" style="display:block;">
+                    <div class="gold-subbox-title">Gold &amp; Steel Details (Optional)</div>
+                    <div class="grid-2">
+                        ${hasGoldWeight || isGoldMaterial(data.material) ? `
+                        <div class="field-group">
+                            <label for="gold_detail">Gold (grams - optional)</label>
+                            <input id="gold_detail" type="text" value="${escapeHtml(rawGoldVal)}" placeholder="Optional (e.g. 18K / 12g)">
+                        </div>` : ""}
+                        ${hasSteelWeight || isGoldMaterial(data.material) ? `
+                        <div class="field-group">
+                            <label for="steel_detail">Steel (grams - optional)</label>
+                            <input id="steel_detail" type="text" value="${escapeHtml(rawSteelVal)}" placeholder="Optional (e.g. 316L / 25g)">
+                        </div>` : ""}
+                    </div>
+                </div>
+            `;
+        }
+
+        return html;
     }
 
     function buildCategorySpecificFieldsHtml(data, group) {
@@ -901,7 +917,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Silver", "Black", "Gold", "Rose Gold", "Two-Tone",
             "Brown", "Blue", "Orange", "Cherry", "White", "Other"
         ];
-        const showQty = ("quantity" in data) || hasValue(data.quantity);
 
         container.innerHTML = `
             <h2>Edit Bracelet</h2>
@@ -913,35 +928,46 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="brand">Brand</label>
                         <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
                     </div>
+
+                    ${hasValue(data.model) ? `
                     <div class="field-group">
                         <label for="model">Model</label>
                         <input id="model" type="text" value="${escapeHtml(data.model || "")}">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.reference) ? `
                     <div class="field-group">
                         <label for="reference">Reference</label>
                         <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.year) ? `
                     <div class="field-group">
                         <label for="year">Year</label>
                         <input id="year" type="number" value="${data.year ?? ""}">
-                    </div>
+                    </div>` : ""}
+
                     <div class="field-group">
                         <label for="price">Price (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
-                    ${showQty ? `
+
+                    ${hasValue(data.quantity) ? `
                     <div class="field-group">
                         <label for="quantity">Quantity (Qty)</label>
-                        <input id="quantity" type="number" min="1" step="1" value="${escapeHtml(data.quantity ?? 1)}">
+                        <input id="quantity" type="number" min="1" step="1" value="${escapeHtml(data.quantity)}">
                     </div>` : ""}
+
                     <div class="field-group">
                         <label for="type">Type</label>
                         <select id="type">${buildOptions(types, data.type)}</select>
                     </div>
+
                     <div class="field-group">
                         <label for="condition">Condition</label>
                         <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
+
                     <div class="field-group">
                         <label for="material">Material</label>
                         <select id="material">${buildOptions(materials, data.material)}</select>
@@ -949,26 +975,35 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     ${goldAndPurityBlockHtml(data)}
 
+                    ${hasValue(data.color) ? `
                     <div class="field-group">
                         <label for="color">Color</label>
                         <select id="color">${buildOptions(colors, data.color)}</select>
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.lug_width) ? `
                     <div class="field-group">
                         <label for="lug_width">Lug Width (mm)</label>
                         <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="e.g. 20mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.clasp_width) ? `
                     <div class="field-group">
                         <label for="clasp_width">Clasp / Buckle Width (mm)</label>
                         <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="e.g. 18mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.length) ? `
                     <div class="field-group">
                         <label for="length">Length (mm)</label>
                         <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="e.g. 120/75mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.thickness) ? `
                     <div class="field-group">
                         <label for="thickness">Thickness (mm)</label>
                         <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="e.g. 3.5mm">
-                    </div>
+                    </div>` : ""}
                 </div>
 
                 ${photosAndShippingAndPromoHtml(data)}
@@ -1000,30 +1035,46 @@ document.addEventListener("DOMContentLoaded", async function () {
                         <label for="brand">Brand</label>
                         <input id="brand" type="text" value="${escapeHtml(data.brand || "")}" required>
                     </div>
+
+                    ${hasValue(data.model) ? `
                     <div class="field-group">
                         <label for="model">Model</label>
                         <input id="model" type="text" value="${escapeHtml(data.model || "")}">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.reference) ? `
                     <div class="field-group">
                         <label for="reference">Reference</label>
                         <input id="reference" type="text" value="${escapeHtml(data.reference || "")}">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.year) ? `
                     <div class="field-group">
                         <label for="year">Year</label>
                         <input id="year" type="number" value="${data.year ?? ""}">
-                    </div>
+                    </div>` : ""}
+
                     <div class="field-group">
                         <label for="price">Price (€)</label>
                         <input id="price" type="number" step="0.01" value="${data.price ?? ""}">
                     </div>
+
+                    ${hasValue(data.quantity) ? `
+                    <div class="field-group">
+                        <label for="quantity">Quantity (Qty)</label>
+                        <input id="quantity" type="number" min="1" step="1" value="${escapeHtml(data.quantity)}">
+                    </div>` : ""}
+
                     <div class="field-group">
                         <label for="type">Type</label>
                         <select id="type">${buildOptions(types, data.type || "Strap")}</select>
                     </div>
+
                     <div class="field-group">
                         <label for="condition">Condition</label>
                         <select id="condition" name="condition">${buildConditionOptions(data.condition)}</select>
                     </div>
+
                     <div class="field-group">
                         <label for="material">Material</label>
                         <select id="material">${buildOptions(materials, data.material || "Leather")}</select>
@@ -1031,26 +1082,35 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     ${goldAndPurityBlockHtml(data)}
 
+                    ${hasValue(data.color) ? `
                     <div class="field-group">
                         <label for="color">Color</label>
                         <select id="color">${buildOptions(colors, data.color)}</select>
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.lug_width) ? `
                     <div class="field-group">
                         <label for="lug_width">Lug Width (mm)</label>
                         <input id="lug_width" type="text" value="${escapeHtml(data.lug_width || "")}" placeholder="e.g. 20mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.clasp_width) ? `
                     <div class="field-group">
                         <label for="clasp_width">Buckle / Clasp Width (mm)</label>
                         <input id="clasp_width" type="text" value="${escapeHtml(data.clasp_width || "")}" placeholder="e.g. 18mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.length) ? `
                     <div class="field-group">
                         <label for="length">Length (mm)</label>
                         <input id="length" type="text" value="${escapeHtml(data.length || "")}" placeholder="e.g. 115/75mm">
-                    </div>
+                    </div>` : ""}
+
+                    ${hasValue(data.thickness) ? `
                     <div class="field-group">
                         <label for="thickness">Thickness (mm)</label>
                         <input id="thickness" type="text" value="${escapeHtml(data.thickness || "")}" placeholder="e.g. 3.5mm">
-                    </div>
+                    </div>` : ""}
                 </div>
 
                 ${photosAndShippingAndPromoHtml(data)}
@@ -1219,55 +1279,64 @@ document.addEventListener("DOMContentLoaded", async function () {
                 let payload = {};
 
                 if (mode === "bracelet" || mode === "leather") {
+                    const modelEl = document.getElementById("model");
+                    const refEl = document.getElementById("reference");
+                    const yearEl = document.getElementById("year");
+                    const qtyEl = document.getElementById("quantity");
                     const purityEl = document.getElementById("gold_purity");
+                    const colorEl = document.getElementById("color");
+                    const lugEl = document.getElementById("lug_width");
+                    const claspEl = document.getElementById("clasp_width");
+                    const lengthEl = document.getElementById("length");
+                    const thicknessEl = document.getElementById("thickness");
                     const goldEl = document.getElementById("gold_detail");
                     const steelEl = document.getElementById("steel_detail");
-                    const qtyEl = document.getElementById("quantity");
 
                     payload = {
                         brand: (document.getElementById("brand")?.value || "").trim(),
-                        model: (document.getElementById("model")?.value || "").trim(),
-                        reference: (document.getElementById("reference")?.value || "").trim(),
-                        year: document.getElementById("year")?.value ? Number(document.getElementById("year").value) : null,
                         price: document.getElementById("price")?.value ? Number(document.getElementById("price").value) : null,
                         type: document.getElementById("type")?.value || "",
                         condition: document.getElementById("condition")?.value || "",
                         material: document.getElementById("material")?.value || "",
-                        gold_purity: goldPurityVisible && purityEl ? purityEl.value : "",
-                        color: document.getElementById("color")?.value || "",
-                        lug_width: (document.getElementById("lug_width")?.value || "").trim(),
-                        clasp_width: (document.getElementById("clasp_width")?.value || "").trim(),
-                        length: (document.getElementById("length")?.value || "").trim(),
-                        thickness: (document.getElementById("thickness")?.value || "").trim(),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
+                        shipping_time: shippingTimeEl ? shippingTimeEl.value.trim() : "",
                         shipping_provider: document.getElementById("shipping_provider")?.value || "",
                         shipping_days: getShippingValue(),
                         description: document.getElementById("description")?.value || "",
                         image_url: finalImages
                     };
 
+                    if (modelEl) payload.model = modelEl.value.trim();
+                    if (refEl) payload.reference = refEl.value.trim();
+                    if (yearEl) payload.year = yearEl.value ? Number(yearEl.value) : null;
                     if (qtyEl && ("quantity" in item)) {
                         payload.quantity = Math.max(1, parseInt(qtyEl.value, 10) || 1);
                     }
+                    if (purityEl && ("gold_purity" in item)) {
+                        payload.gold_purity = goldPurityVisible ? (purityEl.value || null) : null;
+                    }
+                    if (colorEl) payload.color = colorEl.value || "";
+                    if (lugEl) payload.lug_width = lugEl.value.trim();
+                    if (claspEl) payload.clasp_width = claspEl.value.trim();
+                    if (lengthEl) payload.length = lengthEl.value.trim();
+                    if (thicknessEl) payload.thickness = thicknessEl.value.trim();
 
                     if (shippingRegionEl && ("shipping_region" in item)) {
                         payload.shipping_region = shippingRegionEl.value;
                     }
-                    if (shippingTimeEl && ("shipping_time" in item)) {
-                        payload.shipping_time = shippingTimeEl.value.trim();
-                    }
 
+                    // Gramët janë opsionalë: nuk bllokojnë kur lihen bosh
                     if (goldEl && ("gold" in item)) {
-                        payload.gold = goldEl.value.trim();
+                        payload.gold = goldEl.value.trim() || null;
                     } else if (goldEl && ("gold_weight" in item)) {
-                        payload.gold_weight = goldEl.value.trim();
+                        payload.gold_weight = goldEl.value.trim() || null;
                     }
 
                     if (steelEl && ("steel" in item)) {
-                        payload.steel = steelEl.value.trim();
+                        payload.steel = steelEl.value.trim() || null;
                     } else if (steelEl && ("steel_weight" in item)) {
-                        payload.steel_weight = steelEl.value.trim();
+                        payload.steel_weight = steelEl.value.trim() || null;
                     }
                 } else {
                     const selectedCategory = document.getElementById("category")?.value || "";
@@ -1299,6 +1368,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         condition: condEl ? condEl.value.trim() : (item.condition || ""),
                         shipping_cost_type: isBuyerPaysEdit ? "buyer_pays" : "free",
                         shipping_fee: shippingFeeEdit,
+                        shipping_time: shippingTimeEl ? shippingTimeEl.value.trim() : "",
                         shipping_provider: document.getElementById("shipping_provider")?.value || "",
                         shipping_days: getShippingValue(),
                         description: document.getElementById("description")?.value || "",
@@ -1307,9 +1377,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                     if (shippingRegionEl && ("shipping_region" in item)) {
                         payload.shipping_region = shippingRegionEl.value;
-                    }
-                    if (shippingTimeEl && ("shipping_time" in item)) {
-                        payload.shipping_time = shippingTimeEl.value.trim();
                     }
 
                     if (selectedCategory && ("category" in item)) {

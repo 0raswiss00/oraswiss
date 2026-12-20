@@ -86,11 +86,11 @@
             const endpoints = [
                 {
                     table: 'oras',
-                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
+                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
                 },
                 {
                     table: 'bracelets_straps',
-                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_provider,shipping_time,shipping_days,description,image_url`
+                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,description,image_url`
                 }
             ];
 
@@ -137,14 +137,21 @@
                     : (product.reference ? `Ref. ${product.reference}` : '');
 
                 const qtyVal = Number(product.quantity) > 0 ? Number(product.quantity) : 1;
-                const condLabel = String(product.condition || 'Good').trim();
+                const condLabel = String(product.condition || '').trim();
                 const priceText = product.price ? `${product.price} EUR` : '';
+
+                const isBuyerPays = product.shipping_cost_type === 'buyer_pays';
+                const shippingFeeVal = isBuyerPays ? (Number(product.shipping_fee) || 0) : 0;
+                const shippingCostText = isBuyerPays
+                    ? `Shipping: +${shippingFeeVal} EUR (Buyer Pays)`
+                    : 'Free Shipping';
 
                 const shippingProvider = String(product.shipping_provider || '').trim();
                 const shippingTime = String(product.shipping_time || '').trim();
                 const dispatchDays = String(product.shipping_days || '').trim();
 
                 const shippingSummary = [
+                    shippingCostText,
                     shippingProvider ? `Courier: ${shippingProvider}` : '',
                     shippingTime ? `Transit: ${shippingTime}` : '',
                     dispatchDays ? `Dispatch after payment: ${dispatchDays}` : ''
@@ -153,7 +160,7 @@
                 const productName = [brand, model, primaryCode].filter(Boolean).join(' ') || 'Ora Swiss Item';
                 const seoMetaLine = [
                     `Qty: ${qtyVal} pcs`,
-                    `Condition: ${condLabel}`,
+                    condLabel ? `Condition: ${condLabel}` : '',
                     priceText ? `Price: ${priceText}` : '',
                     shippingSummary
                 ].filter(Boolean).join(' • ');
@@ -194,6 +201,19 @@
                 const ogDescription = document.getElementById('ogDescription');
                 if (ogDescription) ogDescription.setAttribute('content', description);
 
+                const additionalProps = [
+                    { "@type": "PropertyValue", "name": "Quantity", "value": String(qtyVal) }
+                ];
+                if (condLabel) additionalProps.push({ "@type": "PropertyValue", "name": "Condition", "value": condLabel });
+                additionalProps.push({
+                    "@type": "PropertyValue",
+                    "name": "Shipping Cost",
+                    "value": isBuyerPays ? `${shippingFeeVal} EUR (Buyer Pays)` : "Free Shipping"
+                });
+                if (shippingProvider) additionalProps.push({ "@type": "PropertyValue", "name": "Shipping Service Type", "value": shippingProvider });
+                if (shippingTime) additionalProps.push({ "@type": "PropertyValue", "name": "Arrival / Shipping Time", "value": shippingTime });
+                if (dispatchDays) additionalProps.push({ "@type": "PropertyValue", "name": "Dispatch After Payment", "value": dispatchDays });
+
                 const schema = {
                     "@context": "https://schema.org",
                     "@type": "Product",
@@ -213,13 +233,7 @@
                     "image": resolvedImages,
                     "url": cleanCanonicalUrl,
                     "description": description,
-                    "additionalProperty": [
-                        { "@type": "PropertyValue", "name": "Quantity", "value": String(qtyVal) },
-                        { "@type": "PropertyValue", "name": "Condition", "value": condLabel },
-                        ...(shippingProvider ? [{ "@type": "PropertyValue", "name": "Shipping Service Type", "value": shippingProvider }] : []),
-                        ...(shippingTime ? [{ "@type": "PropertyValue", "name": "Arrival / Shipping Time", "value": shippingTime }] : []),
-                        ...(dispatchDays ? [{ "@type": "PropertyValue", "name": "Dispatch After Payment", "value": dispatchDays }] : [])
-                    ]
+                    "additionalProperty": additionalProps
                 };
 
                 if (product.price) {
@@ -241,7 +255,7 @@
                             "@type": "OfferShippingDetails",
                             "shippingRate": {
                                 "@type": "MonetaryAmount",
-                                "value": 0,
+                                "value": shippingFeeVal,
                                 "currency": "EUR"
                             },
                             "shippingDestination": [
@@ -342,8 +356,11 @@
             border: 1px solid #7f1d1d;
         }
 
-        .price-country-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .price-country-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 10px; }
         .price { font-size: 28px; color: #25D366; font-weight: bold; }
+        .shipping-tag { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: bold; padding: 3px 9px; border-radius: 999px; }
+        .shipping-free { background: #064e3b; color: #34d399; border: 1px solid #065f46; }
+        .shipping-paid { background: #1f2937; color: #ffd900; border: 1px solid #4b5563; }
 
         .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
         .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; }
@@ -573,17 +590,20 @@
 
         <div class="top-badges-row">
             <span class="cat-pill" id="category-badge">Category</span>
-            <span class="status-badge badge-qty" id="qty-badge">Qty: 1 pcs</span>
-            <span class="status-badge badge-good" id="condition-badge">Good</span>
+            <span class="status-badge badge-qty" id="qty-badge" style="display:none;"></span>
+            <span class="status-badge badge-good" id="condition-badge" style="display:none;"></span>
         </div>
 
-        <div class="brand" id="brand">-</div>
-        <div class="model" id="model">-</div>
+        <div class="brand" id="brand" style="display:none;"></div>
+        <div class="model" id="model" style="display:none;"></div>
         <div class="code-line" id="code-line" style="display:none;"></div>
 
         <div class="price-country-row">
-            <div class="price" id="top-price">-</div>
-            <div id="seller-country" style="background:#111; padding:8px 12px; border-radius:20px; font-size:14px; border: 1px solid #222;">🌍 -</div>
+            <div>
+                <div class="price" id="top-price">-</div>
+                <div class="shipping-tag shipping-free" id="shipping-cost-badge">Free Shipping</div>
+            </div>
+            <div id="seller-country" style="display:none; background:#111; padding:8px 12px; border-radius:20px; font-size:14px; border: 1px solid #222;"></div>
         </div>
     </div>
 
@@ -682,10 +702,20 @@ function escapeHtml(val) {
         .replace(/'/g, "&#39;");
 }
 
-function formatSpecVal(val) {
-    if (val === null || val === undefined) return "N/A";
-    const str = String(val).trim();
-    return str === "" ? "N/A" : str;
+function hasMeaningfulValue(val) {
+    if (val === null || val === undefined) return false;
+    const clean = String(val).trim().toLowerCase();
+    return !["", "n/a", "na", "null", "undefined", "-", "no", "false"].includes(clean);
+}
+
+function getOwnValue(obj, ...keys) {
+    if (!obj || typeof obj !== "object") return "";
+    for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && hasMeaningfulValue(obj[key])) {
+            return String(obj[key]).trim();
+        }
+    }
+    return "";
 }
 
 function normalizeWatchCategory(urlCat, rowCat) {
@@ -737,12 +767,6 @@ function isDamagedCondition(condVal, workStatusVal = "") {
 
     return damagedPhrases.some(phrase => combined.includes(phrase));
 }
-  
-function hasMeaningfulValue(val) {
-    if (val === null || val === undefined) return false;
-    const clean = String(val).trim().toLowerCase();
-    return !["", "n/a", "na", "null", "undefined", "-", "no", "false"].includes(clean);
-}
 
 function formatDaysLabel(val) {
     if (!hasMeaningfulValue(val)) return "";
@@ -751,6 +775,20 @@ function formatDaysLabel(val) {
         return `${str} days`;
     }
     return str;
+}
+
+function getShippingInfo(row) {
+    const isBuyerPays = row?.shipping_cost_type === "buyer_pays";
+    const fee = isBuyerPays ? (Number(row?.shipping_fee) || 0) : 0;
+    const basePrice = Number(row?.price) || 0;
+
+    return {
+        isBuyerPays,
+        fee,
+        totalPrice: basePrice > 0 ? basePrice + fee : 0,
+        shortLabel: isBuyerPays ? `+ ${fee} € Shipping` : "Free Shipping",
+        specLabel: isBuyerPays ? `+ ${fee} € (Buyer Pays)` : "Free Shipping"
+    };
 }
 
 function resolveProductImages(rawImageUrl) {
@@ -831,6 +869,7 @@ function getProductSharePayload() {
     const title = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
         .filter(Boolean)
         .join(" ");
+    const shipping = getShippingInfo(currentProductData);
 
     const payload = {
         listing_id: productId,
@@ -838,6 +877,9 @@ function getProductSharePayload() {
         seller_id: window.currentSellerId || currentProductData?.user_id || "",
         title,
         price: currentProductData?.price || "",
+        shipping_cost_type: shipping.isBuyerPays ? "buyer_pays" : "free",
+        shipping_fee: shipping.fee,
+        total_price: shipping.totalPrice || "",
         product_url: productUrl,
         product_image: mainImg
     };
@@ -867,6 +909,7 @@ async function openOfferModal() {
             offer: String(suggested),
             title: ctx.title,
             price: String(ctx.price),
+            shipping_fee: String(ctx.shipping_fee),
             url: ctx.product_url,
             img: ctx.product_image
         });
@@ -958,40 +1001,75 @@ async function loadProduct() {
             ? { key: "bracelets_straps", label: "Bracelets / Straps" }
             : normalizeWatchCategory(urlCategory, data.category);
         const isParts = watchCat.key === "parts";
-        const qtyValue = Number(data.quantity) > 0 ? Number(data.quantity) : 1;
-        const condLabel = String(data.condition || "Good").trim();
-        const workStatusLower = String(data.work_status || "").trim().toLowerCase();
+
+        const hasQty = Object.prototype.hasOwnProperty.call(data, "quantity") && Number(data.quantity) > 0;
+        const qtyValue = hasQty ? Number(data.quantity) : null;
+
+        const condLabel = getOwnValue(data, "condition");
+        const workStatusVal = getOwnValue(data, "work_status");
+        const workStatusLower = workStatusVal.toLowerCase();
         const isWorkingStatus = ["working", "good work", "good", "runs", "ok"].includes(workStatusLower);
-        const damaged = isWorkingStatus ? false : isDamagedCondition(condLabel, data.work_status);
+        const damaged = isWorkingStatus ? false : isDamagedCondition(condLabel, workStatusVal);
 
         const badgeEl = document.getElementById("category-badge");
-        if (badgeEl) {
+        if (badgeEl && watchCat.label) {
             badgeEl.textContent = watchCat.label;
         }
 
         const qtyBadgeEl = document.getElementById("qty-badge");
         if (qtyBadgeEl) {
-            qtyBadgeEl.textContent = `Qty: ${qtyValue} pcs`;
+            if (qtyValue !== null) {
+                qtyBadgeEl.textContent = `Qty: ${qtyValue} pcs`;
+                qtyBadgeEl.style.display = "inline-block";
+            } else {
+                qtyBadgeEl.style.display = "none";
+            }
         }
 
         const condBadgeEl = document.getElementById("condition-badge");
         if (condBadgeEl) {
-            condBadgeEl.textContent = condLabel;
-            condBadgeEl.className = `status-badge ${damaged ? "badge-damaged" : "badge-good"}`;
+            if (condLabel) {
+                condBadgeEl.textContent = condLabel;
+                condBadgeEl.className = `status-badge ${damaged ? "badge-damaged" : "badge-good"}`;
+                condBadgeEl.style.display = "inline-block";
+            } else {
+                condBadgeEl.style.display = "none";
+            }
         }
 
         currentImages = resolveProductImages(data.image_url);
         currentImgIndex = 0;
         renderGallery();
 
-        document.getElementById("brand").textContent = data.brand || "-";
-        document.getElementById("model").textContent = data.model || data.reference || "-";
+        const brandVal = getOwnValue(data, "brand");
+        const brandEl = document.getElementById("brand");
+        if (brandEl) {
+            if (brandVal) {
+                brandEl.textContent = brandVal;
+                brandEl.style.display = "block";
+            } else {
+                brandEl.style.display = "none";
+            }
+        }
+
+        const modelVal = getOwnValue(data, "model", "custom_part_name", "reference");
+        const modelEl = document.getElementById("model");
+        if (modelEl) {
+            if (modelVal) {
+                modelEl.textContent = modelVal;
+                modelEl.style.display = "block";
+            } else {
+                modelEl.style.display = "none";
+            }
+        }
 
         const codeLineEl = document.getElementById("code-line");
         if (codeLineEl) {
+            const calVal = getOwnValue(data, "caliber");
+            const refVal = getOwnValue(data, "reference");
             const codeText = isParts
-                ? (data.caliber ? `Cal. ${data.caliber}` : "")
-                : (data.reference ? `Ref. ${data.reference}` : "");
+                ? (calVal ? `Cal. ${calVal}` : "")
+                : (refVal ? `Ref. ${refVal}` : "");
             if (codeText) {
                 codeLineEl.textContent = codeText;
                 codeLineEl.style.display = "block";
@@ -1000,92 +1078,103 @@ async function loadProduct() {
             }
         }
 
-        document.getElementById("top-price").textContent = data.price ? `${data.price} €` : "Contact for price";
-
-        let serviceText = "N/A";
-        if (data.service === true || data.service === "true") {
-            serviceText = "Yes (Serviced)";
-        } else if (!isParts && (data.service === false || data.service === "false")) {
-            serviceText = "No";
+        const shipping = getShippingInfo(data);
+        const priceEl = document.getElementById("top-price");
+        if (priceEl) {
+            priceEl.textContent = Number(data.price) > 0 ? `${data.price} €` : "Contact for price";
         }
 
-        const provider = (data.shipping_provider || data.courier || "").trim();
-        const arrivalTimeRaw = (data.shipping_time || data.delivery_time || "").trim();
-        const shippingRegionRaw = (data.shipping_region || "").trim();
+        const shippingBadgeEl = document.getElementById("shipping-cost-badge");
+        if (shippingBadgeEl) {
+            if (Object.prototype.hasOwnProperty.call(data, "shipping_cost_type") || Object.prototype.hasOwnProperty.call(data, "shipping_fee")) {
+                shippingBadgeEl.textContent = shipping.shortLabel;
+                shippingBadgeEl.className = `shipping-tag ${shipping.isBuyerPays ? "shipping-paid" : "shipping-free"}`;
+                shippingBadgeEl.style.display = "inline-block";
+            } else {
+                shippingBadgeEl.style.display = "none";
+            }
+        }
+
+        const specRows = [];
+        const addIfPresent = (label, val) => {
+            if (hasMeaningfulValue(val)) {
+                specRows.push([label, String(val).trim()]);
+            }
+        };
+
+        addIfPresent("Category", watchCat.label);
+        addIfPresent("Part", getOwnValue(data, "custom_part_name"));
+        if (qtyValue !== null) {
+            specRows.push(["Quantity", `${qtyValue} pcs`]);
+        }
+        addIfPresent("Condition", condLabel);
+        addIfPresent("Work Status", workStatusVal);
+        addIfPresent("Box & Papers", getOwnValue(data, "box_papers"));
+        addIfPresent("Reference", getOwnValue(data, "reference"));
+        addIfPresent("Serial Number", getOwnValue(data, "serial_number", "serial"));
+        addIfPresent("Movement", getOwnValue(data, "movement"));
+        addIfPresent("Caliber", getOwnValue(data, "caliber"));
+        addIfPresent("Frequency", getOwnValue(data, "frekuen", "frequency"));
+        addIfPresent("Jewels", getOwnValue(data, "jewels"));
+        addIfPresent("Function", getOwnValue(data, "function"));
+        addIfPresent("Bezel", getOwnValue(data, "bezel"));
+        addIfPresent("Material", getOwnValue(data, "material", "case_material"));
+        addIfPresent("Color", getOwnValue(data, "color"));
+        addIfPresent("Origin", getOwnValue(data, "origin"));
+        addIfPresent("Case Size", getOwnValue(data, "case_size"));
+        addIfPresent("Movement Size", getOwnValue(data, "movement_size"));
+        addIfPresent("Lug Width", getOwnValue(data, "lug_width"));
+        addIfPresent("Clasp / Buckle Width", getOwnValue(data, "clasp_width"));
+        addIfPresent("Length", getOwnValue(data, "length"));
+        addIfPresent("Thickness", getOwnValue(data, "thickness"));
+        addIfPresent("Year", getOwnValue(data, "year"));
+
+        if (data.service === true || data.service === "true") {
+            specRows.push(["Service", "Yes (Serviced)"]);
+        } else if (!isParts && (data.service === false || data.service === "false")) {
+            specRows.push(["Service", "No"]);
+        }
+
+        addIfPresent("Service Date", getOwnValue(data, "service_date"));
+
+        const rawBracelet = getOwnValue(data, "bracelet");
+        if (!isParts && rawBracelet && rawBracelet.toLowerCase() !== "bracelet") {
+            specRows.push(["Bracelet", rawBracelet]);
+        }
+
+        if (!isParts) {
+            addIfPresent("Glass", getOwnValue(data, "glass"));
+        }
+
+        addIfPresent("Warranty", getOwnValue(data, "warranty"));
+        addIfPresent("Warranty Months", getOwnValue(data, "warranty_months"));
+
+        if (Object.prototype.hasOwnProperty.call(data, "shipping_cost_type") || Object.prototype.hasOwnProperty.call(data, "shipping_fee")) {
+            specRows.push(["Shipping Cost", shipping.specLabel]);
+        }
+
+        addIfPresent("Shipping Service Type", getOwnValue(data, "shipping_provider", "courier"));
+
+        const arrivalTimeRaw = getOwnValue(data, "shipping_time", "delivery_time");
+        const shippingRegionRaw = getOwnValue(data, "shipping_region");
         const arrivalCombined = [arrivalTimeRaw, shippingRegionRaw ? `(${shippingRegionRaw})` : ""]
             .filter(Boolean)
             .join(" ");
-        const arrivalText = formatDaysLabel(arrivalCombined);
+        addIfPresent("Arrival / Shipping Time", formatDaysLabel(arrivalCombined));
 
-        const dispatchRaw = data.shipping_days || data.dispatch_days || data.handling_days || "";
-        const dispatchText = formatDaysLabel(dispatchRaw);
-
-        const rawFreq = data.frekuen ?? data.frequency ?? "";
-        const freqText = isParts
-            ? (hasMeaningfulValue(rawFreq) ? String(rawFreq).trim() : "Nuk e di")
-            : formatSpecVal(rawFreq);
-
-        const rawBracelet = String(data.bracelet || "").trim();
-        const isGenericBracelet = rawBracelet.toLowerCase() === "bracelet";
-        const braceletEnabled = !isParts && hasMeaningfulValue(rawBracelet) && !isGenericBracelet;
-
-        const glassEnabled = !isParts && hasMeaningfulValue(data.glass);
+        const dispatchRaw = getOwnValue(data, "shipping_days", "dispatch_days", "handling_days");
+        addIfPresent("Dispatch After Payment", formatDaysLabel(dispatchRaw));
 
         const specsEl = document.getElementById("specs");
-
-        const specRows = [
-            ["Category", watchCat.label],
-            ["Quantity", `${qtyValue} pcs`],
-            ["Condition", condLabel],
-            ["Reference", formatSpecVal(data.reference)],
-            ["Serial Number", formatSpecVal(data.serial_number || data.serial)],
-            ["Movement", formatSpecVal(data.movement)],
-            ["Caliber", formatSpecVal(data.caliber)],
-            ["Bezel", formatSpecVal(data.bezel)],
-            ["Frequency", freqText],
-            ["Material", formatSpecVal(data.material || data.case_material)],
-            ["Case Size", formatSpecVal(data.case_size)],
-            ["Movement Size", formatSpecVal(data.movement_size)],
-            ["Year", formatSpecVal(data.year)],
-            ["Function", formatSpecVal(data.function)],
-            ["Service", serviceText],
-            ["Service Date", formatSpecVal(data.service_date)],
-            ["Origin", formatSpecVal(data.origin)],
-            ["Work Status", formatSpecVal(data.work_status)]
-        ];
-
-        if (braceletEnabled) {
-            specRows.push(["Bracelet", formatSpecVal(data.bracelet)]);
+        if (specsEl) {
+            specsEl.style.display = specRows.length ? "block" : "none";
+            specsEl.innerHTML = specRows.map(([label, val]) => `
+                <div class="info-row">
+                    <span style="color:#aaa;">${escapeHtml(label)}</span>
+                    <strong>${escapeHtml(val)}</strong>
+                </div>
+            `).join("");
         }
-
-        if (glassEnabled) {
-            specRows.push(["Glass", formatSpecVal(data.glass)]);
-        }
-
-        specRows.push(
-            ["Warranty", formatSpecVal(data.warranty)],
-            ["Warranty Months", formatSpecVal(data.warranty_months)],
-            ["Shipping Service Type", provider ? provider : "N/A"],
-            ["Arrival / Shipping Time", arrivalText ? arrivalText : "N/A"],
-            ["Dispatch After Payment", dispatchText ? dispatchText : "N/A"],
-            ["Box & Papers", formatSpecVal(data.box_papers)]
-        );
-
-        const emptyValues = new Set(["", "n/a", "na", "null", "undefined", "-"]);
-
-        const visibleSpecRows = specRows.filter(([label, val]) => {
-            if (val === null || val === undefined) return false;
-            if (isParts && label === "Frequency") return true;
-            const clean = String(val).trim().toLowerCase();
-            return !emptyValues.has(clean);
-        });
-
-        specsEl.innerHTML = visibleSpecRows.map(([label, val]) => `
-            <div class="info-row">
-                <span style="color:#aaa;">${escapeHtml(label)}</span>
-                <strong>${escapeHtml(val)}</strong>
-            </div>
-        `).join("");
 
         const buyBtn = document.getElementById("buy");
         if (buyBtn) {
@@ -1131,7 +1220,12 @@ async function loadProduct() {
 
         const countryEl = document.getElementById("seller-country");
         if (countryEl) {
-            countryEl.textContent = sellerCountryCode ? `🌍 ${sellerCountryCode}` : "🌍 -";
+            if (hasMeaningfulValue(sellerCountryCode)) {
+                countryEl.textContent = `🌍 ${sellerCountryCode}`;
+                countryEl.style.display = "block";
+            } else {
+                countryEl.style.display = "none";
+            }
         }
 
         const osNameEl = document.getElementById("os-name");
@@ -1163,7 +1257,9 @@ async function loadProduct() {
 
         const descEl = document.getElementById("description");
         if (descEl) {
-            descEl.textContent = data.description || "No description provided.";
+            descEl.textContent = hasMeaningfulValue(data.description)
+                ? String(data.description).trim()
+                : "No description provided.";
         }
 
         if (sellerUserId) {
@@ -1199,6 +1295,7 @@ async function loadProduct() {
                         listing: String(productId),
                         title: ctx.title,
                         price: String(ctx.price),
+                        shipping_fee: String(ctx.shipping_fee),
                         url: ctx.product_url,
                         img: ctx.product_image
                     });

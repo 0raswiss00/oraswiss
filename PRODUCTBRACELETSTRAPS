@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ora Swiss - Ora te vertetuara</title>
+
+    <meta
+        name="description"
+        id="metaDescription"
+        content="Ora te vertetuara per origjinalitet dhe te analizuara me detaje te Ora Swiss."
+    >
+
+    <link
+        rel="canonical"
+        id="canonicalUrl"
+        href="https://oraswiss.com/product.html"
+    >
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="product">
+
+    <meta
+        property="og:title"
+        id="ogTitle"
+        content="Ora Swiss"
+    >
+
+    <meta
+        property="og:description"
+        id="ogDescription"
+        content="Ora te vertetuara per origjinalitet dhe te analizuara me detaje te Ora Swiss."
+    >
+
+    <meta
+        property="og:url"
+        id="ogUrl"
+        content="https://oraswiss.com/product.html"
+    >
+
+    <!-- Google tag (gtag.js) -->
+    <script
+        async
+        src="https://www.googletagmanager.com/gtag/js?id=G-KD2ZZ3MJYY"
+    ></script>
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'G-KD2ZZ3MJYY');
+    </script>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- SEO PRODUCT -->
+    <script>
+        (function () {
+            const seoUrlParams = new URLSearchParams(window.location.search);
+            const rawSeoId = seoUrlParams.get('id') || '';
+            const cleanSeoMatch = rawSeoId.match(/\d+/);
+            const seoProductId = cleanSeoMatch ? Number(cleanSeoMatch[0]) : null;
+            if (!seoProductId || !Number.isSafeInteger(seoProductId) || seoProductId <= 0) {
+                const robotsMeta = document.createElement('meta');
+                robotsMeta.name = 'robots';
+                robotsMeta.content = 'noindex, follow';
+                document.head.appendChild(robotsMeta);
+                return;
+            }
+            const cleanCanonicalUrl = `${window.location.origin}${window.location.pathname}?id=${seoProductId}`;
+            const canonicalEl = document.getElementById('canonicalUrl');
+            if (canonicalEl) canonicalEl.setAttribute('href', cleanCanonicalUrl);
+
+            const ogUrlEl = document.getElementById('ogUrl');
+            if (ogUrlEl) ogUrlEl.setAttribute('content', cleanCanonicalUrl);
+
+            const SUPABASE_URL = 'https://gnwsrmelmeqduhhmfmoa.supabase.co';
+            const SUPABASE_ANON_KEY = 'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9';
+
+            const endpoints = [
+                {
+                    table: 'oras',
+                    url: `${SUPABASE_URL}/rest/v1/oras?id=eq.${seoProductId}&select=category,brand,model,reference,caliber,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,shipping_region,description,image_url`
+                },
+                {
+                    table: 'bracelets_straps',
+                    url: `${SUPABASE_URL}/rest/v1/bracelets_straps?id=eq.${seoProductId}&select=brand,model,reference,quantity,condition,price,shipping_cost_type,shipping_fee,shipping_provider,shipping_time,shipping_days,description,image_url`
+                }
+            ];
+
+            function isSeoPartsCategory(cat) {
+                const c = String(cat || '').trim().toLowerCase();
+                return ['parts', 'movement parts', 'movement_parts', 'part', 'movement', 'movement_completed', 'movement_incomplete', 'movements'].includes(c);
+            }
+
+            function isSeoDamagedCondition(cond) {
+                const c = String(cond || '').trim().toLowerCase();
+                return ['damaged', 'broken', 'not working', 'not good', 'repair', 'demtuar'].some(k => c.includes(k));
+            }
+
+            (async function () {
+                let product = null;
+                let sourceTable = 'oras';
+
+                for (const ep of endpoints) {
+                    try {
+                        const response = await fetch(ep.url, {
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                            }
+                        });
+                        if (!response.ok) continue;
+                        const rows = await response.json();
+                        if (Array.isArray(rows) && rows.length > 0) {
+                            product = rows[0];
+                            sourceTable = ep.table;
+                            break;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!product) return;
+
+                const isParts = sourceTable === 'oras' && isSeoPartsCategory(product.category);
+                const brand = String(product.brand || '').trim();
+                const model = String(product.model || '').trim();
+
+                const primaryCode = isParts
+                    ? (product.caliber ? `Cal. ${product.caliber}` : '')
+                    : (product.reference ? `Ref. ${product.reference}` : '');
+
+                const qtyVal = Number(product.quantity) > 0 ? Number(product.quantity) : 1;
+                const condLabel = String(product.condition || '').trim();
+                const priceText = product.price ? `${product.price} EUR` : '';
+
+                const isBuyerPays = product.shipping_cost_type === 'buyer_pays';
+                const shippingFeeVal = isBuyerPays ? (Number(product.shipping_fee) || 0) : 0;
+                const shippingCostText = isBuyerPays
+                    ? `Shipping: +${shippingFeeVal} EUR (Buyer Pays)`
+                    : 'Free Shipping';
+
+                const shippingProvider = String(product.shipping_provider || '').trim();
+                const shippingTime = String(product.shipping_time || '').trim();
+                const dispatchDays = String(product.shipping_days || '').trim();
+
+                const shippingSummary = [
+                    shippingCostText,
+                    shippingProvider ? `Courier: ${shippingProvider}` : '',
+                    shippingTime ? `Transit: ${shippingTime}` : '',
+                    dispatchDays ? `Dispatch after payment: ${dispatchDays}` : ''
+                ].filter(Boolean).join(' | ');
+
+                const productName = [brand, model, primaryCode].filter(Boolean).join(' ') || 'Ora Swiss Item';
+                const seoMetaLine = [
+                    `Qty: ${qtyVal} pcs`,
+                    condLabel ? `Condition: ${condLabel}` : '',
+                    priceText ? `Price: ${priceText}` : '',
+                    shippingSummary
+                ].filter(Boolean).join(' • ');
+
+                const description = product.description
+                    ? `${seoMetaLine} — ${String(product.description).trim()}`.slice(0, 160)
+                    : `${productName} • ${seoMetaLine} | Ora Swiss`.slice(0, 160);
+
+                const rawSku = String((isParts ? product.caliber : product.reference) || product.reference || product.caliber || `OS-${seoProductId}`).trim();
+                const cleanSku = rawSku.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').slice(0, 50) || `OS-${seoProductId}`;
+
+                let images = [];
+                if (Array.isArray(product.image_url)) {
+                    images = product.image_url;
+                } else if (typeof product.image_url === 'string' && product.image_url.trim()) {
+                    try {
+                        const parsed = JSON.parse(product.image_url);
+                        images = Array.isArray(parsed) ? parsed : [product.image_url];
+                    } catch (e) {
+                        images = [product.image_url];
+                    }
+                }
+
+                const resolvedImages = images.map(img =>
+                    String(img).startsWith('http')
+                        ? img
+                        : `${SUPABASE_URL}/storage/v1/object/public/or-images/${img}`
+                );
+
+                document.title = `${productName}${priceText ? ' - ' + priceText : ''} | Ora Swiss`;
+
+                const descriptionMeta = document.querySelector('meta[name="description"]');
+                if (descriptionMeta) descriptionMeta.setAttribute('content', description);
+
+                const ogTitle = document.getElementById('ogTitle');
+                if (ogTitle) ogTitle.setAttribute('content', `${productName}${priceText ? ' - ' + priceText : ''} | Ora Swiss`);
+
+                const ogDescription = document.getElementById('ogDescription');
+                if (ogDescription) ogDescription.setAttribute('content', description);
+
+                const additionalProps = [
+                    { "@type": "PropertyValue", "name": "Quantity", "value": String(qtyVal) }
+                ];
+                if (condLabel) additionalProps.push({ "@type": "PropertyValue", "name": "Condition", "value": condLabel });
+                additionalProps.push({
+                    "@type": "PropertyValue",
+                    "name": "Shipping Cost",
+                    "value": isBuyerPays ? `${shippingFeeVal} EUR (Buyer Pays)` : "Free Shipping"
+                });
+                if (shippingProvider) additionalProps.push({ "@type": "PropertyValue", "name": "Shipping Service Type", "value": shippingProvider });
+                if (shippingTime) additionalProps.push({ "@type": "PropertyValue", "name": "Arrival / Shipping Time", "value": shippingTime });
+                if (dispatchDays) additionalProps.push({ "@type": "PropertyValue", "name": "Dispatch After Payment", "value": dispatchDays });
+
+                const schema = {
+                    "@context": "https://schema.org",
+                    "@type": "Product",
+                    "name": productName,
+                    "brand": {
+                        "@type": "Brand",
+                        "name": brand || "Ora Swiss"
+                    },
+                    "model": model,
+                    "sku": cleanSku,
+                    "mpn": isParts ? (product.caliber || cleanSku) : (product.reference || cleanSku),
+                    "itemCondition": isSeoDamagedCondition(condLabel)
+                        ? "https://schema.org/DamagedCondition"
+                        : (condLabel.toLowerCase() === 'new' || condLabel.toLowerCase() === 'unworn'
+                            ? "https://schema.org/NewCondition"
+                            : "https://schema.org/UsedCondition"),
+                    "image": resolvedImages,
+                    "url": cleanCanonicalUrl,
+                    "description": description,
+                    "additionalProperty": additionalProps
+                };
+
+                if (product.price) {
+                    schema.offers = {
+                        "@type": "Offer",
+                        "priceCurrency": "EUR",
+                        "price": Number(product.price),
+                        "availability": qtyVal > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                        "url": cleanCanonicalUrl,
+                        "hasMerchantReturnPolicy": {
+                            "@type": "MerchantReturnPolicy",
+                            "applicableCountry": ["CH", "US", "DE", "IT", "GB", "AL"],
+                            "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                            "merchantReturnDays": 14,
+                            "returnMethod": "https://schema.org/ReturnByMail",
+                            "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility"
+                        },
+                        "shippingDetails": {
+                            "@type": "OfferShippingDetails",
+                            "shippingRate": {
+                                "@type": "MonetaryAmount",
+                                "value": shippingFeeVal,
+                                "currency": "EUR"
+                            },
+                            "shippingDestination": [
+                                { "@type": "DefinedRegion", "addressCountry": "CH" },
+                                { "@type": "DefinedRegion", "addressCountry": "US" },
+                                { "@type": "DefinedRegion", "addressCountry": "DE" },
+                                { "@type": "DefinedRegion", "addressCountry": "IT" },
+                                { "@type": "DefinedRegion", "addressCountry": "GB" },
+                                { "@type": "DefinedRegion", "addressCountry": "AL" }
+                            ],
+                            "deliveryTime": {
+                                "@type": "ShippingDeliveryTime",
+                                "handlingTime": {
+                                    "@type": "QuantitativeValue",
+                                    "minValue": 1,
+                                    "maxValue": 3,
+                                    "unitCode": "DAY"
+                                },
+                                "transitTime": {
+                                    "@type": "QuantitativeValue",
+                                    "minValue": 3,
+                                    "maxValue": 15,
+                                    "unitCode": "DAY"
+                                }
+                            }
+                        }
+                    };
+                }
+
+                const schemaScript = document.createElement('script');
+                schemaScript.type = 'application/ld+json';
+                schemaScript.textContent = JSON.stringify(schema);
+                document.head.appendChild(schemaScript);
+            })();
+        })();
+    </script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body { margin: 0; background: #050505; color: white; font-family: Arial, sans-serif; padding-bottom: 90px; }
+        .product-page { width: 100%; min-height: 100vh; }
+        .gallery { position: relative; width: 100%; height: 55vh; background: #000; overflow: hidden; }
+        .gallery img { width: 100%; height: 100%; object-fit: contain; }
+        .photo-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.15); border: none; color: white; font-size: 35px; width: 45px; height: 60px; border-radius: 10px; cursor: pointer; }
+        .photo-left { left: 15px; } .photo-right { right: 15px; }
+        .photo-counter { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); padding: 7px 15px; border-radius: 20px; }
+
+        .details { padding: 20px; max-width: 900px; margin: auto; position: relative; }
+
+        .brand { font-size: 18px; color: #aaa; margin-bottom: 4px; }
+        .model { font-size: 30px; font-weight: bold; margin-bottom: 6px; display: block; }
+        .code-line { font-size: 14px; color: #bbb; margin-bottom: 10px; font-weight: bold; }
+
+        .top-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .cat-pill {
+            display: inline-block;
+            background: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-qty {
+            background: #1f2937;
+            color: #60a5fa;
+            border: 1px solid #374151;
+        }
+
+        .badge-good {
+            background: #064e3b;
+            color: #34d399;
+            border: 1px solid #065f46;
+        }
+
+        .badge-damaged {
+            background: #450a0a;
+            color: #f87171;
+            border: 1px solid #7f1d1d;
+        }
+
+        .price-country-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 10px; }
+        .price { font-size: 28px; color: #25D366; font-weight: bold; }
+        .shipping-tag { display: inline-block; margin-top: 5px; font-size: 13px; font-weight: bold; padding: 3px 9px; border-radius: 999px; }
+        .shipping-free { background: #064e3b; color: #34d399; border: 1px solid #065f46; }
+        .shipping-paid { background: #1f2937; color: #ffd900; border: 1px solid #4b5563; }
+
+        .info-box { background: #111; border-radius: 15px; padding: 15px; margin-top: 15px; max-width: 900px; margin-left: auto; margin-right: auto; }
+        .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222; }
+        .info-row:last-child { border-bottom: none; }
+
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        .top-actions .action {
+            background: #111;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+            border: 1px solid #222;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .top-actions .action:hover {
+            background: #222;
+        }
+
+        .owner-modify-bar {
+            max-width: 900px;
+            margin: 18px auto 0 auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .owner-modify-btn {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: #1a180d;
+            color: gold;
+            border: 1px solid #6b5916;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .owner-modify-btn:hover {
+            background: #292512;
+            border-color: gold;
+        }
+
+        .buy-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #090909; border-top: 1px solid #333; padding: 10px; display: flex; gap: 8px; z-index: 999; max-width: 900px; margin-left: 50%; transform: translateX(-50%); }
+        .buy-btn { flex: 1; padding: 15px; border-radius: 10px; text-align: center; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .email-btn { background: #1a73e8; color: white; }
+        .buy { background: #ffd900; color: black; }
+        .offer { background: #222; color: white; border: 1px solid #444; }
+
+        .oraswiss-seller-wrapper {
+            display: block;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 20px auto 30px auto;
+            max-width: 900px;
+            width: 100%;
+            padding: 0 20px;
+        }
+        .oraswiss-seller-card {
+            background-color: #111111 !important;
+            color: #ffffff !important;
+            border: 1px solid #333333 !important;
+            border-radius: 16px !important;
+            padding: 24px !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+        }
+        .oraswiss-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 12px !important;
+        }
+        .oraswiss-info {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        .oraswiss-avatar {
+            width: 40px !important;
+            height: 40px !important;
+            background: #222222 !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #fff !important;
+            overflow: hidden !important;
+        }
+        .oraswiss-avatar img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+        .oraswiss-info h3 {
+            margin: 0 !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: #fff !important;
+            cursor: pointer;
+        }
+        .oraswiss-info h3 span {
+            font-weight: normal !important;
+            color: #aaa !important;
+            font-size: 13px !important;
+        }
+        .oraswiss-green {
+            margin: 2px 0 0 0 !important;
+            font-size: 12px !important;
+            color: #25D366 !important;
+            font-weight: 600 !important;
+            cursor: pointer;
+        }
+        .oraswiss-joined {
+            font-size: 13px !important;
+            color: #aaa !important;
+            margin-bottom: 16px !important;
+        }
+        .oraswiss-actions {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+        }
+        .oraswiss-btn-blue, .oraswiss-btn-white {
+            width: 100% !important;
+            padding: 12px !important;
+            border-radius: 24px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            text-align: center !important;
+        }
+        .oraswiss-btn-blue {
+            background: #0066cc !important;
+            color: #ffffff !important;
+            border: none !important;
+        }
+        .oraswiss-btn-white {
+            background: #222222 !important;
+            color: #ffffff !important;
+            border: 1px solid #444444 !important;
+        }
+        .oraswiss-btn-white:hover {
+            background: #333333 !important;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            background: #111;
+        }
+
+        .nav-scroll {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            overflow-x: auto;
+            padding: 6px 12px;
+        }
+
+        .nav-scroll a {
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 8px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .nav-scroll a:hover {
+            color: gold;
+        }
+
+        .site-title {
+            font-weight: 700;
+            line-height: 1;
+            margin-right: 10px;
+            font-size: 11px !important;
+            color: gold;
+        }
+    </style>
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav-scroll">
+        <span class="site-title">
+            ORA<br>SWISS
+        </span>
+        <a href="javascript:history.back()">← Back</a>
+        <a href="index.html">Home</a>
+        <a href="luxury.html">Luxury</a>
+        <a href="vintage.html">Vintage</a>
+        <a href="parts.html">Parts</a>
+        <a href="product-bracelets-straps.html">Bracelet/Strap</a>
+        <a href="service.html">Service</a>
+        <a href="about.html">About</a>
+    </nav>
+</header>
+
+<div class="product-page">
+    <div class="gallery">
+        <button type="button" class="photo-btn photo-left" onclick="changeImage(-1)">❮</button>
+        <img id="main-photo" src="" alt="Ora Swiss product">
+        <button type="button" class="photo-btn photo-right" onclick="changeImage(1)">❯</button>
+        <div class="photo-counter" id="photo-count">1 / 1</div>
+    </div>
+
+    <div class="details">
+        <div class="top-actions">
+            <div class="action" onclick="shareProduct()">🔗 Share</div>
+            <div id="favoriteBtn"
+                 class="action"
+                 onclick="toggleLike(this)"
+                 title="Add to Favorites">
+                ♡ Like
+            </div>
+        </div>
+
+        <div class="top-badges-row">
+            <span class="cat-pill" id="category-badge">Category</span>
+            <span class="status-badge badge-qty" id="qty-badge" style="display:none;"></span>
+            <span class="status-badge badge-good" id="condition-badge" style="display:none;"></span>
+        </div>
+
+        <div class="brand" id="brand" style="display:none;"></div>
+        <div class="model" id="model" style="display:none;"></div>
+        <div class="code-line" id="code-line" style="display:none;"></div>
+
+        <div class="price-country-row">
+            <div>
+                <div class="price" id="top-price">-</div>
+                <div class="shipping-tag shipping-free" id="shipping-cost-badge">Free Shipping</div>
+            </div>
+            <div id="seller-country" style="display:none; background:#111; padding:8px 12px; border-radius:20px; font-size:14px; border: 1px solid #222;"></div>
+        </div>
+    </div>
+
+    <div class="info-box" id="specs"></div>
+
+    <div class="info-box">
+        <h3>Description</h3>
+        <p id="description">Loading...</p>
+    </div>
+</div>
+
+<div class="owner-modify-bar" id="ownerModifyBar">
+    <button type="button" class="owner-modify-btn" id="ownerModifyBtn">
+        ✏️ Modify Listing
+    </button>
+</div>
+
+<div class="buy-bar">
+    <a class="buy-btn email-btn" id="email-contact" href="mailto:adicla899@gmail.com">✉️ adicla899@gmail.com</a>
+    <a class="buy-btn offer" id="offer" onclick="openOfferModal()">💰 Suggest Price</a>
+    <a class="buy-btn buy" id="buy">🛒 BUY</a>
+</div>
+
+<div class="oraswiss-seller-wrapper">
+    <div class="oraswiss-seller-card">
+        <div class="oraswiss-header">
+            <div class="oraswiss-info">
+                <div class="oraswiss-avatar" id="os-avatar-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div>
+                    <h3 id="os-name">- <span>(Pro)</span></h3>
+                    <p class="oraswiss-green" id="os-feedback">Checking feedback...</p>
+                </div>
+            </div>
+        </div>
+        <div class="oraswiss-joined" id="os-joined">Member since</div>
+        <div class="oraswiss-actions">
+            <button type="button" class="oraswiss-btn-blue" id="os-items">
+                Seller's other items (<span id="os-count">0</span>)
+            </button>
+            <button type="button" class="oraswiss-btn-white" id="os-contact">
+                Contact seller
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="login-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:#111; border:1px solid #333; padding:30px; border-radius:16px; width:90%; max-width:400px; text-align:center; position:relative;">
+        <button type="button" onclick="closeLoginModal()" style="position:absolute; top:15px; right:15px; background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✕</button>
+
+        <h2 id="modal-title" style="color:#fff; margin-bottom:10px;">Identifikohu</h2>
+        <p id="modal-desc" style="color:#aaa; font-size:14px; margin-bottom:20px;">Duhet të jesh i loguar për të kontaktuar shitësin.</p>
+
+        <input type="text" id="modal-name" placeholder="Emri Mbiemri" style="display:none; width:100%; padding:12px; margin-bottom:10px; background:#222; border:1px solid #444; color:#fff; border-radius:8px;">
+        <input type="email" id="modal-email" placeholder="Email" style="width:100%; padding:12px; margin-bottom:10px; background:#222; border:1px solid #444; color:#fff; border-radius:8px;">
+        <input type="password" id="modal-password" placeholder="Fjalëkalimi" style="width:100%; padding:12px; margin-bottom:15px; background:#222; border:1px solid #444; color:#fff; border-radius:8px;">
+
+        <button type="button" id="modal-submit-btn" onclick="handleModalAuth()" style="width:100%; padding:12px; background:#0066cc; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:10px;">Hyr</button>
+        <button type="button" onclick="closeLoginModal()" style="width:100%; padding:10px; background:transparent; color:#888; border:1px solid #333; border-radius:8px; cursor:pointer; margin-bottom:15px;">Cancel</button>
+
+        <div style="color:#666; font-size:13px; border-top:1px solid #222; padding-top:15px;">
+            <span id="modal-toggle-text">Nuk ke llogari?</span>
+            <a href="#" onclick="toggleAuthMode(event)" id="modal-toggle-link" style="color:#25D366; text-decoration:none; font-weight:bold;"> Regjistrohu</a>
+        </div>
+
+        <div id="modal-error" style="color:#ff4444; font-size:13px; margin-top:10px;"></div>
+    </div>
+</div>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+    "https://gnwsrmelmeqduhhmfmoa.supabase.co",
+    "sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9"
+);
+
+let currentImages = [];
+let currentImgIndex = 0;
+let currentProductData = null;
+let isRegisterMode = false;
+
+const urlParams = new URLSearchParams(window.location.search);
+const rawProductId = urlParams.get("id") || "";
+const cleanIdMatch = rawProductId.match(/\d+/);
+const productId = cleanIdMatch ? Number(cleanIdMatch[0]) : null;
+const urlCategory = urlParams.get("category");
+
+function escapeHtml(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function hasMeaningfulValue(val) {
+    if (val === null || val === undefined) return false;
+    const clean = String(val).trim().toLowerCase();
+    return !["", "n/a", "na", "null", "undefined", "-", "no", "false"].includes(clean);
+}
+
+function getOwnValue(obj, ...keys) {
+    if (!obj || typeof obj !== "object") return "";
+    for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && hasMeaningfulValue(obj[key])) {
+            return String(obj[key]).trim();
+        }
+    }
+    return "";
+}
+
+function normalizeWatchCategory(urlCat, rowCat) {
+    const raw = String(rowCat || urlCat || "").trim();
+    const lower = raw.toLowerCase();
+
+    if (["parts", "movement parts", "movement_parts", "part"].includes(lower)) {
+        return { key: "parts", label: "Movement Parts" };
+    }
+    if (["movement", "movement_completed", "movement_incomplete", "movements"].includes(lower)) {
+        return { key: "parts", label: "Movement" };
+    }
+    if (lower === "vintage") {
+        return { key: "vintage", label: "Vintage" };
+    }
+    if (lower === "luxury") {
+        return { key: "luxury", label: "Luxury" };
+    }
+    if (lower === "service") {
+        return { key: "service", label: "Service" };
+    }
+    if (["bracelets_straps", "bracelets / straps", "bracelet", "strap"].includes(lower)) {
+        return { key: "bracelets_straps", label: "Bracelets / Straps" };
+    }
+    if (raw) {
+        return { key: lower, label: raw };
+    }
+    return { key: "luxury", label: "Luxury" };
+}
+
+function isDamagedCondition(condVal, workStatusVal = "") {
+    const combined = `${String(condVal || "")} ${String(workStatusVal || "")}`.trim().toLowerCase();
+    if (!combined) return false;
+
+    const damagedPhrases = [
+        "not working",
+        "not good",
+        "used not good",
+        "damaged",
+        "broken",
+        "for repair",
+        "repair & spares",
+        "repair and spares",
+        "demtuar",
+        "i demtuar",
+        "e demtuar",
+        "nuk punon"
+    ];
+
+    return damagedPhrases.some(phrase => combined.includes(phrase));
+}
+
+function formatDaysLabel(val) {
+    if (!hasMeaningfulValue(val)) return "";
+    const str = String(val).trim();
+    if (/^\d+(?:\s*-\s*\d+)?$/.test(str)) {
+        return `${str} days`;
+    }
+    return str;
+}
+
+function getShippingInfo(row) {
+    const isBuyerPays = row?.shipping_cost_type === "buyer_pays";
+    const fee = isBuyerPays ? (Number(row?.shipping_fee) || 0) : 0;
+    const basePrice = Number(row?.price) || 0;
+
+    return {
+        isBuyerPays,
+        fee,
+        totalPrice: basePrice > 0 ? basePrice + fee : 0,
+        shortLabel: isBuyerPays ? `+ ${fee} € Shipping` : "Free Shipping",
+        specLabel: isBuyerPays ? `+ ${fee} € (Buyer Pays)` : "Free Shipping"
+    };
+}
+
+function resolveProductImages(rawImageUrl) {
+    let list = [];
+    if (Array.isArray(rawImageUrl)) {
+        list = rawImageUrl;
+    } else if (typeof rawImageUrl === "string" && rawImageUrl.trim()) {
+        try {
+            const parsed = JSON.parse(rawImageUrl);
+            list = Array.isArray(parsed) ? parsed : [rawImageUrl];
+        } catch (e) {
+            list = [rawImageUrl];
+        }
+    }
+    return list
+        .filter(Boolean)
+        .map(img =>
+            String(img).startsWith("http")
+                ? img
+                : `https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/${img}`
+        );
+}
+
+function renderGallery() {
+    const mainPhoto = document.getElementById("main-photo");
+    const counterEl = document.getElementById("photo-count");
+    const label = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
+        .filter(Boolean)
+        .join(" ") || "Ora Swiss";
+
+    if (!currentImages.length) {
+        mainPhoto.src = "";
+        mainPhoto.alt = label;
+        counterEl.textContent = "0 / 0";
+        return;
+    }
+
+    if (currentImgIndex < 0) currentImgIndex = currentImages.length - 1;
+    if (currentImgIndex >= currentImages.length) currentImgIndex = 0;
+
+    mainPhoto.src = currentImages[currentImgIndex];
+    mainPhoto.alt = `${label} - photo ${currentImgIndex + 1}`;
+    counterEl.textContent = `${currentImgIndex + 1} / ${currentImages.length}`;
+}
+
+function changeImage(delta) {
+    if (!currentImages.length) return;
+    currentImgIndex += delta;
+    renderGallery();
+}
+
+function shareProduct() {
+    const url = window.location.href;
+    if (navigator.share) {
+        navigator.share({ title: document.title, url }).catch(() => {});
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert("Linku u kopjua!"));
+    }
+}
+
+function toggleLike(el) {
+    if (!productId) return;
+    const key = `oraswiss_fav_${productId}`;
+    const liked = localStorage.getItem(key) === "1";
+    if (liked) {
+        localStorage.removeItem(key);
+        el.textContent = "♡ Like";
+    } else {
+        localStorage.setItem(key, "1");
+        el.textContent = "♥ Liked";
+    }
+}
+
+function getProductSharePayload() {
+    const tableName = (urlCategory === "bracelets_straps") ? "bracelets_straps" : "oras";
+    const productUrl = `${window.location.origin}${window.location.pathname}?id=${productId}${urlCategory ? `&category=${encodeURIComponent(urlCategory)}` : ""}`;
+    const mainImg = currentImages && currentImages.length > 0 ? currentImages[0] : "";
+    const title = [currentProductData?.brand, currentProductData?.model, currentProductData?.reference]
+        .filter(Boolean)
+        .join(" ");
+    const shipping = getShippingInfo(currentProductData);
+
+    const payload = {
+        listing_id: productId,
+        table: tableName,
+        seller_id: window.currentSellerId || currentProductData?.user_id || "",
+        title,
+        price: currentProductData?.price || "",
+        shipping_cost_type: shipping.isBuyerPays ? "buyer_pays" : "free",
+        shipping_fee: shipping.fee,
+        total_price: shipping.totalPrice || "",
+        product_url: productUrl,
+        product_image: mainImg
+    };
+
+    try {
+        sessionStorage.setItem("oraswiss_chat_context", JSON.stringify(payload));
+    } catch (e) {}
+
+    return payload;
+}
+
+async function openOfferModal() {
+    if (!currentProductData) return;
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) {
+        document.getElementById("login-modal").style.display = "flex";
+        return;
+    }
+
+    const suggested = prompt("Shkruani ofertën tuaj (EUR):", currentProductData.price || "");
+    if (suggested && window.currentSellerId) {
+        const ctx = getProductSharePayload();
+        const params = new URLSearchParams({
+            seller: String(window.currentSellerId),
+            listing: String(productId),
+            offer: String(suggested),
+            title: ctx.title,
+            price: String(ctx.price),
+            shipping_fee: String(ctx.shipping_fee),
+            url: ctx.product_url,
+            img: ctx.product_image
+        });
+        window.location.href = `chat.html?${params.toString()}`;
+    }
+}
+
+function closeLoginModal() {
+    document.getElementById("login-modal").style.display = "none";
+}
+
+function toggleAuthMode(e) {
+    if (e) e.preventDefault();
+    isRegisterMode = !isRegisterMode;
+    document.getElementById("modal-name").style.display = isRegisterMode ? "block" : "none";
+    document.getElementById("modal-title").textContent = isRegisterMode ? "Regjistrohu" : "Identifikohu";
+    document.getElementById("modal-submit-btn").textContent = isRegisterMode ? "Krijo llogari" : "Hyr";
+    document.getElementById("modal-toggle-text").textContent = isRegisterMode ? "Ke llogari?" : "Nuk ke llogari?";
+    document.getElementById("modal-toggle-link").textContent = isRegisterMode ? " Hyr" : " Regjistrohu";
+    document.getElementById("modal-error").textContent = "";
+}
+
+async function handleModalAuth() {
+    const email = document.getElementById("modal-email").value.trim();
+    const password = document.getElementById("modal-password").value;
+    const fullName = document.getElementById("modal-name").value.trim();
+    const errorEl = document.getElementById("modal-error");
+    errorEl.textContent = "";
+
+    try {
+        if (isRegisterMode) {
+            const { error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName } }
+            });
+            if (error) throw error;
+            alert("Llogaria u krijua! Kontrolloni email-in nëse kërkohet konfirmim.");
+            closeLoginModal();
+        } else {
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            closeLoginModal();
+        }
+    } catch (err) {
+        errorEl.textContent = err.message || "Gabim gjatë autentikimit.";
+    }
+}
+
+async function loadProduct() {
+    const container = document.querySelector(".product-page");
+
+    if (!productId || !Number.isSafeInteger(productId) || productId <= 0) {
+        container.innerHTML = `<div class="details"><p>ID e produktit nuk është e vlefshme.</p></div>`;
+        return;
+    }
+
+    if (localStorage.getItem(`oraswiss_fav_${productId}`) === "1") {
+        const favBtn = document.getElementById("favoriteBtn");
+        if (favBtn) favBtn.textContent = "♥ Liked";
+    }
+
+    let tableName = (urlCategory === "bracelets_straps") ? "bracelets_straps" : "oras";
+
+    try {
+        let { data, error } = await supabaseClient
+            .from(tableName)
+            .select("*")
+            .eq("id", productId)
+            .single();
+
+        if ((error || !data) && !urlCategory) {
+            const fallback = await supabaseClient
+                .from("bracelets_straps")
+                .select("*")
+                .eq("id", productId)
+                .single();
+            if (!fallback.error && fallback.data) {
+                data = fallback.data;
+                tableName = "bracelets_straps";
+                error = null;
+            }
+        }
+
+        if (error) throw error;
+        currentProductData = data;
+
+        const watchCat = tableName === "bracelets_straps"
+            ? { key: "bracelets_straps", label: "Bracelets / Straps" }
+            : normalizeWatchCategory(urlCategory, data.category);
+        const isParts = watchCat.key === "parts";
+
+        const hasQty = Object.prototype.hasOwnProperty.call(data, "quantity") && Number(data.quantity) > 0;
+        const qtyValue = hasQty ? Number(data.quantity) : null;
+
+        const condLabel = getOwnValue(data, "condition");
+        const workStatusVal = getOwnValue(data, "work_status");
+        const workStatusLower = workStatusVal.toLowerCase();
+        const isWorkingStatus = ["working", "good work", "good", "runs", "ok"].includes(workStatusLower);
+        const damaged = isWorkingStatus ? false : isDamagedCondition(condLabel, workStatusVal);
+
+        const badgeEl = document.getElementById("category-badge");
+        if (badgeEl && watchCat.label) {
+            badgeEl.textContent = watchCat.label;
+        }
+
+        const qtyBadgeEl = document.getElementById("qty-badge");
+        if (qtyBadgeEl) {
+            if (qtyValue !== null) {
+                qtyBadgeEl.textContent = `Qty: ${qtyValue} pcs`;
+                qtyBadgeEl.style.display = "inline-block";
+            } else {
+                qtyBadgeEl.style.display = "none";
+            }
+        }
+
+        const condBadgeEl = document.getElementById("condition-badge");
+        if (condBadgeEl) {
+            if (condLabel) {
+                condBadgeEl.textContent = condLabel;
+                condBadgeEl.className = `status-badge ${damaged ? "badge-damaged" : "badge-good"}`;
+                condBadgeEl.style.display = "inline-block";
+            } else {
+                condBadgeEl.style.display = "none";
+            }
+        }
+
+        currentImages = resolveProductImages(data.image_url);
+        currentImgIndex = 0;
+        renderGallery();
+
+        const brandVal = getOwnValue(data, "brand");
+        const brandEl = document.getElementById("brand");
+        if (brandEl) {
+            if (brandVal) {
+                brandEl.textContent = brandVal;
+                brandEl.style.display = "block";
+            } else {
+                brandEl.style.display = "none";
+            }
+        }
+
+        const modelVal = getOwnValue(data, "model", "custom_part_name", "reference");
+        const modelEl = document.getElementById("model");
+        if (modelEl) {
+            if (modelVal) {
+                modelEl.textContent = modelVal;
+                modelEl.style.display = "block";
+            } else {
+                modelEl.style.display = "none";
+            }
+        }
+
+        const codeLineEl = document.getElementById("code-line");
+        if (codeLineEl) {
+            const calVal = getOwnValue(data, "caliber");
+            const refVal = getOwnValue(data, "reference");
+            const codeText = isParts
+                ? (calVal ? `Cal. ${calVal}` : "")
+                : (refVal ? `Ref. ${refVal}` : "");
+            if (codeText) {
+                codeLineEl.textContent = codeText;
+                codeLineEl.style.display = "block";
+            } else {
+                codeLineEl.style.display = "none";
+            }
+        }
+
+        const shipping = getShippingInfo(data);
+        const priceEl = document.getElementById("top-price");
+        if (priceEl) {
+            priceEl.textContent = Number(data.price) > 0 ? `${data.price} €` : "Contact for price";
+        }
+
+        const shippingBadgeEl = document.getElementById("shipping-cost-badge");
+        if (shippingBadgeEl) {
+            if (Object.prototype.hasOwnProperty.call(data, "shipping_cost_type") || Object.prototype.hasOwnProperty.call(data, "shipping_fee")) {
+                shippingBadgeEl.textContent = shipping.shortLabel;
+                shippingBadgeEl.className = `shipping-tag ${shipping.isBuyerPays ? "shipping-paid" : "shipping-free"}`;
+                shippingBadgeEl.style.display = "inline-block";
+            } else {
+                shippingBadgeEl.style.display = "none";
+            }
+        }
+
+        const specRows = [];
+        const addIfPresent = (label, val) => {
+            if (hasMeaningfulValue(val)) {
+                specRows.push([label, String(val).trim()]);
+            }
+        };
+
+        addIfPresent("Category", watchCat.label);
+        addIfPresent("Part", getOwnValue(data, "custom_part_name"));
+        if (qtyValue !== null) {
+            specRows.push(["Quantity", `${qtyValue} pcs`]);
+        }
+        addIfPresent("Condition", condLabel);
+        addIfPresent("Work Status", workStatusVal);
+        addIfPresent("Box & Papers", getOwnValue(data, "box_papers"));
+        addIfPresent("Reference", getOwnValue(data, "reference"));
+        addIfPresent("Serial Number", getOwnValue(data, "serial_number", "serial"));
+        addIfPresent("Movement", getOwnValue(data, "movement"));
+        addIfPresent("Caliber", getOwnValue(data, "caliber"));
+        addIfPresent("Frequency", getOwnValue(data, "frekuen", "frequency"));
+        addIfPresent("Jewels", getOwnValue(data, "jewels"));
+        addIfPresent("Function", getOwnValue(data, "function"));
+        addIfPresent("Bezel", getOwnValue(data, "bezel"));
+        addIfPresent("Material", getOwnValue(data, "material", "case_material"));
+        addIfPresent("Color", getOwnValue(data, "color"));
+        addIfPresent("Origin", getOwnValue(data, "origin"));
+        addIfPresent("Case Size", getOwnValue(data, "case_size"));
+        addIfPresent("Movement Size", getOwnValue(data, "movement_size"));
+        addIfPresent("Lug Width", getOwnValue(data, "lug_width"));
+        addIfPresent("Clasp / Buckle Width", getOwnValue(data, "clasp_width"));
+        addIfPresent("Length", getOwnValue(data, "length"));
+        addIfPresent("Thickness", getOwnValue(data, "thickness"));
+        addIfPresent("Year", getOwnValue(data, "year"));
+
+        if (data.service === true || data.service === "true") {
+            specRows.push(["Service", "Yes (Serviced)"]);
+        } else if (!isParts && (data.service === false || data.service === "false")) {
+            specRows.push(["Service", "No"]);
+        }
+
+        addIfPresent("Service Date", getOwnValue(data, "service_date"));
+
+        const rawBracelet = getOwnValue(data, "bracelet");
+        if (!isParts && rawBracelet && rawBracelet.toLowerCase() !== "bracelet") {
+            specRows.push(["Bracelet", rawBracelet]);
+        }
+
+        if (!isParts) {
+            addIfPresent("Glass", getOwnValue(data, "glass"));
+        }
+
+        addIfPresent("Warranty", getOwnValue(data, "warranty"));
+        addIfPresent("Warranty Months", getOwnValue(data, "warranty_months"));
+
+        if (Object.prototype.hasOwnProperty.call(data, "shipping_cost_type") || Object.prototype.hasOwnProperty.call(data, "shipping_fee")) {
+            specRows.push(["Shipping Cost", shipping.specLabel]);
+        }
+
+        addIfPresent("Shipping Service Type", getOwnValue(data, "shipping_provider", "courier"));
+
+        const arrivalTimeRaw = getOwnValue(data, "shipping_time", "delivery_time");
+        const shippingRegionRaw = getOwnValue(data, "shipping_region");
+        const arrivalCombined = [arrivalTimeRaw, shippingRegionRaw ? `(${shippingRegionRaw})` : ""]
+            .filter(Boolean)
+            .join(" ");
+        addIfPresent("Arrival / Shipping Time", formatDaysLabel(arrivalCombined));
+
+        const dispatchRaw = getOwnValue(data, "shipping_days", "dispatch_days", "handling_days");
+        addIfPresent("Dispatch After Payment", formatDaysLabel(dispatchRaw));
+
+        const specsEl = document.getElementById("specs");
+        if (specsEl) {
+            specsEl.style.display = specRows.length ? "block" : "none";
+            specsEl.innerHTML = specRows.map(([label, val]) => `
+                <div class="info-row">
+                    <span style="color:#aaa;">${escapeHtml(label)}</span>
+                    <strong>${escapeHtml(val)}</strong>
+                </div>
+            `).join("");
+        }
+
+        const buyBtn = document.getElementById("buy");
+        if (buyBtn) {
+            const tableQuery = tableName === "bracelets_straps" ? "&table=bracelets_straps" : "&table=oras";
+            buyBtn.href = `checkout.html?id=${productId}${tableQuery}`;
+        }
+
+        const sellerUserId = data.user_id;
+        let sellerName = data.seller_name || "Seller";
+        let sellerCountryCode = data.seller_country || "";
+        let sellerAvatarUrl = "";
+        let sellerJoinedDate = data.created_at;
+
+        const ownerBar = document.getElementById("ownerModifyBar");
+        const ownerBtn = document.getElementById("ownerModifyBtn");
+        if (ownerBar && ownerBtn && sellerUserId) {
+            const { data: { user: loggedUser } } = await supabaseClient.auth.getUser();
+            if (loggedUser && loggedUser.id === sellerUserId) {
+                ownerBar.style.display = "block";
+                ownerBtn.onclick = () => {
+                    const targetTable = tableName === "bracelets_straps" ? "bracelets_straps" : "oras";
+                    window.location.href = `edit.html?id=${productId}&table=${encodeURIComponent(targetTable)}`;
+                };
+            } else {
+                ownerBar.style.display = "none";
+            }
+        }
+
+        if (sellerUserId) {
+            const { data: profileData } = await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("id", sellerUserId)
+                .maybeSingle();
+
+            if (profileData) {
+                sellerName = profileData.custom_username || profileData.full_name || sellerName;
+                sellerCountryCode = profileData.coutru || profileData.country || profileData.shteti || sellerCountryCode;
+                sellerAvatarUrl = profileData.image_url || "";
+                sellerJoinedDate = profileData.created_at || sellerJoinedDate;
+            }
+        }
+
+        const countryEl = document.getElementById("seller-country");
+        if (countryEl) {
+            if (hasMeaningfulValue(sellerCountryCode)) {
+                countryEl.textContent = `🌍 ${sellerCountryCode}`;
+                countryEl.style.display = "block";
+            } else {
+                countryEl.style.display = "none";
+            }
+        }
+
+        const osNameEl = document.getElementById("os-name");
+        osNameEl.innerHTML = `${escapeHtml(sellerName)}-oraswiss <span>(Pro)</span>`;
+        const sellerProfileUrl = "profile.html?id=" + encodeURIComponent(sellerUserId || "");
+        osNameEl.onclick = () => {
+            if (sellerUserId) window.location.href = sellerProfileUrl;
+        };
+
+        if (sellerAvatarUrl) {
+            const avatarBox = document.getElementById("os-avatar-box");
+            if (avatarBox) {
+                avatarBox.innerHTML = `<img src="${escapeHtml(sellerAvatarUrl)}" alt="${escapeHtml(sellerName)}">`;
+            }
+        }
+
+        const joinedEl = document.getElementById("os-joined");
+        if (joinedEl && sellerJoinedDate) {
+            const d = new Date(sellerJoinedDate);
+            if (!isNaN(d.getTime())) {
+                joinedEl.textContent = `Member since ${d.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+            }
+        }
+
+        const feedbackEl = document.getElementById("os-feedback");
+        if (feedbackEl) {
+            feedbackEl.textContent = "100% Positive feedback";
+        }
+
+        const descEl = document.getElementById("description");
+        if (descEl) {
+            descEl.textContent = hasMeaningfulValue(data.description)
+                ? String(data.description).trim()
+                : "No description provided.";
+        }
+
+        if (sellerUserId) {
+            window.currentSellerId = sellerUserId;
+            getProductSharePayload();
+
+            const { count } = await supabaseClient
+                .from("oras")
+                .select("id", { count: "exact", head: true })
+                .eq("user_id", sellerUserId);
+
+            const countEl = document.getElementById("os-count");
+            if (countEl) countEl.textContent = count || 0;
+
+            const itemsBtn = document.getElementById("os-items");
+            if (itemsBtn) {
+                itemsBtn.onclick = () => {
+                    window.location.href = sellerProfileUrl;
+                };
+            }
+
+            const contactBtn = document.getElementById("os-contact");
+            if (contactBtn) {
+                contactBtn.onclick = async () => {
+                    const { data: { user } } = await supabaseClient.auth.getUser();
+                    if (!user) {
+                        document.getElementById("login-modal").style.display = "flex";
+                        return;
+                    }
+                    const ctx = getProductSharePayload();
+                    const params = new URLSearchParams({
+                        seller: String(sellerUserId),
+                        listing: String(productId),
+                        title: ctx.title,
+                        price: String(ctx.price),
+                        shipping_fee: String(ctx.shipping_fee),
+                        url: ctx.product_url,
+                        img: ctx.product_image
+                    });
+                    window.location.href = `chat.html?${params.toString()}`;
+                };
+            }
+        }
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div class="details"><p>Produkti nuk u gjet ose ndodhi një gabim.</p></div>`;
+    }
+}
+
+loadProduct();
+</script>
+</body>
+</html>

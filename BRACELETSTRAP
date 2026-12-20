@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bracelets & Straps - Ora Swiss</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KD2ZZ3MJYY"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-KD2ZZ3MJYY');
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; background: #050505; color: white; font-family: Arial, sans-serif; padding-bottom: 50px; }
+
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+
+        .header-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-link {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 14px;
+            background: #111;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid #222;
+        }
+        .back-link:hover { background: #222; color: white; }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .product-card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            border-color: #d4af37;
+        }
+
+        .product-img-wrapper {
+            width: 100%;
+            height: 160px;
+            background: #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .product-brand {
+            font-size: 13px;
+            color: #d4af37;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .product-model {
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-meta {
+            font-size: 11px;
+            color: #bbb;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .meta-tag {
+            background: #1a1a1a;
+            border: 1px solid #2c2c2c;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .product-desc {
+            font-size: 12px;
+            color: #888;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid #1a1a1a;
+        }
+
+        .product-price {
+            font-size: 16px;
+            color: #25D366;
+            font-weight: bold;
+        }
+
+        .loading-text, .empty-text {
+            text-align: center;
+            padding: 50px;
+            color: #aaa;
+            font-size: 16px;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-title">
+        <span>Bracelets &amp; Straps</span>
+        <a href="index.html" class="back-link">← Home</a>
+    </div>
+
+    <div class="products-grid" id="products-container">
+        <div class="loading-text">Duke ngarkuar produktet...</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+<script src="db-connect.js"></script>
+
+<script>
+function resolveFirstImage(rawImg) {
+    const fallback = "https://placeholder.co/400x300/222/fff?text=No+Image";
+    if (!rawImg) return fallback;
+
+    let candidate = "";
+    if (Array.isArray(rawImg) && rawImg.length > 0) {
+        candidate = rawImg[0];
+    } else if (typeof rawImg === "string") {
+        try {
+            const parsed = JSON.parse(rawImg);
+            candidate = Array.isArray(parsed) ? parsed[0] : rawImg;
+        } catch (e) {
+            candidate = rawImg;
+        }
+    }
+
+    if (!candidate || candidate === "null") return fallback;
+    return candidate.startsWith("http")
+        ? candidate
+        : "https://gnwsrmelmeqduhhmfmoa.supabase.co/storage/v1/object/public/or-images/" + candidate;
+}
+
+function getShippingBadge(item) {
+    const rawType = String(item.shipping_cost_type || item.shipping_option || "").toLowerCase();
+    const feeNum = parseFloat(item.shipping_fee ?? item.shipping_price ?? 0);
+    const hasFee = !Number.isNaN(feeNum) && feeNum > 0;
+    const isBuyerPays = rawType === "buyer_pays" || rawType === "paid" || (rawType !== "free" && hasFee);
+
+    if (isBuyerPays) {
+        return hasFee ? `Shipping: ${feeNum} €` : "Buyer Pays Shipping";
+    }
+    return "Free Shipping";
+}
+
+document.addEventListener("DOMContentLoaded", async function() {
+    const container = document.getElementById("products-container");
+
+    if (!window.supabaseClient) {
+        container.innerHTML = '<div class="empty-text" style="color: red;">Gabim në lidhjen me databazën.</div>';
+        return;
+    }
+
+    try {
+        let { data, error } = await window.supabaseClient
+            .from("bracelets_straps")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            const fallbackRes = await window.supabaseClient
+                .from("bracelets_straps")
+                .select("*");
+            data = fallbackRes.data;
+            error = fallbackRes.error;
+        }
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="empty-text">Nuk u gjet asnjë produkt.</div>';
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.forEach(item => {
+            const imageUrl = resolveFirstImage(item.image_url);
+            const brand = item.brand || "Ora Swiss";
+            const model = item.model || item.type || "";
+            const description = item.description || "";
+            const price = item.price ? `${item.price} €` : "Contact";
+            const shippingText = getShippingBadge(item);
+            const arrivalText = item.shipping_time || item.shipping_days || "";
+
+            const card = document.createElement("div");
+            card.className = "product-card";
+
+            card.onclick = () => {
+                window.location.href = `product-bracelets-straps.html?id=${encodeURIComponent(item.id)}`;
+            };
+
+            card.innerHTML = `
+                <div class="product-img-wrapper">
+                    <img src="${imageUrl}" alt="${brand}" loading="lazy">
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">${brand}</div>
+                    <div class="product-model">${model}</div>
+                    <div class="product-meta">
+                        <span class="meta-tag">${shippingText}</span>
+                        ${item.box_papers ? `<span class="meta-tag">${item.box_papers}</span>` : ""}
+                        ${arrivalText ? `<span class="meta-tag">${arrivalText}</span>` : ""}
+                    </div>
+                    <div class="product-desc">${description}</div>
+                    <div class="product-footer">
+                        <span class="product-price">${price}</span>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (err) {
+        console.error("Gabim:", err);
+        container.innerHTML = '<div class="empty-text" style="color: red;">Gabim gjatë ngarkimit të të dhënave.</div>';
+    }
+});
+</script>
+
+</body>
+</html>

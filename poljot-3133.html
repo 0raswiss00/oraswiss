@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Poljot 3133 Parts - Ora Swiss</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffd700' stroke-width='2.5'/%3E%3Cpath d='M16 10v6l4 2' stroke='%23ffd700' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+body {
+    background:#111;
+    color:white;
+    font-family:Arial, sans-serif;
+    margin:0;
+    padding:15px;
+}
+
+.top-bar {
+    max-width:600px;
+    margin:0 auto 10px auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.back-btn {
+    background:#d4af37;
+    color:#000;
+    border:none;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:bold;
+    cursor:pointer;
+    padding:5px 10px;
+}
+
+.back-btn:hover {
+    opacity:0.85;
+}
+
+form {
+    max-width:600px;
+    margin:15px auto 30px auto;
+    background:#1b1b1b;
+    padding:25px;
+    border-radius:10px;
+    box-sizing:border-box;
+}
+
+h2 {
+    text-align:center;
+    margin:0 0 8px 0;
+    font-size:18px;
+    color:#fff;
+}
+
+.caliber-badge {
+    text-align:center;
+    color:#d4af37;
+    font-size:13px;
+    margin-bottom:18px;
+}
+
+.parts-box {
+    background:#151515;
+    border:1px solid #333;
+    border-radius:8px;
+    padding:14px;
+    margin-bottom:14px;
+}
+
+.parts-box > label:first-child {
+    margin-top:0;
+    color:#d4af37;
+    font-weight:bold;
+}
+
+.search-row {
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.clear-search-btn {
+    background:#2a2a2a;
+    color:#ddd;
+    border:1px solid #444;
+    border-radius:5px;
+    padding:10px 12px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.clear-search-btn:hover {
+    background:#333;
+}
+
+.search-status {
+    font-size:12px;
+    color:#aaa;
+    margin-top:6px;
+}
+
+.manual-part-box {
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed #333;
+}
+
+.manual-hint {
+    font-size:12px;
+    color:#999;
+    margin-top:5px;
+}
+
+label {
+    display:block;
+    margin-top:12px;
+    margin-bottom:5px;
+    color:#ccc;
+}
+
+input, select, textarea {
+    width:100%;
+    padding:10px;
+    background:#222;
+    color:white;
+    border:1px solid #444;
+    border-radius:5px;
+    box-sizing:border-box;
+    font-family:inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline:none;
+    border-color:#d4af37;
+}
+
+.part-preview-card {
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    background:#151515;
+    border:1px solid #333;
+    border-radius:8px;
+    align-items:center;
+    gap:14px;
+}
+
+.part-preview-card.active {
+    display:flex;
+}
+
+.part-preview-img {
+    width:90px;
+    height:90px;
+    object-fit:contain;
+    background:#0d0d0d;
+    border:1px solid #444;
+    border-radius:6px;
+    flex-shrink:0;
+}
+
+.part-preview-info {
+    flex:1;
+    font-size:13px;
+}
+
+.part-preview-title {
+    color:#d4af37;
+    font-weight:bold;
+    margin-bottom:4px;
+}
+
+.part-preview-note {
+    color:#aaa;
+    font-size:12px;
+}
+
+.row {
+    display:flex;
+    gap:15px;
+    margin-top:10px;
+}
+
+.row > * {
+    flex:1;
+}
+
+button[type="submit"] {
+    width:100%;
+    margin-top:20px;
+    padding:12px;
+    background:#c9a227;
+    color:white;
+    border:none;
+    border-radius:5px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+    opacity:0.85;
+}
+
+button[type="submit"]:disabled {
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+@media(max-width:600px){
+    .row {
+        flex-direction:column;
+    }
+    .part-preview-card.active {
+        flex-direction:column;
+        text-align:center;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <button type="button" class="back-btn" onclick="window.history.back()">← Back</button>
+    <span style="font-size:12px; color:#aaa;">Caliber: Poljot 3133</span>
+</div>
+
+<form id="poljot3133Form">
+    <h2>Add Part for Poljot 3133</h2>
+    <div class="caliber-badge">Poljot Cal. 3133 • Manual Cam Chronograph • 21,600 vph (3 Hz) • 23 Jewels</div>
+
+    <div class="parts-box">
+        <label for="part_select">1. Preset Parts (Poljot 3133)</label>
+        <select id="part_select">
+            <option value="">-- Select Poljot 3133 part --</option>
+            <option value="mainplate">Mainplate</option>
+            <option value="barrel_bridge">Barrel Bridge</option>
+            <option value="barrel_drum">Mainspring Barrel</option>
+            <option value="mainspring">Mainspring</option>
+            <option value="arbor">Barrel Arbor</option>
+            <option value="ratchet_wheel">Ratchet Wheel</option>
+            <option value="crown_wheel">Crown Wheel</option>
+            <option value="click">Click</option>
+            <option value="click_spring">Click Spring</option>
+            <option value="click_and_spring">Click and Click Spring</option>
+            <option value="center_wheel_pinion">Center Wheel Pinion</option>
+            <option value="center_wheel">Center Wheel</option>
+            <option value="third_wheel">Third Wheel</option>
+            <option value="fourth_wheel">Fourth Wheel (Seconds)</option>
+            <option value="escape_wheel">Escape Wheel</option>
+            <option value="train_bridge">Train Wheel Bridge</option>
+            <option value="balance_wheel">Balance Wheel</option>
+            <option value="balance_staff">Balance Staff</option>
+            <option value="hairspring">Balance Hairspring</option>
+            <option value="balance_cock">Balance Cock and Regulator</option>
+            <option value="shock_absorber">Shock Absorber</option>
+            <option value="pallet_fork">Pallet Fork</option>
+            <option value="pallet_bridge">Pallet Bridge</option>
+            <option value="winding_stem">Winding Stem</option>
+            <option value="sliding_pinion">Sliding Pinion</option>
+            <option value="winding_pinion">Winding Pinion</option>
+            <option value="setting_lever_spring">Setting Lever Spring</option>
+            <option value="setting_lever">Setting Lever</option>
+            <option value="clutch_wheel">Clutch Wheel</option>
+            <option value="yoke">Yoke / Clutch Lever</option>
+            <option value="yoke_spring">Yoke Spring</option>
+            <option value="cannon_pinion">Cannon Pinion</option>
+            <option value="minute_wheel">Minute Wheel</option>
+            <option value="hour_wheel">Hour Wheel</option>
+            <option value="date_calendar">Date Calendar Ring / Disc</option>
+            <option value="date_jumper">Date Jumper</option>
+            <option value="date_jumper_spring">Date Jumper and Spring</option>
+            <option value="date_driving_wheel">Date Driving Wheel</option>
+            <option value="date_corrector">Date Corrector / Finger</option>
+            <option value="dial">Dial</option>
+            <option value="dial_support">Dial Support / Foot</option>
+            <option value="blocking_lever">Blocking Lever</option>
+            <option value="blocking_lever_cover">Blocking Lever Cover</option>
+            <option value="hammer_cam_jumper">Hammer Cam Jumper</option>
+            <option value="chronograph_bridge">Chronograph Bridge</option>
+            <option value="chronograph_cam">Chronograph Cam</option>
+            <option value="chronograph_coupling_clutch">Chronograph Coupling Clutch</option>
+            <option value="chrono_coupling_spring">Coupling Clutch Spring</option>
+            <option value="chrono_driving_wheel">Chronograph Driving Wheel</option>
+            <option value="chrono_runner_wheel">Chronograph Runner Wheel</option>
+            <option value="chrono_minute_counter">30-Minute Counter Wheel</option>
+            <option value="chrono_minute_jumper">Minute Counter Jumper</option>
+            <option value="chrono_hammer">Reset Hammer</option>
+            <option value="chrono_hammer_spring">Hammer Spring</option>
+            <option value="chrono_operating_lever">Operating Lever (Start / Stop)</option>
+            <option value="chrono_reset_lever">Reset Lever</option>
+            <option value="chrono_brake_lever">Brake / Friction Lever</option>
+            <option value="pusher_springs_levers">Chronograph Pusher Levers &amp; Springs</option>
+            <option value="first_intermediate_wheel">First Intermediate Wheel</option>
+            <option value="second_intermediate_wheel">Second Intermediate Wheel</option>
+            <option value="double_toothed_hour_wheel">Double Toothed Hour Wheel</option>
+            <option value="friction_spring">Friction Spring</option>
+            <option value="chrono_bridges">Chronograph Bridges</option>
+            <option value="jewels">Ruby Jewels</option>
+            <option value="screws_pins">Movement Screws and Pins</option>
+        </select>
+
+        <label for="part_search">2. Search Part</label>
+        <div class="search-row">
+            <input id="part_search" type="search" placeholder="Type part name to filter (e.g. balance, hammer, bridge)...">
+            <button type="button" id="clearSearchBtn" class="clear-search-btn">Clear</button>
+        </div>
+        <div id="searchStatus" class="search-status"></div>
+
+        <div class="manual-part-box">
+            <label for="custom_part_input">3. Manual Part Name (If not in list)</label>
+            <input id="custom_part_input" type="text" placeholder="Enter part name manually if not found above...">
+            <div class="manual-hint">If you type here, the manual name overrides the list and automatically fills in the part details.</div>
+        </div>
+    </div>
+
+    <div id="partPreviewCard" class="part-preview-card">
+        <img id="partPreviewImg" class="part-preview-img" src="" alt="Selected part preview">
+        <div class="part-preview-info">
+            <div id="partPreviewTitle" class="part-preview-title">Part Name</div>
+            <div id="partPreviewSource" style="color:#aaa; font-size:12px; margin-bottom:2px;">Source: Preset List</div>
+            <div id="partPreviewQtyText" style="color:#fff; margin-bottom:4px;">Quantity: 1 pc</div>
+            <div class="part-preview-note">Reference image for identification. Upload real photos of your part below.</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="brand">Brand</label>
+            <input id="brand" type="text" value="Poljot" required>
+        </div>
+        <div>
+            <label for="caliber">Caliber</label>
+            <input id="caliber" type="text" value="Poljot 3133" readonly required>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="model">Model / Reference</label>
+            <input id="model" type="text" placeholder="e.g. Sturmanskie / Strela Chronograph 3133">
+        </div>
+        <div>
+            <label for="price">Price (€)</label>
+            <input id="price" type="number" min="0" step="1" placeholder="Price in EUR" required>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="quantity">Quantity (Qty)</label>
+            <input id="quantity" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div>
+            <label for="year">Year</label>
+            <input id="year" type="number" placeholder="e.g. 1985">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="origin">Country of Origin</label>
+            <input id="origin" type="text" list="origin-options" value="Russia / USSR" placeholder="Russia / USSR or type country...">
+            <datalist id="origin-options">
+                <option value="Russia / USSR"></option>
+                <option value="Swiss Made"></option>
+                <option value="Germany"></option>
+                <option value="Japan"></option>
+                <option value="France"></option>
+                <option value="United States"></option>
+                <option value="Italy"></option>
+                <option value="United Kingdom"></option>
+            </datalist>
+        </div>
+        <div>
+            <label for="color">Color</label>
+            <input id="color" type="text" list="color-options" placeholder="Silver, Gold, Bronze, Black or custom...">
+            <datalist id="color-options">
+                <option value="Silver"></option>
+                <option value="Gold"></option>
+                <option value="Bronze"></option>
+                <option value="Black"></option>
+            </datalist>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="box_papers">Box &amp; Papers</label>
+            <select id="box_papers">
+                <option value="">Select Box &amp; Papers...</option>
+                <option value="Box">Box</option>
+                <option value="Papers">Papers</option>
+                <option value="Box & Papers">Box &amp; Papers</option>
+                <option value="No Box / No Papers">No Box / No Papers</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="condition">Condition</label>
+            <select id="condition" required>
+                <option value="Used Good">Used Good</option>
+                <option value="Good / Working">Good / Working</option>
+                <option value="New">New</option>
+                <option value="Used For Repair &amp; Spares">Used For Repair &amp; Spares</option>
+                <option value="For Parts / Not Working">For Parts / Not Working</option>
+            </select>
+        </div>
+        <div>
+            <label for="work_status">Work Status</label>
+            <select id="work_status">
+                <option value="Working">Working</option>
+                <option value="Not Working">Not Working</option>
+                <option value="Not Tested">Not Tested</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="shipping_cost_type">Shipping Cost Option</label>
+            <select id="shipping_cost_type">
+                <option value="free">Free Shipping</option>
+                <option value="buyer_pays">Buyer Pays Shipping</option>
+            </select>
+        </div>
+        <div id="shipping_fee_box" style="display:none;">
+            <label for="shipping_fee">Shipping Price (€) (Set by seller)</label>
+            <input id="shipping_fee" type="number" min="0" step="1" list="shipping-fee-presets" placeholder="e.g. 10, 15, 25...">
+            <datalist id="shipping-fee-presets">
+                <option value="5"></option>
+                <option value="10"></option>
+                <option value="15"></option>
+                <option value="20"></option>
+                <option value="25"></option>
+                <option value="30"></option>
+                <option value="40"></option>
+                <option value="50"></option>
+                <option value="75"></option>
+                <option value="100"></option>
+            </datalist>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="shipping_region">Shipping Region</label>
+            <select id="shipping_region">
+                <option value="">Select region...</option>
+                <option value="Europe">Europe</option>
+                <option value="North America">North America</option>
+                <option value="South America">South America</option>
+                <option value="Asia">Asia</option>
+                <option value="Africa">Africa</option>
+                <option value="Worldwide">Worldwide Shipping</option>
+            </select>
+        </div>
+        <div>
+            <label for="shipping_time">Delivery Time Courier After Payment</label>
+            <input id="shipping_time" type="text" placeholder="e.g. 1 - 5 days">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="shipping_provider">Shipping Carrier</label>
+            <select id="shipping_provider">
+                <option value="">Select shipping service...</option>
+                <option value="Standard">Standard Post</option>
+                <option value="Express">Express Post</option>
+                <option value="DHL">DHL Express</option>
+                <option value="FedEx">FedEx</option>
+                <option value="Custom">Private Courier / Other</option>
+            </select>
+        </div>
+        <div>
+            <label for="shipping_days">Handling Time After Payment</label>
+            <input id="shipping_days" type="text" placeholder="e.g. Ships within 1 to 5 days after payment.">
+        </div>
+    </div>
+
+    <label for="description">Description</label>
+    <textarea id="description" rows="4" placeholder="Notes on condition, measurements, or compatibility..."></textarea>
+
+    <label for="fileInput">Upload Photos (Actual Part)</label>
+    <input id="fileInput" type="file" accept="image/*" multiple>
+
+    <button type="submit" id="submitBtn">Publish Poljot 3133 Part</button>
+</form>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+    'https://gnwsrmelmeqduhhmfmoa.supabase.co',
+    'sb_publishable__AkK_Z7lhtkvukN6Fy1cAQ_KBTXIcY9'
+);
+
+const { data: { user } } = await supabase.auth.getUser();
+if (!user) {
+    alert("You must be logged in!");
+    window.location.href = "register.html";
+}
+
+const shippingCostTypeEl = document.getElementById("shipping_cost_type");
+const shippingFeeBox = document.getElementById("shipping_fee_box");
+const shippingFeeInput = document.getElementById("shipping_fee");
+
+function updateShippingFeeUI() {
+    if (!shippingCostTypeEl || !shippingFeeBox || !shippingFeeInput) return;
+    if (shippingCostTypeEl.value === "buyer_pays") {
+        shippingFeeBox.style.display = "block";
+        shippingFeeInput.required = true;
+    } else {
+        shippingFeeBox.style.display = "none";
+        shippingFeeInput.required = false;
+        shippingFeeInput.value = "";
+    }
+}
+
+shippingCostTypeEl?.addEventListener("change", updateShippingFeeUI);
+updateShippingFeeUI();
+
+const AUTO_DESC_PREFIX = "Details:";
+
+function makeFallbackSvg(labelText) {
+    const clean = (labelText || "Poljot 3133 Part").slice(0, 28).replace(/[<>&"]/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="10" fill="#181818" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="60" cy="46" r="22" fill="none" stroke="#d4af37" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="60" cy="46" r="6" fill="#d4af37"/>
+        <text x="60" y="88" font-family="Arial, sans-serif" font-size="10" fill="#ffffff" text-anchor="middle">${clean}</text>
+        <text x="60" y="103" font-family="Arial, sans-serif" font-size="9" fill="#aaaaaa" text-anchor="middle">Cal. 3133</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+const formEl = document.getElementById("poljot3133Form");
+const submitBtn = document.getElementById("submitBtn");
+const partSelect = document.getElementById("part_select");
+const partSearch = document.getElementById("part_search");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+const searchStatus = document.getElementById("searchStatus");
+const customPartInput = document.getElementById("custom_part_input");
+const modelInput = document.getElementById("model");
+const qtyInput = document.getElementById("quantity");
+const previewCard = document.getElementById("partPreviewCard");
+const previewImg = document.getElementById("partPreviewImg");
+const previewTitle = document.getElementById("partPreviewTitle");
+const previewSource = document.getElementById("partPreviewSource");
+const previewQtyText = document.getElementById("partPreviewQtyText");
+
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("year") && document.getElementById("year")) {
+    document.getElementById("year").value = urlParams.get("year");
+}
+if (urlParams.get("shipping_region") && document.getElementById("shipping_region")) {
+    document.getElementById("shipping_region").value = urlParams.get("shipping_region");
+}
+if (urlParams.get("shipping_time") && document.getElementById("shipping_time")) {
+    document.getElementById("shipping_time").value = urlParams.get("shipping_time");
+}
+if (urlParams.get("shipping_provider") && document.getElementById("shipping_provider")) {
+    document.getElementById("shipping_provider").value = urlParams.get("shipping_provider");
+}
+if (urlParams.get("shipping_days") && document.getElementById("shipping_days")) {
+    document.getElementById("shipping_days").value = urlParams.get("shipping_days");
+}
+
+const allPresetOptions = Array.from(partSelect.options)
+    .filter(opt => opt.value !== "")
+    .map(opt => ({
+        value: opt.value,
+        text: opt.text
+    }));
+
+let lastAutoModelValue = "";
+
+function setAutoModelForPart(partName) {
+    const cleanName = (partName || "").trim();
+    if (!cleanName) return;
+
+    const nextModel = `Poljot 3133 - ${cleanName}`;
+    const currentModel = modelInput.value.trim();
+
+    if (!currentModel || currentModel === lastAutoModelValue) {
+        modelInput.value = nextModel;
+        lastAutoModelValue = nextModel;
+    }
+}
+
+function getActivePartInfo() {
+    const manualText = customPartInput.value.trim();
+    if (manualText) {
+        const slug = manualText
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "") || "custom_part";
+        return { value: slug, text: manualText, isManual: true };
+    }
+
+    const opt = partSelect.options[partSelect.selectedIndex];
+    if (opt && opt.value) {
+        return { value: opt.value, text: opt.text.trim(), isManual: false };
+    }
+
+    return null;
+}
+
+function syncDetailsToDescription() {
+    const active = getActivePartInfo();
+    const descEl = document.getElementById("description");
+    if (!descEl || !active || !active.text) return;
+
+    const brandVal = document.getElementById("brand")?.value.trim() || "Poljot";
+    const caliberVal = document.getElementById("caliber")?.value.trim() || "Poljot 3133";
+    const modelVal = modelInput.value.trim() || "-";
+    const qtyVal = qtyInput.value || "1";
+    const boxPapersVal = document.getElementById("box_papers")?.value || "-";
+    const condVal = document.getElementById("condition")?.value || "-";
+    const workVal = document.getElementById("work_status")?.value || "-";
+
+    const lines = descEl.value
+        .split("\n")
+        .filter(line => !line.startsWith(AUTO_DESC_PREFIX));
+
+    lines.push(`${AUTO_DESC_PREFIX} Part: ${active.text} | Brand: ${brandVal} | Caliber: ${caliberVal} | Model: ${modelVal} | Qty: ${qtyVal} | Box & Papers: ${boxPapersVal} | Condition: ${condVal} | Status: ${workVal}`);
+    descEl.value = lines.join("\n").trim();
+}
+
+function renderSearchResults(query) {
+    const q = (query || "").trim().toLowerCase();
+    const currentSelectedVal = partSelect.value;
+
+    const matches = allPresetOptions.filter(item =>
+        !q ||
+        item.text.toLowerCase().includes(q) ||
+        item.value.toLowerCase().includes(q)
+    );
+
+    partSelect.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = matches.length
+        ? "-- Select Poljot 3133 part --"
+        : "-- Not found in list (enter manually below) --";
+    partSelect.appendChild(placeholder);
+
+    matches.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.textContent = item.text;
+        partSelect.appendChild(option);
+    });
+
+    if (currentSelectedVal && matches.some(m => m.value === currentSelectedVal)) {
+        partSelect.value = currentSelectedVal;
+    } else if (q && matches.length === 1) {
+        partSelect.value = matches[0].value;
+        setAutoModelForPart(matches[0].text);
+    }
+
+    if (!q) {
+        searchStatus.textContent = `Showing all ${allPresetOptions.length} preset parts.`;
+    } else if (matches.length > 0) {
+        searchStatus.textContent = `Found ${matches.length} ${matches.length === 1 ? "part" : "parts"} from the list.`;
+    } else {
+        searchStatus.textContent = `No preset part found for "${query.trim()}". Enter the part name manually in step 3.`;
+        if (!customPartInput.value.trim()) {
+            customPartInput.placeholder = `e.g. ${query.trim()}`;
+        }
+    }
+
+    updatePartPreview();
+}
+
+function updatePartPreview() {
+    const active = getActivePartInfo();
+    const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+    if (!active) {
+        previewCard.classList.remove("active");
+        return;
+    }
+
+    previewCard.classList.add("active");
+    previewTitle.textContent = active.text;
+    previewSource.textContent = active.isManual
+        ? "Source: Manual Part Name"
+        : "Source: Preset List";
+    previewQtyText.textContent = `Quantity: ${qty} ${qty === 1 ? "pc" : "pcs"}`;
+    previewImg.src = makeFallbackSvg(active.text);
+    syncDetailsToDescription();
+}
+
+partSelect.addEventListener("change", function () {
+    const selectedOption = this.options[this.selectedIndex];
+    const partLabel = selectedOption && selectedOption.value ? selectedOption.text.trim() : "";
+
+    if (partLabel) {
+        customPartInput.value = "";
+        setAutoModelForPart(partLabel);
+    }
+    updatePartPreview();
+});
+
+partSearch.addEventListener("input", function () {
+    renderSearchResults(this.value);
+});
+
+clearSearchBtn.addEventListener("click", function () {
+    partSearch.value = "";
+    customPartInput.placeholder = "Enter part name manually if not found above...";
+    renderSearchResults("");
+    partSearch.focus();
+});
+
+customPartInput.addEventListener("input", function () {
+    const manualVal = this.value.trim();
+    if (manualVal) {
+        partSelect.value = "";
+        setAutoModelForPart(manualVal);
+    } else {
+        const selectedOption = partSelect.options[partSelect.selectedIndex];
+        if (selectedOption && selectedOption.value) {
+            setAutoModelForPart(selectedOption.text.trim());
+        }
+    }
+    updatePartPreview();
+});
+
+["brand", "model", "quantity", "box_papers", "condition", "work_status"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener("change", updatePartPreview);
+        el.addEventListener("input", updatePartPreview);
+    }
+});
+
+renderSearchResults("");
+
+formEl.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const activePart = getActivePartInfo();
+    if (!activePart || !activePart.text) {
+        alert("Please select a part from the list or enter the part name manually.");
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Publishing...";
+
+    try {
+        const files = document.getElementById("fileInput").files;
+        const imageUrls = [];
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const fileName = `${Date.now()}_${i}_${safeName}`;
+
+            const { error: uploadError } = await supabase
+                .storage
+                .from("or-images")
+                .upload(fileName, file);
+
+            if (uploadError) {
+                throw new Error("Error uploading photo: " + uploadError.message);
+            }
+
+            const { data: urlData } = supabase
+                .storage
+                .from("or-images")
+                .getPublicUrl(fileName);
+
+            if (urlData?.publicUrl) {
+                imageUrls.push(urlData.publicUrl);
+            }
+        }
+
+        const price = parseInt(document.getElementById("price").value, 10) || 0;
+        const quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        const yearVal = parseInt(document.getElementById("year").value, 10) || null;
+        const originVal = document.getElementById("origin").value.trim() || "Russia / USSR";
+        const colorVal = document.getElementById("color").value.trim() || null;
+        const modelVal = modelInput.value.trim() || `Poljot 3133 - ${activePart.text}`;
+        const isBuyerPays = document.getElementById("shipping_cost_type")?.value === "buyer_pays";
+        const shippingFeeVal = isBuyerPays
+            ? (parseFloat(document.getElementById("shipping_fee")?.value) || 0)
+            : 0;
+
+        const oraData = {
+            user_id: user.id,
+            category: "Movement Parts",
+            part_type: "movement_part",
+            custom_part_name: activePart.text,
+            brand: document.getElementById("brand").value.trim() || "Poljot",
+            model: modelVal,
+            caliber: "Poljot 3133",
+            frekuen: "21600 vph",
+            jewels: "23 Jewels",
+            movement: "Manual",
+            function: "Chronograph Date",
+            year: yearVal,
+            origin: originVal,
+            color: colorVal,
+            box_papers: document.getElementById("box_papers")?.value || "",
+            price: price || null,
+            quantity: quantity,
+            condition: document.getElementById("condition").value,
+            work_status: document.getElementById("work_status").value,
+            shipping_cost_type: isBuyerPays ? "buyer_pays" : "free",
+            shipping_fee: shippingFeeVal,
+            shipping_region: document.getElementById("shipping_region").value,
+            shipping_time: document.getElementById("shipping_time").value.trim(),
+            shipping_provider: document.getElementById("shipping_provider").value,
+            shipping_days: document.getElementById("shipping_days").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            image_url: imageUrls
+        };
+
+        const { error } = await supabase
+            .from("oras")
+            .insert([oraData]);
+
+        if (error) {
+            throw new Error("Error publishing listing: " + error.message);
+        }
+
+        alert("Published successfully!");
+        window.location.href = "dashboard.html";
+    } catch (err) {
+        alert(err.message || "Error publishing listing.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Publish Poljot 3133 Part";
+    }
+});
+</script>
+
+</body>
+</html>

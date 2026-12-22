@@ -568,30 +568,49 @@
     }
 
     async function loadOras() {
-        const container = document.getElementById("oras-container");
+            const container = document.getElementById("oras-container");
 
-        if (!window.supabaseClient) {
-            container.innerHTML = "<p style='color:red;'>Database connection error.</p>";
-            return;
-        }
+            if (!window.supabaseClient) {
+                container.innerHTML = "<p style='color:red;'>Database connection error.</p>";
+                return;
+            }
 
-        await checkAuthUser();
+            await checkAuthUser();
 
-        const { data, error } = await window.supabaseClient
-            .from('oras')
-            .select('*')
-            .in('category', [
-                'Movement Parts',
+            const { data, error } = await window.supabaseClient
+                .from('oras')
+                .select('*');
+
+            if (error) {
+                container.innerHTML = "<p style='color:red;'>Error loading items: " + escapeHtml(error.message) + "</p>";
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                container.innerHTML = "<p style='color:#aaa;'>No movement parts available yet.</p>";
+                return;
+            }
+
+            // Pranon të gjitha variantet e kategorive për pjesë & mekanizma
+            const allowedCategories = [
+                'movement parts',
+                'movement_parts',
+                'movement part',
                 'parts',
-                'Part',
-                'Parts',
+                'part',
                 'movement',
                 'movement_completed',
-                'movement_incomplete'
-            ]);
-        if (error) {
-            container.innerHTML = "<p style='color:red;'>Error loading items: " + escapeHtml(error.message) + "</p>";
-            return;
+                'movement_incomplete',
+                'movements'
+            ];
+
+            allOrasData = data.filter(ora => {
+                const cat = String(ora.category || '').trim().toLowerCase();
+                const cal = String(ora.caliber || '').trim().toLowerCase();
+                return allowedCategories.includes(cat) || cal.includes('3133');
+            });
+
+            applyAllFilters();
         }
 
         if (!data || data.length === 0) {
